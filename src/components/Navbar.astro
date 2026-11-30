@@ -1,0 +1,204 @@
+---
+import { ALL_TOPICS, getAllCommands } from '../data/topics';
+import SearchModal from './SearchModal';
+
+interface Props {
+  showSidebarToggle?: boolean;
+}
+
+const { showSidebarToggle = false } = Astro.props;
+
+const searchableTopics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+  summary: t.summary,
+  difficulty: t.difficulty,
+}));
+
+const searchableCommands = getAllCommands().map((c) => ({
+  command: c.command,
+  description: c.description,
+  topicSlug: c.topicSlug,
+  topicTitle: c.topicTitle,
+  topicNumber: c.topicNumber,
+}));
+---
+
+<header class="navbar">
+  <div class="container navbar-inner">
+    <div class="navbar-left">
+      {showSidebarToggle && (
+        <button
+          type="button"
+          id="mobile-sidebar-toggle"
+          class="brutal-btn mobile-menu-btn"
+          aria-label="Toggle topics menu"
+          aria-expanded="false"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      )}
+
+      <a href="/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="square">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="18" cy="8" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M6 9v6" />
+            <path d="M6 15c0-4 12-1 12-4" />
+          </svg>
+        </span>
+        <span class="brand-name">GitCamp</span>
+      </a>
+    </div>
+
+    <nav class="navbar-links" aria-label="Main navigation">
+      <a href="/quick-reference" class="nav-link">Quick Reference</a>
+    </nav>
+
+    <div class="navbar-actions">
+      <SearchModal client:load topics={searchableTopics} commands={searchableCommands} />
+      <a
+        href="https://github.com/KamalAboueidd/GitCamp"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="brutal-btn github-nav-btn"
+        aria-label="GitCamp GitHub Repository"
+        title="View on GitHub"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-height);
+    background-color: var(--color-background);
+  }
+
+  .github-nav-btn {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .navbar-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .mobile-menu-btn {
+    padding: 0.5rem;
+    display: inline-flex;
+  }
+
+  @media (min-width: 1120px) {
+    .mobile-menu-btn {
+      display: none;
+    }
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: var(--color-accent-primary);
+    color: var(--color-accent-primary-fg);
+    border: 2px solid var(--color-border);
+    box-shadow: 2px 2px 0px var(--color-border);
+    border-radius: 2px;
+  }
+
+  .brand-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.35rem;
+    background-color: var(--color-accent-secondary);
+    color: var(--color-accent-secondary-fg);
+    border: 1.5px solid var(--color-border);
+    border-radius: 2px;
+  }
+
+  .navbar-links {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .navbar-links {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.25rem 0;
+    border-bottom: 2.5px solid transparent;
+    transition: border-color 0.12s ease;
+  }
+
+  .nav-link:hover {
+    border-bottom-color: var(--color-accent-primary);
+  }
+
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  :global(.search-btn-text),
+  :global(.search-kbd),
+  :global(.theme-label) {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    :global(.search-btn-text),
+    :global(.theme-label) {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 900px) {
+    :global(.search-kbd) {
+      display: inline;
+    }
+  }
+</style>

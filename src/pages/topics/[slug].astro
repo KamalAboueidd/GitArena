@@ -1,0 +1,694 @@
+---
+import '../../styles/lesson-layout.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearningSidebar from '../../components/LearningSidebar';
+import UtilitySidebar from '../../components/UtilitySidebar';
+import TopicIllustration from '../../components/TopicIllustration.astro';
+import VisualDiagram from '../../components/VisualDiagram.astro';
+import CodeBlock from '../../components/CodeBlock';
+import CopyButton from '../../components/CopyButton';
+import {
+  ALL_TOPICS,
+  CATEGORIES,
+  getAdjacentTopics,
+  getTopicBySlug,
+} from '../../data/topics';
+
+export function getStaticPaths() {
+  return ALL_TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const topic = getTopicBySlug(slug!);
+
+if (!topic) {
+  return Astro.redirect('/');
+}
+
+const category = CATEGORIES.find((c) => c.id === topic.category)!;
+const { prev, next } = getAdjacentTopics(topic.slug);
+const relatedTopics = topic.relatedSlugs
+  .map((s) => getTopicBySlug(s))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t))
+  .map((t) => ({ number: t.number, slug: t.slug, title: t.title }));
+
+const sidebarTopics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+  category: t.category,
+}));
+
+const ar = topic.arabic;
+const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
+const tables = topic.sections.filter((s) => s.table);
+---
+
+<BaseLayout
+  title={`${String(topic.number).padStart(2, '0')}. ${topic.title}`}
+  description={topic.summary}
+  showSidebarToggle
+>
+  <div class="lesson-shell">
+    <!-- LEFT: Learning Sidebar -->
+    <LearningSidebar
+      client:load
+      categories={CATEGORIES}
+      topics={sidebarTopics}
+      currentSlug={topic.slug}
+    />
+
+    <!-- CENTER: Main Lesson Content -->
+    <main class="lesson-main">
+      <article class="lesson-article">
+        <!-- Breadcrumb -->
+        <nav class="lesson-breadcrumb" aria-label="Breadcrumb">
+          <a href="/" aria-label="Home">🏠</a>
+          <span>/</span>
+          <a href={`/#${category.id}`}>{category.title}</a>
+          <span>/</span>
+          <span>{topic.title}</span>
+        </nav>
+
+        <!-- Hero Header with Supporting Illustration -->
+        <header class="lesson-hero">
+          <div class="lesson-hero-copy">
+            <div class="lesson-title-row">
+              <h1 class="lesson-title">
+                <span class="lesson-title-underline">{topic.title}</span>
+              </h1>
+              <span
+                class={`brutal-badge ${
+                  topic.difficulty === 'Beginner'
+                    ? 'brutal-badge-beginner'
+                    : 'brutal-badge-intermediate'
+                }`}
+              >
+                ● {topic.difficulty}
+              </span>
+            </div>
+
+            {ar ? (
+              <p class="rtl-text lesson-intro-ar">{ar.introAr}</p>
+            ) : (
+              <p class="lesson-intro-en">{topic.summary}</p>
+            )}
+          </div>
+
+          <TopicIllustration number={topic.number} slug={topic.slug} />
+        </header>
+
+        <!-- Why Use It? Callout (ليه نستخدمه؟) -->
+        {ar && (
+          <div class="brutal-card why-box">
+            <div class="why-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6" />
+                <path d="M10 22h4" />
+                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+              </svg>
+            </div>
+            <div class="why-content rtl-text">
+              <div class="why-title">ليه نستخدمه؟</div>
+              <p class="why-desc">{ar.whyUseAr}</p>
+            </div>
+          </div>
+        )}
+
+        <!-- Concept Explanation (المفهوم ببساطة) -->
+        {ar && (
+          <section class="ar-section">
+            <div class="ar-heading-row rtl-text">
+              <span class="ar-square" aria-hidden="true"></span>
+              <h2>المفهوم ببساطة</h2>
+            </div>
+            <p class="rtl-text ar-body">{ar.conceptAr}</p>
+          </section>
+        )}
+
+        <!-- Visual Diagram + Terminal Example (Side-by-side like reference) -->
+        {(topic.diagram || firstCodeBlock) && (
+          <div class={`visual-code-row ${topic.diagram && firstCodeBlock ? 'has-both' : ''}`}>
+            {topic.diagram && (
+              <div class="visual-col">
+                <VisualDiagram
+                  type={topic.diagram.type}
+                  title={topic.diagram.title}
+                  caption={topic.diagram.caption}
+                />
+              </div>
+            )}
+
+            {firstCodeBlock && (
+              <div class="code-col">
+                <CodeBlock
+                  client:load
+                  label={firstCodeBlock.label}
+                  code={firstCodeBlock.code}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        <!-- Practical Explanation (التطبيق العملي) -->
+        {ar && (
+          <section class="ar-section">
+            <div class="ar-heading-row rtl-text">
+              <span class="ar-square" aria-hidden="true"></span>
+              <h2>التطبيق العملي</h2>
+            </div>
+            <p class="rtl-text ar-body">{ar.practicalAr}</p>
+
+            {ar.practicalStepsAr && ar.practicalStepsAr.length > 0 && (
+              <ol class="steps-list">
+                {ar.practicalStepsAr.map((step, index) => (
+                  <li class="step-item brutal-card-sm">
+                    <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
+                    <span class="step-text rtl-text">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
+
+        <!-- Comparison / Reference Tables -->
+        {tables.map((sec) =>
+          sec.table ? (
+            <section class="table-section">
+              <h3 class="table-heading">{sec.title}</h3>
+              <div class="brutal-card table-wrap">
+                <table class="brutal-table">
+                  <thead>
+                    <tr>
+                      {sec.table.headers.map((header) => (
+                        <th>{header}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, idx) => (
+                          <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : null
+        )}
+
+        <!-- Important Commands Grid (أهم الأوامر اللي هتحتاجها) -->
+        {topic.commands.length > 0 && (
+          <section id="commands" class="ar-section commands-block">
+            <div class="ar-heading-row rtl-text">
+              <span class="ar-square" aria-hidden="true"></span>
+              <h2>أهم الأوامر اللي هتحتاجها</h2>
+            </div>
+
+            <div class="cmd-grid">
+              {topic.commands.map((cmd) => {
+                const descAr = ar?.commandDescriptionsAr?.[cmd.command];
+                return (
+                  <div class="brutal-card cmd-grid-card">
+                    <div class="cmd-grid-top">
+                      <code class="cmd-grid-code">{cmd.command}</code>
+                    </div>
+                    <p class={`cmd-grid-desc ${descAr ? 'rtl-text' : ''}`}>
+                      {descAr || cmd.description}
+                    </p>
+                    <div class="cmd-grid-ex">
+                      <code>$ {cmd.example}</code>
+                    </div>
+                    <div class="cmd-grid-actions">
+                      <CopyButton client:load text={cmd.command} label="نسخ الأمر" compact />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <!-- Common Mistakes (أخطاء شائعة) -->
+        {ar && ar.mistakesAr.length > 0 && (
+          <section class="ar-section">
+            <div class="ar-heading-row rtl-text">
+              <span class="ar-square" aria-hidden="true"></span>
+              <h2>أخطاء شائعة خلي بالك منها</h2>
+            </div>
+            <div class="mistakes-list">
+              {ar.mistakesAr.map((m) => (
+                <div class="brutal-card mistake-card rtl-text">
+                  <span class="brutal-badge">COMMON MISTAKE</span>
+                  <h3 class="mistake-title">{m.title}</h3>
+                  <p class="mistake-desc">{m.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Previous / Next Lesson Pagination -->
+        <nav class="pager-nav" aria-label="Lesson navigation">
+          {prev ? (
+            <a href={`/topics/${prev.slug}`} class="brutal-card-interactive pager-link">
+              <span class="pager-dir">← PREVIOUS LESSON</span>
+              <span class="pager-title">
+                {String(prev.number).padStart(2, '0')}. {prev.title}
+              </span>
+            </a>
+          ) : (
+            <div />
+          )}
+
+          {next ? (
+            <a href={`/topics/${next.slug}`} class="brutal-card-interactive pager-link pager-next">
+              <span class="pager-dir">NEXT LESSON →</span>
+              <span class="pager-title">
+                {String(next.number).padStart(2, '0')}. {next.title}
+              </span>
+            </a>
+          ) : (
+            <a href="/quick-reference" class="brutal-card-interactive pager-link pager-next">
+              <span class="pager-dir">CHEAT SHEET →</span>
+              <span class="pager-title">Quick Command Reference</span>
+            </a>
+          )}
+        </nav>
+      </article>
+    </main>
+
+    <!-- RIGHT: Utility Sidebar -->
+    <UtilitySidebar
+      client:load
+      slug={topic.slug}
+      totalTopics={ALL_TOPICS.length}
+      quickCommands={topic.commands.map((c) => ({
+        command: c.command,
+        description: c.description,
+      }))}
+      proTipAr={ar?.proTipAr}
+      proTipEn={topic.callouts.find((c) => c.type === 'tip')?.description}
+      relatedTopics={relatedTopics}
+      nextTopic={next ? { number: next.number, slug: next.slug, title: next.title } : null}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .lesson-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .lesson-article {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .lesson-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-muted);
+    margin-bottom: 1.15rem;
+  }
+
+  .lesson-breadcrumb a:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
+
+  .lesson-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .lesson-hero-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lesson-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .lesson-title {
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    line-height: 1.1;
+  }
+
+  .lesson-title-underline {
+    box-shadow: inset 0 -0.18em 0 0 var(--color-accent-primary);
+  }
+
+  .lesson-intro-ar {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .lesson-intro-en {
+    font-size: 1.08rem;
+    color: var(--color-muted);
+  }
+
+  /* Why Use It Box */
+  .why-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    margin-bottom: 2rem;
+    background-color: var(--color-surface);
+  }
+
+  .why-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border: 2px solid var(--color-border);
+    border-radius: 2px;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-primary);
+    flex-shrink: 0;
+  }
+
+  .why-content {
+    flex: 1;
+  }
+
+  .why-title {
+    font-family: var(--font-arabic);
+    font-weight: 800;
+    font-size: 1.12rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .why-desc {
+    font-size: 0.98rem;
+    color: var(--color-muted);
+    line-height: 1.65;
+  }
+
+  /* Arabic Content Sections */
+  .ar-section {
+    margin: 2rem 0;
+  }
+
+  .ar-heading-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .ar-heading-row h2 {
+    font-family: var(--font-arabic);
+    font-size: 1.48rem;
+    font-weight: 800;
+  }
+
+  .ar-square {
+    width: 13px;
+    height: 13px;
+    background-color: var(--color-accent-primary);
+    border: 2px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  .ar-body {
+    font-size: 1.05rem;
+    color: var(--color-foreground);
+  }
+
+  /* Steps */
+  .steps-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 0.15rem 0.45rem;
+    border: 2px solid var(--color-border);
+    background-color: var(--color-accent-secondary);
+    color: var(--color-accent-secondary-fg);
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    flex: 1;
+    font-size: 0.98rem;
+  }
+
+  /* Tables */
+  .table-section {
+    margin: 2rem 0;
+  }
+
+  .table-heading {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .brutal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .brutal-table th,
+  .brutal-table td {
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 2px solid var(--color-border);
+    border-right: 2px solid var(--color-border);
+  }
+
+  .brutal-table th:last-child,
+  .brutal-table td:last-child {
+    border-right: none;
+  }
+
+  .brutal-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .brutal-table thead th {
+    background-color: var(--color-surface-alt);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+  }
+
+  .cell-strong {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  /* Visual + Code Row (Side by side on desktop) */
+  .visual-code-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin: 1.25rem 0;
+    min-width: 0;
+  }
+
+  @media (min-width: 860px) {
+    .visual-code-row.has-both {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  .visual-col,
+  .code-col {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .visual-code-row :global(.diagram-container),
+  .visual-code-row :global(> div > div) {
+    margin: 0;
+  }
+
+  /* Command Reference Cards Grid */
+  .commands-block {
+    scroll-margin-top: 90px;
+    min-width: 0;
+  }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 600px) {
+    .cmd-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .cmd-grid {
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    }
+  }
+
+  .cmd-grid-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.95rem;
+    gap: 0.65rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cmd-grid-top {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-surface-alt);
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cmd-grid-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--color-accent-primary);
+    white-space: nowrap;
+  }
+
+  .cmd-grid-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .cmd-grid-ex {
+    padding: 0.35rem 0.55rem;
+    background-color: var(--color-background);
+    border: 1.5px solid var(--color-border);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    overflow-x: auto;
+    white-space: nowrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cmd-grid-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Common Mistakes */
+  .mistakes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .mistake-card {
+    padding: 1rem 1.15rem;
+    background-color: var(--color-warning-bg);
+  }
+
+  .mistake-title {
+    font-family: var(--font-arabic);
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 0.55rem 0 0.3rem;
+  }
+
+  .mistake-desc {
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  /* Pager */
+  .pager-nav {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2.5px solid var(--color-border);
+  }
+
+  @media (min-width: 640px) {
+    .pager-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.95rem 1.1rem;
+  }
+
+  .pager-next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .pager-dir {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-accent-primary);
+  }
+
+  .pager-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.96rem;
+  }
+</style>

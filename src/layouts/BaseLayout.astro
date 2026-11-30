@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  showSidebarToggle?: boolean;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = 'GitCamp — Learn Git & GitHub the easy way in Egyptian Arabic.',
+  showSidebarToggle = false,
+  hideFooter = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title} | GitCamp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <Navbar showSidebarToggle={showSidebarToggle} />
+    <slot />
+    {!hideFooter && (
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div class="footer-brand">
+            <span class="footer-logo">GitCamp</span>
+            <span class="footer-note">Beginner-Friendly Git &amp; GitHub Reference Guide</span>
+          </div>
+          <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/topics/introduction-to-git-and-github">Lessons</a>
+            <a href="/quick-reference">Quick Reference</a>
+          </div>
+        </div>
+      </footer>
+    )}
+  </body>
+</html>
+
+<style>
+  .site-footer {
+    border-top: 2.5px solid var(--color-border);
+    background-color: var(--color-surface);
+    padding: 2rem 0;
+    margin-top: 4rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 0.2rem 0.55rem;
+    border: 2px solid var(--color-border);
+    background-color: var(--color-accent-primary);
+    color: var(--color-accent-primary-fg);
+  }
+
+  .footer-note {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+</style>

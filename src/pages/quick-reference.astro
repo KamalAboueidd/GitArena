@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuickReferenceFilter from '../components/QuickReferenceFilter';
+import CodeBlock from '../components/CodeBlock';
+import { CATEGORIES, getAllCommands } from '../data/topics';
+
+const allCommands = getAllCommands();
+
+const commandCombos = [
+  {
+    label: 'Upload Project to GitHub (Init + Branch + Commit + Push)',
+    code: 'git init\ngit add .\ngit commit -m "Initial commit"\ngit branch -M main\ngit remote add origin https://github.com/username/my-project.git\ngit push -u origin main',
+  },
+  {
+    label: 'New Branch + Commit + Push (Feature Workflow)',
+    code: 'git switch main\ngit pull origin main\ngit switch -c feature/new-section\ngit add .\ngit commit -m "Build new section"\ngit push -u origin feature/new-section',
+  },
+  {
+    label: 'Save & Push Changes (React / Astro)',
+    code: 'git status\ngit add .\ngit commit -m "Add responsive navbar"\ngit push origin main',
+  },
+  {
+    label: 'Sync a Fork with Upstream',
+    code: 'git fetch upstream\ngit switch main\ngit merge upstream/main\ngit push origin main',
+  },
+  {
+    label: 'Pause Work, Fix Bug, Resume (Stash)',
+    code: 'git stash push -m "WIP header"\ngit switch main\n# fix bug & commit...\ngit switch feature/header\ngit stash pop',
+  },
+  {
+    label: 'Fix Last Commit (Add Forgotten File + Push)',
+    code: 'git add forgotten-file.tsx\ngit commit --amend --no-edit\ngit push origin feature/new-section',
+  },
+];
+---
+
+<BaseLayout
+  title="Quick Command Reference"
+  description="All essential Git & GitHub commands in one searchable, copyable cheat sheet."
+>
+  <main class="qr-page">
+    <section class="qr-header bg-swiss-grid">
+      <div class="container">
+        <div class="qr-eyebrow">
+          <span class="brutal-badge brutal-badge-beginner">● CHEAT SHEET</span>
+          <span class="brutal-badge">{allCommands.length} COMMANDS</span>
+        </div>
+        <h1 class="qr-title">Quick Command Reference</h1>
+        <p class="qr-subtitle rtl-text">
+          كل أوامر Git الأساسية في مكان واحد. فلتر حسب القسم، ابحث باسم الأمر، وانسخه بضغطة واحدة.
+        </p>
+      </div>
+    </section>
+
+    <section class="qr-content">
+      <div class="container">
+        <QuickReferenceFilter
+          client:load
+          commands={allCommands}
+          categories={CATEGORIES}
+        />
+
+        <!-- Common Command Combinations (Section 18.136) -->
+        <div class="combos-section">
+          <h2 class="combos-heading">Common Command Combinations</h2>
+          <p class="combos-sub rtl-text">
+            أشهر تجميعات الأوامر اللي بتستخدمها ورا بعض في الشغل الحقيقي:
+          </p>
+          <div class="combos-grid">
+            {commandCombos.map((combo) => (
+              <CodeBlock client:load label={combo.label} code={combo.code} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .qr-header {
+    padding: 3rem 0 2.5rem;
+    border-bottom: 2.5px solid var(--color-border);
+  }
+
+  .qr-eyebrow {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .qr-title {
+    font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+    margin-bottom: 0.75rem;
+  }
+
+  .qr-subtitle {
+    font-size: 1.08rem;
+    color: var(--color-muted);
+    max-width: 60ch;
+  }
+
+  .qr-content {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .combos-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2.5px solid var(--color-border);
+  }
+
+  .combos-heading {
+    font-size: 1.65rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .combos-sub {
+    color: var(--color-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .combos-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .combos-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

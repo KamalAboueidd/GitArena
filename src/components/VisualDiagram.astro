@@ -1,0 +1,200 @@
+---
+import type { DiagramType } from '../data/types';
+
+interface Props {
+  type: DiagramType;
+  title: string;
+  caption: string;
+}
+
+const { type, title, caption } = Astro.props;
+---
+
+<figure class="brutal-card diagram-container" data-diagram-slot={type}>
+  <div class="diagram-header">
+    <div class="diagram-header-left">
+      <span class="diagram-dot"></span>
+      <span class="diagram-kicker">VISUAL DIAGRAM // {type.toUpperCase()}</span>
+    </div>
+    <span class="diagram-title">{title}</span>
+  </div>
+
+  <div class="diagram-stage bg-swiss-dots">
+    <slot>
+      {type === 'git-workflow' && (
+        <svg viewBox="0 0 680 180" class="diagram-svg" role="img" aria-label={title}>
+          <rect x="20" y="42" width="175" height="92" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="107" y="78" text-anchor="middle" fill="var(--color-foreground)" font-family="Manrope, sans-serif" font-weight="800" font-size="14">WORKING DIR</text>
+          <text x="107" y="102" text-anchor="middle" fill="var(--color-muted)" font-family="JetBrains Mono, monospace" font-size="11">Edit files</text>
+
+          <line x1="202" y1="88" x2="246" y2="88" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="246,81 258,88 246,95" fill="var(--color-border)" />
+          <text x="228" y="74" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">git add</text>
+
+          <rect x="262" y="42" width="165" height="92" rx="3" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="344" y="78" text-anchor="middle" fill="var(--color-accent-primary-fg)" font-family="Manrope, sans-serif" font-weight="800" font-size="14">STAGING AREA</text>
+          <text x="344" y="102" text-anchor="middle" fill="var(--color-accent-primary-fg)" font-family="JetBrains Mono, monospace" font-size="11">Ready snapshot</text>
+
+          <line x1="434" y1="88" x2="478" y2="88" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="478,81 490,88 478,95" fill="var(--color-border)" />
+          <text x="460" y="74" text-anchor="middle" fill="var(--color-accent-secondary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">commit</text>
+
+          <rect x="494" y="42" width="166" height="92" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="577" y="78" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="Manrope, sans-serif" font-weight="800" font-size="14">REPOSITORY</text>
+          <text x="577" y="102" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="JetBrains Mono, monospace" font-size="11">Saved in .git/</text>
+        </svg>
+      )}
+
+      {type === 'local-vs-remote' && (
+        <svg viewBox="0 0 680 180" class="diagram-svg" role="img" aria-label={title}>
+          <rect x="35" y="34" width="235" height="112" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="152" y="72" text-anchor="middle" fill="var(--color-foreground)" font-family="Manrope, sans-serif" font-weight="800" font-size="15">LOCAL REPO (GIT)</text>
+          <text x="152" y="96" text-anchor="middle" fill="var(--color-muted)" font-family="JetBrains Mono, monospace" font-size="11">Your Laptop · Offline OK</text>
+          <text x="152" y="118" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">init · add · commit</text>
+
+          <line x1="282" y1="70" x2="394" y2="70" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="394,63 406,70 394,77" fill="var(--color-border)" />
+          <text x="342" y="57" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">git push</text>
+
+          <line x1="406" y1="114" x2="294" y2="114" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="294,107 282,114 294,121" fill="var(--color-border)" />
+          <text x="342" y="135" text-anchor="middle" fill="var(--color-accent-secondary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">git pull / clone</text>
+
+          <rect x="412" y="34" width="235" height="112" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="529" y="72" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="Manrope, sans-serif" font-weight="800" font-size="15">REMOTE (GITHUB)</text>
+          <text x="529" y="96" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="JetBrains Mono, monospace" font-size="11">Cloud Host · Team Sync</text>
+          <text x="529" y="118" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">PRs · Issues · Releases</text>
+        </svg>
+      )}
+
+      {type === 'branching-merging' && (
+        <svg viewBox="0 0 680 180" class="diagram-svg" role="img" aria-label={title}>
+          <line x1="60" y1="120" x2="620" y2="120" stroke="var(--color-border)" stroke-width="4" />
+          <path d="M 180 120 C 220 120, 220 58, 270 58 L 430 58 C 480 58, 480 120, 520 120" fill="none" stroke="var(--color-accent-primary)" stroke-width="4" />
+          <circle cx="90" cy="120" r="11" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <circle cx="180" cy="120" r="11" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <circle cx="300" cy="58" r="11" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+          <circle cx="405" cy="58" r="11" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+          <circle cx="520" cy="120" r="13" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="90" y="152" text-anchor="middle" fill="var(--color-muted)" font-family="JetBrains Mono, monospace" font-size="11">main</text>
+          <text x="352" y="34" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">feature-login</text>
+          <text x="520" y="152" text-anchor="middle" fill="var(--color-foreground)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">merged!</text>
+        </svg>
+      )}
+
+      {type === 'clone-push-pull' && (
+        <svg viewBox="0 0 680 180" class="diagram-svg" role="img" aria-label={title}>
+          <rect x="40" y="36" width="175" height="106" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="127" y="84" text-anchor="middle" fill="var(--color-foreground)" font-family="Manrope, sans-serif" font-weight="800" font-size="14">GITHUB</text>
+          <text x="127" y="106" text-anchor="middle" fill="var(--color-muted)" font-family="JetBrains Mono, monospace" font-size="11">origin/main</text>
+
+          <rect x="260" y="32" width="160" height="32" rx="2" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.5" />
+          <text x="340" y="53" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">clone (first time)</text>
+
+          <rect x="260" y="74" width="160" height="32" rx="2" fill="var(--color-surface-alt)" stroke="var(--color-border)" stroke-width="2.5" />
+          <text x="340" y="95" text-anchor="middle" fill="var(--color-foreground)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">fetch / pull ◄──</text>
+
+          <rect x="260" y="116" width="160" height="32" rx="2" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2.5" />
+          <text x="340" y="137" text-anchor="middle" fill="var(--color-accent-primary-fg)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11">──► push</text>
+
+          <rect x="465" y="36" width="175" height="106" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="552" y="84" text-anchor="middle" fill="var(--color-foreground)" font-family="Manrope, sans-serif" font-weight="800" font-size="14">LOCAL</text>
+          <text x="552" y="106" text-anchor="middle" fill="var(--color-muted)" font-family="JetBrains Mono, monospace" font-size="11">main branch</text>
+        </svg>
+      )}
+
+      {(type === 'commit-history' || type === 'pull-request-flow' || type === 'undo-zones' || type === 'stash-flow') && (
+        <svg viewBox="0 0 680 170" class="diagram-svg" role="img" aria-label={title}>
+          <rect x="28" y="42" width="140" height="84" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="98" y="88" text-anchor="middle" fill="var(--color-foreground)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">
+            {type === 'commit-history' ? 'CONFLICT' : type === 'pull-request-flow' ? '1. BRANCH' : type === 'undo-zones' ? 'RESTORE' : 'DIRTY WORK'}
+          </text>
+          <line x1="176" y1="84" x2="248" y2="84" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="248,77 260,84 248,91" fill="var(--color-border)" />
+
+          <rect x="266" y="42" width="148" height="84" rx="3" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="340" y="88" text-anchor="middle" fill="var(--color-accent-primary-fg)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">
+            {type === 'commit-history' ? 'EDIT & ADD' : type === 'pull-request-flow' ? '2. OPEN PR' : type === 'undo-zones' ? 'RESET' : 'GIT STASH'}
+          </text>
+          <line x1="422" y1="84" x2="494" y2="84" stroke="var(--color-border)" stroke-width="3" />
+          <polygon points="494,77 506,84 494,91" fill="var(--color-border)" />
+
+          <rect x="512" y="42" width="140" height="84" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+          <text x="582" y="88" text-anchor="middle" fill="var(--color-accent-secondary-fg)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12">
+            {type === 'commit-history' ? 'COMMIT' : type === 'pull-request-flow' ? '3. MERGE' : type === 'undo-zones' ? 'REVERT' : 'STASH POP'}
+          </text>
+        </svg>
+      )}
+    </slot>
+  </div>
+
+  <figcaption class="diagram-caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram-container {
+    margin: 1.75rem 0;
+    overflow: hidden;
+  }
+
+  .diagram-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    background-color: var(--color-surface-alt);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .diagram-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .diagram-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--color-accent-secondary);
+    border: 1.5px solid var(--color-border);
+  }
+
+  .diagram-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+  }
+
+  .diagram-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+
+  .diagram-stage {
+    padding: 1.25rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-background);
+  }
+
+  .diagram-svg {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    display: block;
+  }
+
+  .diagram-caption {
+    padding: 0.65rem 1rem;
+    border-top: 2px solid var(--color-border);
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    background-color: var(--color-surface);
+  }
+</style>
