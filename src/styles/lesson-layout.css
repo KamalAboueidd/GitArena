@@ -116,12 +116,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--color-border);
-  border-radius: 2px;
-  background-color: var(--color-accent-soft);
-  color: var(--color-foreground);
+  width: 28px;
+  height: 28px;
+  color: var(--color-accent-primary);
   flex-shrink: 0;
 }
 
@@ -445,10 +442,7 @@
 
 .us-tip-doodle {
   flex-shrink: 0;
-  padding: 0.35rem;
-  border: 2px solid var(--color-border);
-  background-color: var(--color-surface);
-  border-radius: 2px;
+  padding: 0.2rem;
   color: var(--color-accent-primary);
 }
 
