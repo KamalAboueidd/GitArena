@@ -51,7 +51,7 @@ export default function MiniPractice({ practice }) {
                         : ''
                     }`}
                   >
-                    <span>{opt}</span>
+                    <span style={{ flex: 1, minWidth: 0 }}>{opt}</span>
                     {isPicked &&
                       (isCorrect ? (
                         <CheckCircle2 size={16} strokeWidth={2.5} />

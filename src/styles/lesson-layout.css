@@ -322,6 +322,30 @@
   }
 }
 
+@media (max-width: 767px) {
+  .us-aside .us-card {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .us-aside .us-card-header {
+    background-color: transparent;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .us-aside .us-card-body {
+    padding: 0.75rem 0;
+    background-color: transparent;
+  }
+
+  .us-aside .us-related-link {
+    background-color: var(--color-surface);
+  }
+}
+
 .us-card-header {
   display: flex;
   align-items: center;
@@ -600,12 +624,17 @@
   gap: 0.5rem;
 }
 
-.mp-opt-btn {
+.mp-options .brutal-btn.mp-opt-btn {
   width: 100%;
+  max-width: 100%;
   justify-content: space-between;
+  align-items: center;
   text-align: right;
   font-size: 0.9rem;
+  line-height: 1.55;
+  padding: 0.65rem 0.85rem;
   white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .mp-opt-wrong {
