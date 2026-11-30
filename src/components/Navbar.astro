@@ -58,10 +58,6 @@ const searchableCommands = getAllCommands().map((c) => ({
       </a>
     </div>
 
-    <nav class="navbar-links" aria-label="Main navigation">
-      <a href="/quick-reference" class="nav-link">Quick Reference</a>
-    </nav>
-
     <div class="navbar-actions">
       <SearchModal client:load topics={searchableTopics} commands={searchableCommands} />
       <a
