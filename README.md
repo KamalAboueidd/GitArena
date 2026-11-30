@@ -13,9 +13,7 @@
 ## Quick Preview
 
 <div align="center">
-  <video src="./src/assets/README/HeroCamp.webm" width="100%" controls autoplay loop muted playsinline>
-    Your browser does not support the video tag. View the 4-second walkthrough at <code>src/assets/README/HeroCamp.webm</code>.
-  </video>
+  <img src="./src/assets/README/HeroCamp.gif" alt="GitCamp Walkthrough" width="100%" />
 </div>
 
 ---
