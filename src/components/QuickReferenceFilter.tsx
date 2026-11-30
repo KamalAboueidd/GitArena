@@ -1,12 +1,25 @@
 import { useMemo, useState } from 'react';
 import { Search, Terminal } from 'lucide-react';
-import type { CategoryMeta } from '../data/types';
-import type { QuickCommandEntry } from '../data/topics';
 import CopyButton from './CopyButton';
+
+interface CategoryItem {
+  id: string;
+  title: string;
+}
+
+interface QuickCommandEntry {
+  command: string;
+  description: string;
+  example: string;
+  topicNumber: number;
+  topicTitle: string;
+  topicSlug: string;
+  category: string;
+}
 
 interface QuickReferenceFilterProps {
   commands: QuickCommandEntry[];
-  categories: CategoryMeta[];
+  categories: CategoryItem[];
 }
 
 export default function QuickReferenceFilter({

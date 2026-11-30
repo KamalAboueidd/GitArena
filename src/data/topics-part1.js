@@ -1,6 +1,4 @@
-import type { Topic } from './types';
-
-export const TOPICS_PART_1: Topic[] = [
+﻿export const TOPICS_PART_1 = [
   {
     number: 1,
     slug: 'introduction-to-git-and-github',
@@ -513,3 +511,4 @@ export const TOPICS_PART_1: Topic[] = [
     relatedSlugs: ['git-merge-and-conflict-basics', 'github-pull-requests', 'common-git-workflows'],
   },
 ];
+

@@ -1,7 +1,7 @@
 export const PROGRESS_STORAGE_KEY = 'gitcamp-completed-topics';
 export const PROGRESS_EVENT = 'gitcamp-progress-changed';
 
-export function getCompletedSlugs(): string[] {
+export function getCompletedSlugs() {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
@@ -13,7 +13,7 @@ export function getCompletedSlugs(): string[] {
   }
 }
 
-export function toggleTopicCompleted(slug: string): string[] {
+export function toggleTopicCompleted(slug) {
   const current = getCompletedSlugs();
   const exists = current.includes(slug);
   const next = exists ? current.filter((s) => s !== slug) : [...current, slug];

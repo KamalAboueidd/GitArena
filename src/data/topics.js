@@ -1,13 +1,12 @@
-import { ARABIC_CONTENT } from './arabic-content';
-import { CATEGORIES } from './categories';
-import { TOPICS_PART_1 } from './topics-part1';
-import { TOPICS_PART_2 } from './topics-part2';
-import { TOPICS_PART_3 } from './topics-part3';
-import type { CategoryId, CommandItem, Topic } from './types';
+import { ARABIC_CONTENT } from './arabic-content.js';
+import { CATEGORIES } from './categories.js';
+import { TOPICS_PART_1 } from './topics-part1.js';
+import { TOPICS_PART_2 } from './topics-part2.js';
+import { TOPICS_PART_3 } from './topics-part3.js';
 
 export { CATEGORIES };
 
-export const ALL_TOPICS: Topic[] = [
+export const ALL_TOPICS = [
   ...TOPICS_PART_1,
   ...TOPICS_PART_2,
   ...TOPICS_PART_3,
@@ -18,15 +17,15 @@ export const ALL_TOPICS: Topic[] = [
   }))
   .sort((a, b) => a.number - b.number);
 
-export function getTopicBySlug(slug: string): Topic | undefined {
+export function getTopicBySlug(slug) {
   return ALL_TOPICS.find((t) => t.slug === slug);
 }
 
-export function getTopicsByCategory(categoryId: CategoryId): Topic[] {
+export function getTopicsByCategory(categoryId) {
   return ALL_TOPICS.filter((t) => t.category === categoryId);
 }
 
-export function getAdjacentTopics(slug: string): { prev?: Topic; next?: Topic } {
+export function getAdjacentTopics(slug) {
   const index = ALL_TOPICS.findIndex((t) => t.slug === slug);
   if (index === -1) return {};
   return {
@@ -35,16 +34,8 @@ export function getAdjacentTopics(slug: string): { prev?: Topic; next?: Topic } 
   };
 }
 
-export interface QuickCommandEntry extends CommandItem {
-  topicNumber: number;
-  topicTitle: string;
-  topicSlug: string;
-  category: CategoryId;
-  difficulty: Topic['difficulty'];
-}
-
-export function getAllCommands(): QuickCommandEntry[] {
-  const entries: QuickCommandEntry[] = [];
+export function getAllCommands() {
+  const entries = [];
   for (const topic of ALL_TOPICS) {
     for (const cmd of topic.commands) {
       entries.push({

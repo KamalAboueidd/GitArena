@@ -1,6 +1,4 @@
-import type { TopicArabicContent } from './types';
-
-export const ARABIC_CONTENT: Record<string, TopicArabicContent> = {
+﻿export const ARABIC_CONTENT = {
   'introduction-to-git-and-github': {
     introAr:
       'يعني إيه Version Control وليه Git مهم؟ ببساطة، هو إنك تتابع تغييرات مشروعك وتقدر ترجع لأي نسخة سابقة بسهولة، وكأنك ماسك تاريخ المشروع كله.',
@@ -553,3 +551,4 @@ export const ARABIC_CONTENT: Record<string, TopicArabicContent> = {
       'خليها عادة يومية: أول أمر تكتبه الصبح قبل أي كود هو git pull origin main!',
   },
 };
+

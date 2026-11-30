@@ -1,6 +1,4 @@
-import type { CategoryMeta } from './types';
-
-export const CATEGORIES: CategoryMeta[] = [
+﻿export const CATEGORIES = [
   {
     id: 'getting-started',
     title: 'Getting Started',
@@ -42,3 +40,4 @@ export const CATEGORIES: CategoryMeta[] = [
     order: 5,
   },
 ];
+

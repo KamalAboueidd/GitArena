@@ -1,6 +1,4 @@
-import type { Topic } from './types';
-
-export const TOPICS_PART_3: Topic[] = [
+﻿export const TOPICS_PART_3 = [
   {
     number: 14,
     slug: 'git-stash',
@@ -340,3 +338,4 @@ export const TOPICS_PART_3: Topic[] = [
     relatedSlugs: ['basic-git-commands', 'git-branches', 'github-pull-requests'],
   },
 ];
+

@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
-import type { CategoryId, CategoryMeta } from '../data/types';
 import { getCompletedSlugs, PROGRESS_EVENT } from '../utils/progress';
-
 export interface SidebarTopicItem {
   number: number;
   slug: string;
   title: string;
-  category: CategoryId;
+  category: string;
+}
+
+export interface SidebarCategoryItem {
+  id: string;
+  title: string;
+  order: number;
 }
 
 interface LearningSidebarProps {
-  categories: CategoryMeta[];
+  categories: SidebarCategoryItem[];
   topics: SidebarTopicItem[];
   currentSlug: string;
 }
