@@ -13,8 +13,8 @@
 ## Quick Preview
 
 <div align="center">
-  <video src="./readme/demo.mp4" width="100%" controls autoplay loop muted playsinline>
-    Your browser does not support the video tag. View the 4-second walkthrough at <code>readme/demo.mp4</code>.
+  <video src="./src/assets/README/HeroCamp.webm" width="100%" controls autoplay loop muted playsinline>
+    Your browser does not support the video tag. View the 4-second walkthrough at <code>src/assets/README/HeroCamp.webm</code>.
   </video>
 </div>
 
@@ -35,7 +35,7 @@
 
 Clean Neo-Brutalist entry screen that gets you straight into learning or jumping to the command cheat sheet in one click.
 
-<img src="./readme/desktop-hero.png" alt="GitCamp Hero Screen" width="100%" />
+<img src="./src/assets/README/Macbook-Air-gittcamp.vercel.app.webp" alt="GitCamp Hero Screen" width="100%" />
 
 ### 2. Three-Column Interactive Lessons
 
@@ -43,13 +43,13 @@ Clean Neo-Brutalist entry screen that gets you straight into learning or jumping
 - **Center Lesson Area** — Custom SVG visual diagrams, copyable terminal blocks, Masri explanations, and a **4-column command reference grid**.
 - **Right Utility Panel** — Live **Study Progress** ring saved in `localStorage`, **Quick Commands** box, **Pro Tips**, and related lessons.
 
-<img src="./readme/desktop-lesson.png" alt="GitCamp Lesson Page" width="100%" />
+<img src="./src/assets/README/Macbook-Air-gittcamp.vercel.app%20(1).webp" alt="GitCamp Lesson Page" width="100%" />
 
 ### 3. Quick Command Reference
 
 All **73+ essential Git commands** in one searchable page. Filter by category, search by keyword or command name, copy any command in one tap, and grab ready-to-use **command combinations** for uploading new projects or opening Pull Requests.
 
-<img src="./readme/quick-reference.png" alt="GitCamp Quick Command Reference" width="100%" />
+<img src="./src/assets/README/Macbook-Air-gittcamp.vercel.app%20(2).webp" alt="GitCamp Quick Command Reference" width="100%" />
 
 ---
 
@@ -63,9 +63,7 @@ Whether you are **on your way to college**, **commuting**, or **heading to work*
 - **One-Tap Copy** — Copy any command or multi-line workflow straight from your phone without fighting horizontal overflow.
 
 <div align="center">
-  <img src="./readme/mobile-lesson.png" alt="GitCamp Mobile Lesson View" width="44%" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="./readme/mobile-sidebar.png" alt="GitCamp Mobile Sidebar Drawer" width="44%" />
+  <img src="./src/assets/README/iPhone-15-PRO-MAX-gittcamp.vercel.app.webp" alt="GitCamp Mobile View" width="46%" />
 </div>
 
 ---
