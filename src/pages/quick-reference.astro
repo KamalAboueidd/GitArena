@@ -39,16 +39,43 @@ const commandCombos = [
   description="All essential Git & GitHub commands in one searchable, copyable cheat sheet."
 >
   <main class="qr-page">
-    <section class="qr-header bg-swiss-grid">
-      <div class="container">
-        <div class="qr-eyebrow">
-          <span class="brutal-badge brutal-badge-beginner">● CHEAT SHEET</span>
-          <span class="brutal-badge">{allCommands.length} COMMANDS</span>
+    <section class="qr-header">
+      <div class="container qr-header-grid">
+        <div class="qr-header-copy">
+          <div class="qr-eyebrow">
+            <span class="brutal-badge">{allCommands.length} COMMANDS</span>
+          </div>
+          <h1 class="qr-title">
+            <span class="qr-title-underline">Quick Command Reference</span>
+          </h1>
+          <p class="qr-subtitle rtl-text">
+            كل أوامر Git الأساسية في مكان واحد. فلتر حسب القسم، ابحث باسم الأمر، وانسخه بضغطة واحدة.
+          </p>
         </div>
-        <h1 class="qr-title">Quick Command Reference</h1>
-        <p class="qr-subtitle rtl-text">
-          كل أوامر Git الأساسية في مكان واحد. فلتر حسب القسم، ابحث باسم الأمر، وانسخه بضغطة واحدة.
-        </p>
+
+        <!-- Custom Neo-Brutalist Cheat Sheet Illustration -->
+        <div class="qr-header-art" aria-hidden="true">
+          <svg viewBox="0 0 260 185" class="qr-art-svg" fill="none">
+            <line x1="22" y1="26" x2="38" y2="42" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
+            <line x1="238" y1="24" x2="224" y2="40" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
+            <!-- Back card -->
+            <rect x="64" y="22" width="154" height="122" rx="4" transform="rotate(4 64 22)" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.75" />
+            <!-- Front Cheat Sheet Terminal Card -->
+            <rect x="44" y="34" width="166" height="126" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+            <rect x="44" y="34" width="166" height="26" rx="3" fill="var(--color-code-bg)" stroke="var(--color-border)" stroke-width="2.5" />
+            <circle cx="58" cy="47" r="3.5" fill="var(--color-accent-primary)" />
+            <circle cx="70" cy="47" r="3.5" fill="var(--color-accent-secondary)" />
+            <text x="196" y="51" text-anchor="end" fill="#B8E986" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5">CHEAT.SH</text>
+            <!-- Command lines -->
+            <rect x="56" y="72" width="142" height="22" rx="2" fill="var(--color-background)" stroke="var(--color-border)" stroke-width="2" />
+            <text x="64" y="87" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">$ git switch -c</text>
+            <rect x="56" y="102" width="142" height="22" rx="2" fill="var(--color-background)" stroke="var(--color-border)" stroke-width="2" />
+            <text x="64" y="117" fill="var(--color-border)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">$ git commit -m</text>
+            <!-- Floating Copy Pill -->
+            <rect x="148" y="132" width="76" height="28" rx="3" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2.5" />
+            <text x="186" y="150" text-anchor="middle" fill="var(--color-surface)" font-family="Manrope, sans-serif" font-weight="800" font-size="11">Copy ✓</text>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -79,25 +106,68 @@ const commandCombos = [
 
 <style>
   .qr-header {
-    padding: 3rem 0 2.5rem;
-    border-bottom: 2.5px solid var(--color-border);
+    padding: 2.25rem 0 1rem;
+  }
+
+  .qr-header-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 820px) {
+    .qr-header-grid {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+  }
+
+  .qr-header-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .qr-header-art {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .qr-art-svg {
+    width: 220px;
+    height: auto;
+    display: block;
+  }
+
+  @media (min-width: 820px) {
+    .qr-art-svg {
+      width: 250px;
+    }
   }
 
   .qr-eyebrow {
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.85rem;
   }
 
   .qr-title {
-    font-size: clamp(2.1rem, 4.5vw, 3.4rem);
-    margin-bottom: 0.75rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 0.85rem;
+  }
+
+  .qr-title-underline {
+    box-shadow: inset 0 -0.18em 0 0 var(--color-accent-primary);
   }
 
   .qr-subtitle {
-    font-size: 1.08rem;
-    color: var(--color-muted);
-    max-width: 60ch;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+    max-width: 56ch;
+    width: 100%;
   }
 
   .qr-content {

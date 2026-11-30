@@ -8,7 +8,7 @@ const { number, slug } = Astro.props;
 ---
 
 <div class="topic-hero-doodle" aria-hidden="true">
-  <svg viewBox="0 0 210 175" width="186" height="154" fill="none">
+  <svg viewBox="0 0 210 175" class="topic-doodle-svg" fill="none">
     <!-- Hand-drawn burst lines -->
     <line x1="20" y1="24" x2="36" y2="40" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
     <line x1="14" y1="43" x2="28" y2="48" stroke="var(--color-border)" stroke-width="2.5" stroke-linecap="round" />
@@ -52,7 +52,7 @@ const { number, slug } = Astro.props;
       </>
     )}
 
-    {(slug === 'basic-git-commands' || slug === 'common-git-workflows') && (
+    {slug === 'basic-git-commands' && (
       <>
         <rect x="30" y="42" width="44" height="64" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.75" />
         <rect x="84" y="42" width="44" height="64" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.75" />
@@ -66,7 +66,7 @@ const { number, slug } = Astro.props;
       </>
     )}
 
-    {(slug === 'working-with-github-repositories' || slug === 'working-with-remote-repositories') && (
+    {slug === 'working-with-github-repositories' && (
       <>
         <rect x="54" y="24" width="102" height="44" rx="20" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
         <text x="105" y="51" text-anchor="middle" fill="var(--color-border)" font-family="Manrope, sans-serif" font-weight="800" font-size="13">GitHub</text>
@@ -78,57 +78,142 @@ const { number, slug } = Astro.props;
       </>
     )}
 
-    {(slug === 'git-branches' || slug === 'git-merge-and-conflict-basics') && (
+    {slug === 'git-branches' && (
       <>
         <line x1="42" y1="122" x2="176" y2="122" stroke="var(--color-border)" stroke-width="4" stroke-linecap="round" />
-        <path d="M72 122 C92 122, 92 54, 114 54 L144 54 C162 54, 162 122, 174 122" stroke="var(--color-accent-primary)" stroke-width="4" fill="none" />
+        <path d="M72 122 C92 122, 92 54, 114 54 L164 54" stroke="var(--color-accent-primary)" stroke-width="4" fill="none" stroke-linecap="round" />
         <circle cx="52" cy="122" r="9" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
         <circle cx="116" cy="54" r="10" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
-        <circle cx="168" cy="122" r="11" fill={slug === 'git-merge-and-conflict-basics' ? 'var(--color-accent-secondary)' : 'var(--color-badge-beginner)'} stroke="var(--color-border)" stroke-width="3" />
+        <circle cx="162" cy="54" r="10" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="3" />
+        <text x="138" y="34" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">feature</text>
       </>
     )}
 
-    {(slug === 'github-collaboration-and-forking' || slug === 'github-pull-requests') && (
+    {slug === 'git-merge-and-conflict-basics' && (
       <>
-        <rect x="34" y="34" width="64" height="52" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.75" />
-        <rect x="116" y="34" width="64" height="52" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.75" />
-        <path d="M98 60 H116" stroke="var(--color-accent-primary)" stroke-width="3.5" />
-        <text x="66" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="11" fill="var(--color-border)">FORK</text>
-        <text x="148" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="11" fill="var(--color-border)">PR ✓</text>
-        <rect x="52" y="102" width="110" height="36" rx="4" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2.75" />
-        <text x="107" y="124" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="12" fill="var(--color-border)">Approved &amp; Merged</text>
+        <line x1="38" y1="120" x2="174" y2="120" stroke="var(--color-border)" stroke-width="4" stroke-linecap="round" />
+        <path d="M58 54 H116 C140 54, 140 120, 162 120" stroke="var(--color-accent-primary)" stroke-width="4" fill="none" stroke-linecap="round" />
+        <circle cx="62" cy="54" r="9" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+        <circle cx="62" cy="120" r="9" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <circle cx="162" cy="120" r="14" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+        <text x="162" y="124" text-anchor="middle" fill="var(--color-border)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="12">✓</text>
       </>
     )}
 
-    {(slug === 'github-issues-and-discussions' || slug === 'readme-and-gitignore') && (
+    {slug === 'working-with-remote-repositories' && (
+      <>
+        <rect x="34" y="40" width="60" height="82" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <text x="64" y="85" text-anchor="middle" fill="var(--color-border)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">LOCAL</text>
+        <path d="M98 68 H126 M126 94 H98" stroke="var(--color-accent-primary)" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="122,62 132,68 122,74" fill="var(--color-accent-primary)" />
+        <polygon points="102,88 92,94 102,100" fill="var(--color-border)" />
+        <rect x="130" y="40" width="56" height="82" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+        <text x="158" y="85" text-anchor="middle" fill="var(--color-border)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">ORIGIN</text>
+      </>
+    )}
+
+    {slug === 'github-collaboration-and-forking' && (
+      <>
+        <rect x="36" y="34" width="62" height="50" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="67" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="var(--color-border)">UPSTREAM</text>
+        <path d="M98 59 H118" stroke="var(--color-accent-primary)" stroke-width="3.5" />
+        <rect x="118" y="34" width="62" height="50" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="149" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="var(--color-border)">FORK</text>
+        <rect x="58" y="100" width="96" height="36" rx="4" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="106" y="122" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="11" fill="var(--color-border)">Open Source ★</text>
+      </>
+    )}
+
+    {slug === 'github-pull-requests' && (
+      <>
+        <rect x="40" y="30" width="132" height="106" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <rect x="52" y="44" width="60" height="20" rx="10" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2" />
+        <text x="82" y="57" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="9.5" fill="var(--color-border)">Merged ✓</text>
+        <text x="142" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="var(--color-muted)">#14</text>
+        <line x1="52" y1="80" x2="154" y2="80" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
+        <rect x="52" y="96" width="104" height="24" rx="3" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2.5" />
+        <text x="104" y="112" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="11" fill="var(--color-surface)">Pull Request</text>
+      </>
+    )}
+
+    {slug === 'github-issues-and-discussions' && (
+      <>
+        <rect x="34" y="34" width="44" height="96" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.75" />
+        <rect x="84" y="34" width="44" height="96" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.75" />
+        <rect x="134" y="34" width="44" height="96" rx="3" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="56" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="9" fill="var(--color-border)">TODO</text>
+        <text x="106" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="9" fill="var(--color-border)">DOING</text>
+        <text x="156" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="9" fill="var(--color-border)">DONE</text>
+        <rect x="42" y="68" width="28" height="16" rx="2" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2" />
+        <rect x="92" y="68" width="28" height="16" rx="2" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2" />
+        <rect x="142" y="68" width="28" height="16" rx="2" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2" />
+      </>
+    )}
+
+    {slug === 'readme-and-gitignore' && (
       <>
         <rect x="36" y="28" width="136" height="114" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
-        <rect x="48" y="42" width="54" height="18" rx="9" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2" />
-        <text x="75" y="54" text-anchor="middle" fill="var(--color-surface)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9">
-          {slug === 'readme-and-gitignore' ? '.env ✕' : 'ISSUE #12'}
-        </text>
+        <rect x="48" y="42" width="56" height="18" rx="9" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2" />
+        <text x="76" y="54" text-anchor="middle" fill="var(--color-surface)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9">.env ✕</text>
         <line x1="48" y1="76" x2="152" y2="76" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
         <line x1="48" y1="94" x2="132" y2="94" stroke="var(--color-border)" stroke-width="3" stroke-linecap="round" />
         <line x1="48" y1="112" x2="144" y2="112" stroke="var(--color-muted)" stroke-width="3" stroke-linecap="round" />
       </>
     )}
 
-    {(slug === 'undoing-changes-and-fixing-mistakes' || slug === 'git-stash') && (
+    {slug === 'undoing-changes-and-fixing-mistakes' && (
       <>
-        <rect x="44" y="40" width="122" height="88" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
-        <path d="M134 72 C134 52, 76 52, 76 84" stroke="var(--color-accent-primary)" stroke-width="4" stroke-linecap="round" fill="none" />
+        <rect x="44" y="38" width="122" height="90" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <path d="M134 72 C134 50, 76 50, 76 84" stroke="var(--color-accent-primary)" stroke-width="4" stroke-linecap="round" fill="none" />
         <polygon points="68,80 76,94 84,80" fill="var(--color-accent-primary)" />
-        <rect x="64" y="102" width="82" height="16" rx="2" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2" />
+        <rect x="64" y="102" width="82" height="18" rx="2" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2" />
+        <text x="105" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="9" fill="var(--color-border)">RESTORE</text>
       </>
     )}
 
-    {(slug === 'git-tags-and-releases' || slug === 'github-authentication' || slug === 'common-git-errors-and-solutions') && (
+    {slug === 'git-stash' && (
+      <>
+        <rect x="42" y="46" width="126" height="84" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
+        <rect x="54" y="60" width="102" height="24" rx="2" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.5" />
+        <text x="105" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10" fill="var(--color-accent-primary)">WIP STASH</text>
+        <rect x="54" y="92" width="102" height="24" rx="2" fill="var(--color-surface-alt)" stroke="var(--color-border)" stroke-width="2.5" />
+      </>
+    )}
+
+    {slug === 'git-tags-and-releases' && (
       <>
         <rect x="46" y="34" width="118" height="94" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="3" />
-        <circle cx="105" cy="74" r="22" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
-        <text x="105" y="79" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="13">
-          {slug === 'git-tags-and-releases' ? 'v1.0' : slug === 'github-authentication' ? 'SSH' : 'FIX!'}
-        </text>
+        <circle cx="105" cy="76" r="26" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <text x="105" y="81" text-anchor="middle" fill="var(--color-accent-primary)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="13">v1.0</text>
+      </>
+    )}
+
+    {slug === 'github-authentication' && (
+      <>
+        <rect x="64" y="64" width="82" height="66" rx="4" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="3" />
+        <path d="M82 64 V48 C82 32, 128 32, 128 48 V64" stroke="var(--color-border)" stroke-width="4" fill="none" />
+        <circle cx="105" cy="96" r="10" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2.5" />
+        <text x="105" y="122" text-anchor="middle" fill="var(--color-surface)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10">SSH KEY</text>
+      </>
+    )}
+
+    {slug === 'common-git-errors-and-solutions' && (
+      <>
+        <rect x="42" y="34" width="126" height="94" rx="4" fill="var(--color-warning-bg)" stroke="var(--color-border)" stroke-width="3" />
+        <circle cx="80" cy="80" r="20" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="80" y="86" text-anchor="middle" fill="var(--color-surface)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="18">!</text>
+        <circle cx="132" cy="80" r="20" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2.75" />
+        <text x="132" y="86" text-anchor="middle" fill="var(--color-border)" font-family="JetBrains Mono, monospace" font-weight="800" font-size="16">✓</text>
+      </>
+    )}
+
+    {slug === 'common-git-workflows' && (
+      <>
+        <rect x="34" y="42" width="142" height="86" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="3" />
+        <circle cx="62" cy="85" r="12" fill="var(--color-accent-secondary)" stroke="var(--color-border)" stroke-width="2.5" />
+        <circle cx="105" cy="85" r="12" fill="var(--color-accent-primary)" stroke="var(--color-border)" stroke-width="2.5" />
+        <circle cx="148" cy="85" r="12" fill="var(--color-badge-beginner)" stroke="var(--color-border)" stroke-width="2.5" />
+        <path d="M74 85 H93 M117 85 H136" stroke="var(--color-border)" stroke-width="3" />
       </>
     )}
 
@@ -143,12 +228,20 @@ const { number, slug } = Astro.props;
 <style>
   .topic-hero-doodle {
     flex-shrink: 0;
-    display: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .topic-doodle-svg {
+    width: 170px;
+    height: auto;
+    display: block;
   }
 
   @media (min-width: 640px) {
-    .topic-hero-doodle {
-      display: block;
+    .topic-doodle-svg {
+      width: 186px;
     }
   }
 </style>

@@ -7,7 +7,7 @@ interface CopyButtonProps {
   compact?: boolean;
 }
 
-export default function CopyButton({ text, label = 'Copy', compact = false }: CopyButtonProps) {
+export default function CopyButton({ text, label = 'نسخ', compact = false }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -53,7 +53,7 @@ export default function CopyButton({ text, label = 'Copy', compact = false }: Co
       }}
     >
       {copied ? <Check size={13} strokeWidth={2.75} /> : <Copy size={13} strokeWidth={2.5} />}
-      <span>{copied ? 'Copied!' : label}</span>
+      <span>{copied ? 'تم النسخ!' : label}</span>
     </button>
   );
 }

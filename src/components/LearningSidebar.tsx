@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
-import { getCompletedSlugs, PROGRESS_EVENT } from '../utils/progress';
+import { BookOpen, Check, CheckCircle2, ChevronDown, ChevronUp, Circle, GitBranch } from 'lucide-react';
+import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
 export interface SidebarTopicItem {
   number: number;
   slug: string;
@@ -93,8 +93,32 @@ export default function LearningSidebar({
               <div className="ls-progress-track">
                 <div className="ls-progress-fill" style={{ width: `${pct}%` }} />
               </div>
-              <span className="ls-progress-pct">{pct}%</span>
+              <span className="ls-progress-pct">
+                {completedSlugs.length}/{topics.length} ({pct}%)
+              </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => toggleTopicCompleted(currentSlug)}
+              className={`brutal-btn ls-mobile-complete-btn ${
+                completedSlugs.includes(currentSlug)
+                  ? 'brutal-btn-secondary'
+                  : 'brutal-btn-primary'
+              }`}
+            >
+              {completedSlugs.includes(currentSlug) ? (
+                <>
+                  <CheckCircle2 size={15} strokeWidth={2.5} />
+                  <span>Completed</span>
+                </>
+              ) : (
+                <>
+                  <Circle size={15} strokeWidth={2.5} />
+                  <span>Mark as Studied</span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Collapsible Categories */}

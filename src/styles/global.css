@@ -75,6 +75,10 @@ html {
 body {
   font-family: var(--font-body);
   background-color: var(--color-background);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
   color: var(--color-foreground);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;

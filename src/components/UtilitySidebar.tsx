@@ -68,8 +68,8 @@ export default function UtilitySidebar({
 
   return (
     <aside className="us-aside" aria-label="Lesson Utilities">
-      {/* 1. Your Progress Card */}
-      <div className="brutal-card us-card">
+      {/* 1. Your Progress Card (Desktop; on mobile it lives at top of Sidebar drawer) */}
+      <div className="brutal-card us-card us-progress-card">
         <div className="us-card-header">
           <BarChart3 size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
           <span>Your Progress</span>
@@ -147,7 +147,7 @@ export default function UtilitySidebar({
             <Zap size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
             <span>Quick Commands</span>
           </div>
-          <CopyButton text={allQuickText} label="Copy" compact />
+          <CopyButton text={allQuickText} compact />
         </div>
         <div className="us-card-body">
           <div className="us-cmd-list">

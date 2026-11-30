@@ -89,6 +89,12 @@
   margin-bottom: 0.85rem;
 }
 
+@media (min-width: 1120px) {
+  .ls-title-row {
+    margin-bottom: 0;
+  }
+}
+
 .ls-icon-box {
   display: inline-flex;
   align-items: center;
@@ -138,8 +144,23 @@
 
 .ls-progress-pct {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.ls-mobile-complete-btn {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+@media (min-width: 1120px) {
+  .ls-aside .ls-progress-wrap,
+  .ls-aside .ls-mobile-complete-btn {
+    display: none;
+  }
 }
 
 .ls-nav {
@@ -279,6 +300,12 @@
   overflow: hidden;
   min-width: 0;
   max-width: 100%;
+}
+
+@media (max-width: 1119px) {
+  .us-aside .us-progress-card {
+    display: none;
+  }
 }
 
 .us-card-header {

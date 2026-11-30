@@ -40,6 +40,7 @@ export function getAllCommands() {
     for (const cmd of topic.commands) {
       entries.push({
         ...cmd,
+        descriptionAr: topic.arabic?.commandDescriptionsAr?.[cmd.command],
         topicNumber: topic.number,
         topicTitle: topic.title,
         topicSlug: topic.slug,
