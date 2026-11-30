@@ -1,4 +1,4 @@
-﻿export const ARABIC_CONTENT = {
+export const ARABIC_CONTENT = {
   'introduction-to-git-and-github': {
     introAr:
       'يعني إيه Version Control وليه Git مهم؟ ببساطة، هو إنك تتابع تغييرات مشروعك وتقدر ترجع لأي نسخة سابقة بسهولة، وكأنك ماسك تاريخ المشروع كله.',
@@ -112,6 +112,7 @@
       'git log': 'بيعرض تاريخ الـ Commits بالتفصيل.',
       'git log --oneline': 'بيعرض تاريخ الـ Commits بشكل مختصر سطر لكل Commit.',
       'git diff': 'بيوريك السطور اللي اتعدلت قبل ما تعمل add.',
+      'git diff --staged': 'بيوريك التعديلات اللي اتعملها add ومستنية الـ Commit.',
       'git show': 'بيعرض تفاصيل وتغييرات آخر Commit.',
       'git restore filename': 'بيلغي التعديلات غير المحفوظة في ملف ويرجعه لآخر Commit.',
       'git reset HEAD filename': 'بيشيل الملف من الـ Staging من غير ما يمسح تعديلاتك.',
@@ -183,6 +184,7 @@
       'git branch -m new-name': 'بيغير اسم البرانش الحالي.',
       'git branch -d feature-login': 'بيمسح Branch بعد ما يكون اتدمج خلاص.',
       'git merge feature-login': 'بيدمج تعديلات feature-login جوا البرانش الحالي.',
+      'git cherry-pick <commit-id>': 'بينقل Commit واحد محدد من برانش تاني للبرانش الحالي.',
     },
     mistakesAr: [
       {
@@ -214,6 +216,7 @@
       'git status': 'بيوضح الملفات اللي لسه فيها تعارض (both modified).',
       'git add .': 'بيبلغ Git إنك خلاص حليت التعارض في الملفات.',
       'git commit -m "Resolve merge conflict"': 'بيقفل عملية الدمج ويسجلها في التاريخ.',
+      'git rebase main': 'بيرص الـ Commits بتاعتك فوق آخر تحديث في main في خط مستقيم.',
     },
     mistakesAr: [
       {
@@ -390,6 +393,7 @@
       'git revert <commit-id>': 'بيعمل Commit جديد يعكس تأثير Commit قديم بأمان.',
       'git reset --soft HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات جاهزة في الـ Staging.',
       'git reset --mixed HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات في ملفاتك عادي.',
+      'git reset --hard HEAD~1': 'تحذير: بيمسح آخر Commit وكل التغييرات نهائياً من جهازك.',
     },
     mistakesAr: [
       {
@@ -417,10 +421,12 @@
     ],
     commandDescriptionsAr: {
       'git stash': 'بيخبي التعديلات المؤقتة وينظف الـ Working Directory.',
+      'git stash push -m "WIP navbar"': 'بيخزن Stash باسم واضح أو لملف معين بس.',
       'git stash list': 'بيعرض كل الحاجات المخزنة في الـ Stash.',
       'git stash apply': 'بيرجع آخر Stash ويسيبه محفوظ في القائمة.',
       'git stash pop': 'بيرجع آخر Stash ويمسحه من القائمة.',
       'git stash drop': 'بيمسح آخر Stash من غير ما يطبقه.',
+      'git stash clear': 'تحذير: بيمسح كل الـ Stashes المحفوظة مرة واحدة نهائياً.',
     },
     mistakesAr: [
       {

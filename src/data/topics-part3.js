@@ -1,4 +1,4 @@
-﻿export const TOPICS_PART_3 = [
+export const TOPICS_PART_3 = [
   {
     number: 14,
     slug: 'git-stash',
@@ -39,6 +39,11 @@
         example: 'git stash',
       },
       {
+        command: 'git stash push -m "WIP navbar"',
+        description: 'Save a named stash (or stash specific files) so you remember what is inside.',
+        example: 'git stash push -m "WIP navbar" src/Navbar.jsx',
+      },
+      {
         command: 'git stash list',
         description: 'List all saved stashes with their index numbers.',
         example: 'git stash list',
@@ -57,6 +62,12 @@
         command: 'git stash drop',
         description: 'Delete the latest stash from the stash list without applying it.',
         example: 'git stash drop',
+      },
+      {
+        command: 'git stash clear',
+        description: 'Permanently remove all saved stashes from the stash list.',
+        example: 'git stash clear',
+        destructive: true,
       },
     ],
     callouts: [

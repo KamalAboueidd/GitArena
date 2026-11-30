@@ -140,6 +140,10 @@ export default function QuickReferenceFilter({ commands, categories }) {
                     paddingBottom: '0.5rem',
                     borderBottom: '2px solid var(--color-surface-alt)',
                     overflowX: 'auto',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
                   }}
                 >
                   <code
@@ -153,6 +157,23 @@ export default function QuickReferenceFilter({ commands, categories }) {
                   >
                     {cmd.command}
                   </code>
+                  {cmd.destructive && (
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.65rem',
+                        fontWeight: 800,
+                        padding: '0.12rem 0.35rem',
+                        border: '1.5px solid var(--color-border)',
+                        backgroundColor: 'var(--color-warning-bg)',
+                        color: 'var(--color-foreground)',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }}
+                    >
+                      DESTRUCTIVE
+                    </span>
+                  )}
                 </div>
 
                 <p

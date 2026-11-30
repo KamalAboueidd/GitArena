@@ -1,4 +1,4 @@
-﻿export const TOPICS_PART_1 = [
+export const TOPICS_PART_1 = [
   {
     number: 1,
     slug: 'introduction-to-git-and-github',
@@ -300,6 +300,11 @@
         example: 'git diff',
       },
       {
+        command: 'git diff --staged',
+        description: 'Show line-by-line changes currently in the Staging Area before committing.',
+        example: 'git diff --staged',
+      },
+      {
         command: 'git show',
         description: 'Show metadata and diff for the most recent commit (or a commit ID).',
         example: 'git show',
@@ -342,7 +347,7 @@
     relatedSlugs: ['git-branches', 'undoing-changes-and-fixing-mistakes', 'common-git-workflows'],
   },
   {
-    number: 5,
+    number: 8,
     slug: 'working-with-github-repositories',
     title: 'Working with GitHub Repositories',
     category: 'github-features',
@@ -419,7 +424,7 @@
     relatedSlugs: ['working-with-remote-repositories', 'github-authentication', 'github-pull-requests'],
   },
   {
-    number: 6,
+    number: 5,
     slug: 'git-branches',
     title: 'Git Branches',
     category: 'git-commands',
@@ -492,6 +497,11 @@
         command: 'git merge feature-login',
         description: 'Merge commits from feature-login into your current branch.',
         example: 'git merge feature-login',
+      },
+      {
+        command: 'git cherry-pick <commit-id>',
+        description: 'Apply one specific commit from another branch onto your current branch.',
+        example: 'git cherry-pick a1b2c3d',
       },
     ],
     callouts: [

@@ -1,5 +1,7 @@
 import { ARABIC_CONTENT } from './arabic-content.js';
+import { BONUS_LESSONS } from './bonus-lessons.js';
 import { CATEGORIES } from './categories.js';
+import { MINI_PRACTICE } from './mini-practice.js';
 import { TOPICS_PART_1 } from './topics-part1.js';
 import { TOPICS_PART_2 } from './topics-part2.js';
 import { TOPICS_PART_3 } from './topics-part3.js';
@@ -14,6 +16,8 @@ export const ALL_TOPICS = [
   .map((topic) => ({
     ...topic,
     arabic: ARABIC_CONTENT[topic.slug],
+    bonus: BONUS_LESSONS[topic.slug],
+    practice: MINI_PRACTICE[topic.slug],
   }))
   .sort((a, b) => a.number - b.number);
 

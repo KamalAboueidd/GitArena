@@ -1,6 +1,6 @@
-﻿export const TOPICS_PART_2 = [
+export const TOPICS_PART_2 = [
   {
-    number: 7,
+    number: 6,
     slug: 'git-merge-and-conflict-basics',
     title: 'Git Merge & Conflict Basics',
     category: 'git-commands',
@@ -69,6 +69,11 @@
         description: 'Finalize the merge after resolving all conflicts.',
         example: 'git commit -m "Resolve merge conflict"',
       },
+      {
+        command: 'git rebase main',
+        description: 'Replay your local feature branch commits cleanly on top of the latest main.',
+        example: 'git rebase main',
+      },
     ],
     callouts: [
       {
@@ -87,7 +92,7 @@
     relatedSlugs: ['git-branches', 'github-pull-requests', 'common-git-errors-and-solutions'],
   },
   {
-    number: 8,
+    number: 7,
     slug: 'working-with-remote-repositories',
     title: 'Working with Remote Repositories',
     category: 'git-commands',
@@ -181,7 +186,7 @@
       'Collaborate on teams, invite repository collaborators, fork open-source projects, and sync with upstream repositories.',
     estimatedMinutes: 6,
     diagram: {
-      type: 'local-vs-remote',
+      type: 'fork-upstream',
       title: 'Forking & Upstream Sync',
       caption: 'Fork creates your own GitHub copy; upstream points back to the original repo for updates.',
     },
@@ -479,6 +484,12 @@
         command: 'git reset --mixed HEAD~1',
         description: 'Undo the last commit and unstage its changes (keeps file edits).',
         example: 'git reset --mixed HEAD~1',
+      },
+      {
+        command: 'git reset --hard HEAD~1',
+        description: 'Permanently delete the last commit AND discard all its file changes.',
+        example: 'git reset --hard HEAD~1',
+        destructive: true,
       },
     ],
     callouts: [

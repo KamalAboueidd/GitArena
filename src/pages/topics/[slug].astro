@@ -7,6 +7,7 @@ import TopicIllustration from '../../components/TopicIllustration.astro';
 import VisualDiagram from '../../components/VisualDiagram.astro';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
+import MiniPractice from '../../components/MiniPractice';
 import {
   ALL_TOPICS,
   CATEGORIES,
@@ -42,6 +43,8 @@ const sidebarTopics = ALL_TOPICS.map((t) => ({
 }));
 
 const ar = topic.arabic;
+const bonus = topic.bonus;
+const practice = topic.practice;
 const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
 const tables = topic.sections.filter((s) => s.table);
 ---
@@ -250,6 +253,52 @@ const tables = topic.sections.filter((s) => s.table);
             </div>
           </section>
         )}
+
+        <!-- Bonus Intermediate Lesson (Rebase / Cherry-pick / GitHub Pages) -->
+        {bonus && (
+          <section class="brutal-card bonus-card" aria-label="Bonus Lesson">
+            <div class="bonus-header">
+              <span class="brutal-badge">{bonus.badge}</span>
+              <h2 class="bonus-title rtl-text">{bonus.title}</h2>
+            </div>
+            <div class="bonus-body">
+              <p class="rtl-text ar-body">{bonus.conceptAr}</p>
+              <p class="rtl-text ar-body">{bonus.practicalAr}</p>
+              {bonus.comparison && (
+                <div class="brutal-card-sm table-wrap">
+                  <table class="brutal-table">
+                    <thead>
+                      <tr>
+                        {bonus.comparison.headers.map((h) => (
+                          <th>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bonus.comparison.rows.map((r) => (
+                        <tr>
+                          {r.map((cell, idx) => (
+                            <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {bonus.codeBlock && (
+                <CodeBlock
+                  client:load
+                  label={bonus.codeBlock.label}
+                  code={bonus.codeBlock.code}
+                />
+              )}
+            </div>
+          </section>
+        )}
+
+        <!-- Mini Practice & Knowledge Check -->
+        {practice && <MiniPractice client:load practice={practice} />}
 
         <!-- Previous / Next Lesson Pagination -->
         <nav class="pager-nav" aria-label="Lesson navigation">
