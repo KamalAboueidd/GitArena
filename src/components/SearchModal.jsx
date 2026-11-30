@@ -1,43 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Search, Terminal, X } from 'lucide-react';
 
-export interface SearchableTopic {
-  number: number;
-  slug: string;
-  title: string;
-  summary: string;
-  difficulty: string;
-}
-
-export interface SearchableCommand {
-  command: string;
-  description: string;
-  topicSlug: string;
-  topicTitle: string;
-  topicNumber: number;
-}
-
-interface SearchModalProps {
-  topics: SearchableTopic[];
-  commands: SearchableCommand[];
-}
-
-interface SearchResult {
-  kind: 'topic' | 'command';
-  title: string;
-  subtitle: string;
-  href: string;
-  badge: string;
-}
-
-export default function SearchModal({ topics, commands }: SearchModalProps) {
+export default function SearchModal({ topics, commands }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen((prev) => !prev);
@@ -65,7 +36,7 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
     }
   }, [open]);
 
-  const results = useMemo<SearchResult[]>(() => {
+  const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
       return topics.slice(0, 6).map((t) => ({
@@ -73,11 +44,10 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
         title: `${String(t.number).padStart(2, '0')}. ${t.title}`,
         subtitle: t.summary,
         href: `/topics/${t.slug}`,
-        badge: t.difficulty,
       }));
     }
 
-    const matchedCommands: SearchResult[] = commands
+    const matchedCommands = commands
       .filter(
         (c) =>
           c.command.toLowerCase().includes(q) ||
@@ -89,10 +59,9 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
         title: c.command,
         subtitle: `${c.description} · Topic ${c.topicNumber}: ${c.topicTitle}`,
         href: `/topics/${c.topicSlug}#commands`,
-        badge: 'COMMAND',
       }));
 
-    const matchedTopics: SearchResult[] = topics
+    const matchedTopics = topics
       .filter(
         (t) =>
           t.title.toLowerCase().includes(q) ||
@@ -105,7 +74,6 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
         title: `${String(t.number).padStart(2, '0')}. ${t.title}`,
         subtitle: t.summary,
         href: `/topics/${t.slug}`,
-        badge: t.difficulty,
       }));
 
     return [...matchedCommands, ...matchedTopics].slice(0, 10);
@@ -115,7 +83,7 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
     setActiveIndex(0);
   }, [results.length]);
 
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInputKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((prev) => (results.length > 0 ? (prev + 1) % results.length : 0));
@@ -356,7 +324,7 @@ export default function SearchModal({ topics, commands }: SearchModalProps) {
               }}
             >
               <span>↑↓ Navigate · Enter Open · Esc Close</span>
-              <span>17 Topics · {commands.length} Commands</span>
+              <span>{topics.length} Topics · {commands.length} Commands</span>
             </div>
           </div>
         </div>

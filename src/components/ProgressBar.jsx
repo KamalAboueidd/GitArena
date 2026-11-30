@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react';
 import { getCompletedSlugs, PROGRESS_EVENT } from '../utils/progress';
 
-interface ProgressBarProps {
-  total: number;
-  compact?: boolean;
-}
-
-export default function ProgressBar({ total, compact = false }: ProgressBarProps) {
+export default function ProgressBar({ total, compact = false }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     setCount(getCompletedSlugs().length);
 
-    const handleUpdate = (e: Event) => {
-      const custom = e as CustomEvent<string[]>;
-      if (Array.isArray(custom.detail)) {
-        setCount(custom.detail.length);
+    const handleUpdate = (e) => {
+      if (Array.isArray(e.detail)) {
+        setCount(e.detail.length);
       } else {
         setCount(getCompletedSlugs().length);
       }

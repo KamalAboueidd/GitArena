@@ -2,33 +2,9 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import CopyButton from './CopyButton';
 
-interface CategoryItem {
-  id: string;
-  title: string;
-}
-
-interface QuickCommandEntry {
-  command: string;
-  description: string;
-  descriptionAr?: string;
-  example: string;
-  topicNumber: number;
-  topicTitle: string;
-  topicSlug: string;
-  category: string;
-}
-
-interface QuickReferenceFilterProps {
-  commands: QuickCommandEntry[];
-  categories: CategoryItem[];
-}
-
-export default function QuickReferenceFilter({
-  commands,
-  categories,
-}: QuickReferenceFilterProps) {
+export default function QuickReferenceFilter({ commands, categories }) {
   const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -124,7 +100,7 @@ export default function QuickReferenceFilter({
         Showing {filtered.length} of {commands.length} Commands
       </div>
 
-      {/* Command Grid (Matches Topic Lesson Command Cards) */}
+      {/* Command Grid */}
       {filtered.length === 0 ? (
         <div
           className="brutal-card"
@@ -159,7 +135,6 @@ export default function QuickReferenceFilter({
               }}
             >
               <div style={{ minWidth: 0 }}>
-                {/* Command Header */}
                 <div
                   style={{
                     paddingBottom: '0.5rem',
@@ -180,7 +155,6 @@ export default function QuickReferenceFilter({
                   </code>
                 </div>
 
-                {/* Arabic / English Description */}
                 <p
                   className={cmd.descriptionAr ? 'rtl-text' : ''}
                   style={{
@@ -195,7 +169,6 @@ export default function QuickReferenceFilter({
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-                {/* Example */}
                 <div
                   style={{
                     padding: '0.35rem 0.55rem',
@@ -212,7 +185,6 @@ export default function QuickReferenceFilter({
                   <code>$ {cmd.example}</code>
                 </div>
 
-                {/* Topic link + Copy */}
                 <div
                   style={{
                     display: 'flex',

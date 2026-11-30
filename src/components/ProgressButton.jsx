@@ -2,20 +2,15 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
 
-interface ProgressButtonProps {
-  slug: string;
-}
-
-export default function ProgressButton({ slug }: ProgressButtonProps) {
+export default function ProgressButton({ slug }) {
   const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     setCompleted(getCompletedSlugs().includes(slug));
 
-    const handleUpdate = (e: Event) => {
-      const custom = e as CustomEvent<string[]>;
-      if (Array.isArray(custom.detail)) {
-        setCompleted(custom.detail.includes(slug));
+    const handleUpdate = (e) => {
+      if (Array.isArray(e.detail)) {
+        setCompleted(e.detail.includes(slug));
       } else {
         setCompleted(getCompletedSlugs().includes(slug));
       }

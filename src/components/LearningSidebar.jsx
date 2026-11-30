@@ -1,36 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Check, CheckCircle2, ChevronDown, ChevronUp, Circle, GitBranch } from 'lucide-react';
 import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
-export interface SidebarTopicItem {
-  number: number;
-  slug: string;
-  title: string;
-  category: string;
-}
 
-export interface SidebarCategoryItem {
-  id: string;
-  title: string;
-  order: number;
-}
-
-interface LearningSidebarProps {
-  categories: SidebarCategoryItem[];
-  topics: SidebarTopicItem[];
-  currentSlug: string;
-}
-
-export default function LearningSidebar({
-  categories,
-  topics,
-  currentSlug,
-}: LearningSidebarProps) {
-  const [completedSlugs, setCompletedSlugs] = useState<string[]>([]);
+export default function LearningSidebar({ categories, topics, currentSlug }) {
+  const [completedSlugs, setCompletedSlugs] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const currentTopic = topics.find((t) => t.slug === currentSlug);
-  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
+  const [openCategories, setOpenCategories] = useState(() => {
+    const initial = {};
     for (const cat of categories) {
       initial[cat.id] = currentTopic ? cat.id === currentTopic.category || cat.order <= 2 : true;
     }
@@ -39,9 +17,8 @@ export default function LearningSidebar({
 
   useEffect(() => {
     setCompletedSlugs(getCompletedSlugs());
-    const onProgress = (e: Event) => {
-      const custom = e as CustomEvent<string[]>;
-      setCompletedSlugs(Array.isArray(custom.detail) ? custom.detail : getCompletedSlugs());
+    const onProgress = (e) => {
+      setCompletedSlugs(Array.isArray(e.detail) ? e.detail : getCompletedSlugs());
     };
     window.addEventListener(PROGRESS_EVENT, onProgress);
 
@@ -55,7 +32,14 @@ export default function LearningSidebar({
     };
   }, []);
 
-  const toggleCategory = (id: string) => {
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
+  const toggleCategory = (id) => {
     setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 

@@ -3,27 +3,6 @@ import { ArrowRight, BarChart3, CheckCircle2, Circle, Lightbulb, Star, Zap } fro
 import CopyButton from './CopyButton';
 import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
 
-interface QuickCmd {
-  command: string;
-  description: string;
-}
-
-interface RelatedItem {
-  number: number;
-  slug: string;
-  title: string;
-}
-
-interface UtilitySidebarProps {
-  slug: string;
-  totalTopics: number;
-  quickCommands: QuickCmd[];
-  proTipAr?: string;
-  proTipEn?: string;
-  relatedTopics: RelatedItem[];
-  nextTopic?: RelatedItem | null;
-}
-
 export default function UtilitySidebar({
   slug,
   totalTopics,
@@ -32,14 +11,13 @@ export default function UtilitySidebar({
   proTipEn,
   relatedTopics,
   nextTopic,
-}: UtilitySidebarProps) {
-  const [completedSlugs, setCompletedSlugs] = useState<string[]>([]);
+}) {
+  const [completedSlugs, setCompletedSlugs] = useState([]);
 
   useEffect(() => {
     setCompletedSlugs(getCompletedSlugs());
-    const onProgress = (e: Event) => {
-      const custom = e as CustomEvent<string[]>;
-      setCompletedSlugs(Array.isArray(custom.detail) ? custom.detail : getCompletedSlugs());
+    const onProgress = (e) => {
+      setCompletedSlugs(Array.isArray(e.detail) ? e.detail : getCompletedSlugs());
     };
     window.addEventListener(PROGRESS_EVENT, onProgress);
     return () => window.removeEventListener(PROGRESS_EVENT, onProgress);
@@ -49,7 +27,6 @@ export default function UtilitySidebar({
   const count = completedSlugs.length;
   const pct = totalTopics > 0 ? Math.round((count / totalTopics) * 100) : 0;
 
-  // SVG Circular Progress Ring math
   const radius = 34;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (pct / 100) * circumference;
@@ -68,7 +45,7 @@ export default function UtilitySidebar({
 
   return (
     <aside className="us-aside" aria-label="Lesson Utilities">
-      {/* 1. Your Progress Card (Desktop; on mobile it lives at top of Sidebar drawer) */}
+      {/* 1. Your Progress Card */}
       <div className="brutal-card us-card us-progress-card">
         <div className="us-card-header">
           <BarChart3 size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />

@@ -1,43 +1,114 @@
-# Astro Starter Kit: Minimal
+<div align="center">
+  <img src="./public/favicon.svg" alt="GitCamp Icon" width="72" height="72" />
+  <h1>GitCamp</h1>
+  <p><strong>Learn Git &amp; GitHub. The Easy Way.</strong></p>
+  <p>
+    A fast, beginner-friendly <strong>Git &amp; GitHub</strong> learning platform and quick command reference
+    written in natural <strong>Egyptian Arabic (Masri)</strong> with English technical terms.
+  </p>
+</div>
 
-```sh
-npm create astro@latest -- --template minimal
+---
+
+## Quick Preview
+
+<div align="center">
+  <video src="./readme/demo.mp4" width="100%" controls autoplay loop muted playsinline>
+    Your browser does not support the video tag. View the 4-second walkthrough at <code>readme/demo.mp4</code>.
+  </video>
+</div>
+
+---
+
+## What GitCamp Does
+
+**GitCamp** is built for developers who want to understand **Git** and **GitHub** without getting lost in long, academic courses. Every concept is broken down into two clear parts in **Egyptian Arabic**:
+
+- **El-Fekra Be-Basata** — A simple, real-world mental model of what the concept does and why developers use it.
+- **Ba'a Netabba'** — Step-by-step practical commands, realistic frontend/React/Astro examples, and common mistakes to avoid.
+
+---
+
+## Platform Walkthrough
+
+### 1. Focused Single-Screen Hero
+
+Clean Neo-Brutalist entry screen that gets you straight into learning or jumping to the command cheat sheet in one click.
+
+<img src="./readme/desktop-hero.png" alt="GitCamp Hero Screen" width="100%" />
+
+### 2. Three-Column Interactive Lessons
+
+- **Left Learning Path** — Collapsible categories covering **18 complete lessons** from installation and commits to branching, merge conflicts, forking, pull requests, stashing, tags, SSH authentication, and common Git errors.
+- **Center Lesson Area** — Custom SVG visual diagrams, copyable terminal blocks, Masri explanations, and a **4-column command reference grid**.
+- **Right Utility Panel** — Live **Study Progress** ring saved in `localStorage`, **Quick Commands** box, **Pro Tips**, and related lessons.
+
+<img src="./readme/desktop-lesson.png" alt="GitCamp Lesson Page" width="100%" />
+
+### 3. Quick Command Reference
+
+All **73+ essential Git commands** in one searchable page. Filter by category, search by keyword or command name, copy any command in one tap, and grab ready-to-use **command combinations** for uploading new projects or opening Pull Requests.
+
+<img src="./readme/quick-reference.png" alt="GitCamp Quick Command Reference" width="100%" />
+
+---
+
+## Learn on the Go — Mobile Experience
+
+Whether you are **on your way to college**, **commuting**, or **heading to work**, **GitCamp** is designed to be effortless on your phone:
+
+- **Zero-lag reading** — Lightweight static pages with crisp **Cairo** Arabic typography and proper **RTL/LTR** code isolation.
+- **Full-height Mobile Drawer** — Open the sidebar to track your progress (`X/18`) and mark lessons as studied with one tap, with background scroll locked while browsing topics.
+- **Concept Illustrations on Top** — Every lesson displays its custom visual diagram right at the top of the screen so you grasp the idea at a glance.
+- **One-Tap Copy** — Copy any command or multi-line workflow straight from your phone without fighting horizontal overflow.
+
+<div align="center">
+  <img src="./readme/mobile-lesson.png" alt="GitCamp Mobile Lesson View" width="44%" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="./readme/mobile-sidebar.png" alt="GitCamp Mobile Sidebar Drawer" width="44%" />
+</div>
+
+---
+
+## Key Features
+
+- **18 Structured Lessons** across 5 categories: **Getting Started**, **Git Commands**, **GitHub Features**, **Advanced Basics**, and **Practical Workflows**.
+- **Instant Global Search** (`Ctrl + K` or `/`) across all lessons and Git commands.
+- **Quick Command Cheat Sheet** with category filters and real-world command combinations.
+- **Persistent Progress Tracking** saved locally in the browser (`localStorage`).
+- **One-Click Arabic Copy Buttons** on every command card and code block.
+- **Official Git Reference Link** built into the footer for deeper lookup.
+
+---
+
+## Tech Stack
+
+- **Astro** — Static-first architecture for instant page loads.
+- **React** — Interactive islands for Search, Copy buttons, Progress tracking, and Quick Reference filtering.
+- **JavaScript** — Modular curriculum data and progress utilities.
+- **Custom Neo-Brutalist CSS** — Global CSS variables, Swiss grid background, hard offset shadows, and responsive breakpoints.
+
+---
+
+## Run Locally
+
+```bash
+# Clone the repository
+git clone https://github.com/KamalAboueidd/GitCamp.git
+cd GitCamp
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+---
 
-## 🚀 Project Structure
+## Official Reference
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Looking for the full official documentation? Visit the [Official Git Documentation](https://git-scm.com/docs).

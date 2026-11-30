@@ -1,11 +1,6 @@
 import CopyButton from './CopyButton';
 
-interface CodeBlockProps {
-  code: string;
-  label?: string;
-}
-
-export default function CodeBlock({ code, label = 'TERMINAL' }: CodeBlockProps) {
+export default function CodeBlock({ code, label = 'TERMINAL' }) {
   return (
     <div
       style={{

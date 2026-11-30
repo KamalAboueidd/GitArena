@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
-interface CopyButtonProps {
-  text: string;
-  label?: string;
-  compact?: boolean;
-}
-
-export default function CopyButton({ text, label = 'نسخ', compact = false }: CopyButtonProps) {
+export default function CopyButton({ text, label = 'نسخ', compact = false }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
