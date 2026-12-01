@@ -955,6 +955,11 @@
   color: var(--color-code-muted);
 }
 
+.pl-cmd-input:focus,
+.pl-cmd-input:focus-visible {
+  outline: none;
+}
+
 .pl-cmd-actions {
   display: flex;
   flex-wrap: wrap;

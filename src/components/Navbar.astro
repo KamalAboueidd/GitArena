@@ -4,9 +4,10 @@ import SearchModal from './SearchModal';
 
 interface Props {
   showSidebarToggle?: boolean;
+  hideSearch?: boolean;
 }
 
-const { showSidebarToggle = false } = Astro.props;
+const { showSidebarToggle = false, hideSearch = false } = Astro.props;
 
 const searchableTopics = ALL_TOPICS.map((t) => ({
   number: t.number,
@@ -59,7 +60,9 @@ const searchableCommands = getAllCommands().map((c) => ({
     </div>
 
     <div class="navbar-actions">
-      <SearchModal client:load topics={searchableTopics} commands={searchableCommands} />
+      {!hideSearch && (
+        <SearchModal client:load topics={searchableTopics} commands={searchableCommands} />
+      )}
       <a
         href="https://github.com/KamalAboueidd/GitCamp"
         target="_blank"

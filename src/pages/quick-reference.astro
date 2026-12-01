@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import QuickReferenceFilter from '../components/QuickReferenceFilter';
+import StarredBadgeButton from '../components/StarredBadgeButton';
 import CodeBlock from '../components/CodeBlock';
 import { CATEGORIES, getAllCommands } from '../data/topics';
 
@@ -44,6 +45,7 @@ const commandCombos = [
         <div class="qr-header-copy">
           <div class="qr-eyebrow">
             <span class="brutal-badge">{allCommands.length} COMMANDS</span>
+            <StarredBadgeButton client:load />
           </div>
           <h1 class="qr-title">
             <span class="qr-title-underline">Quick Command Reference</span>
