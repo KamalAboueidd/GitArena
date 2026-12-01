@@ -5,14 +5,14 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'لأنه بيحافظ على شغلك من الضياع، وبيساعدك تراجع أي تغيير عملته لو حصل خطأ، وكمان بيخلي الشغل مع فريق أسهل من غير ما حد يمسح شغل التاني.',
     conceptAr:
-      'تخيل إنك بتكتب كود في مشروع كبير، ومع الوقت بتعمل تعديلات كتير. لو مفيش Version Control هتضطر تعمل فولدرات زي final_v1 و final_v2 وتوه في النص! مع Git، كل تعديل بتعمله بيتسجل كـ Commit في تاريخ المشروع، وGitHub هو الموقع السحابي اللي بترفع عليه الـ Repository بتاعك عشان تحفظه وتشاركه مع غيرك.',
+      'تخيل إنك بتكتب كود في مشروع كبير، ومع الوقت بتعمل تعديلات كتير. لو مفيش Version Control هتضطر تعمل فولدرات زي project_final و project_final2 وتوه في النص! مع Git، كل تعديل بتعمله بيتسجل كـ Commit (نقطة حفظ) جوا فولدر المشروع نفسه. النسخة اللي على جهازك اسمها Local Repository وبتشتغل 100% Offline من غير نت، أما GitHub فهو الموقع السحابي اللي بترفع عليه الـ Remote Repository عشان تحفظه وتشاركه مع فريقك من غير ما حد يمسح شغل التاني.',
     practicalAr:
-      'شغلك اليومي في Git بيمشي في 3 خطوات بسيطة: تعدل الملفات في الـ Working Directory، وبعدين تجهزهم بـ git add في الـ Staging Area، وأخيراً تحفظهم بـ git commit في الـ Local Repository.',
+      'دورة عمل التعديلات في Git قبل الرفع بتمشي بالترتيب ده: Working Directory (تعديل الملفات) -> Staging Area (تجهيزها بـ git add) -> Repository (حفظها كـ Commit بـ git commit). وعشان تتأكد إن Git متثبت على جهازك، بتستخدم أمر git --version.',
     practicalStepsAr: [
-      'عدّل ملفات المشروع عادي في محرر الكود بتاعك.',
-      'اختار الملفات اللي عايز تحفظها بأمر git add.',
-      'سجل اللقطة دي في التاريخ بأمر git commit مع رسالة واضحة.',
-      'ارفع التعديلات على GitHub بأمر git push عشان تحفظ نسخة أونلاين.',
+      'عدّل ملفات المشروع عادي في الـ Working Directory على جهازك.',
+      'جهّز الملفات اللي عايز تحفظها في الـ Staging Area بأمر git add.',
+      'احفظ اللقطة في الـ Local Repository كـ Commit بأمر git commit.',
+      'لما يكون فيه إنترنت، ارفع الـ Commits للـ Remote Repository على GitHub بأمر git push.',
     ],
     commandDescriptionsAr: {
       'git --version': 'يتأكد إن Git متثبت على جهازك ويعرض رقمه.',

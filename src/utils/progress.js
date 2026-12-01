@@ -25,3 +25,16 @@ export function toggleTopicCompleted(slug) {
   }
   return next;
 }
+
+export function markTopicCompleted(slug) {
+  const current = getCompletedSlugs();
+  if (current.includes(slug)) return current;
+  const next = [...current, slug];
+  try {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}

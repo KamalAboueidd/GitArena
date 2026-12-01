@@ -1,0 +1,206 @@
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Database, RotateCcw, Terminal, Trash2 } from 'lucide-react';
+import PracticeProgress from './PracticeProgress';
+import PracticeQuestion from './PracticeQuestion';
+import PracticeResults from './PracticeResults';
+import {
+  loadLessonPractice,
+  resetAllPractice,
+  resetLessonPractice,
+  saveLessonPractice,
+} from '../../utils/practice-storage';
+import { markTopicCompleted } from '../../utils/progress';
+
+export default function PracticeLab({ slug, lessonTitle, questions }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [hydrated, setHydrated] = useState(false);
+  const [confirmMode, setConfirmMode] = useState(null); // 'lesson' | 'all' | null
+
+  useEffect(() => {
+    const saved = loadLessonPractice(slug);
+    const safeIndex =
+      questions.length > 0
+        ? Math.min(Math.max(0, saved.activeIndex || 0), questions.length - 1)
+        : 0;
+    setActiveIndex(safeIndex);
+    setAnswers(saved.answers || {});
+    setHydrated(true);
+    setConfirmMode(null);
+  }, [slug, questions.length]);
+
+  if (!questions || questions.length === 0) return null;
+
+  const answeredCount = questions.filter((q) => Boolean(answers[q.id])).length;
+  const correctCount = questions.filter((q) => answers[q.id]?.isCorrect).length;
+  const allAnswered = answeredCount === questions.length;
+  const currentQuestion = questions[activeIndex] || questions[0];
+
+  const persistState = (nextIndex, nextAnswers) => {
+    const isDone = questions.every((q) => Boolean(nextAnswers[q.id]));
+    saveLessonPractice(slug, {
+      activeIndex: nextIndex,
+      answers: nextAnswers,
+      completed: isDone,
+    });
+  };
+
+  const handleSaveAnswer = (questionId, attemptData) => {
+    const nextAnswers = {
+      ...answers,
+      [questionId]: attemptData,
+    };
+    setAnswers(nextAnswers);
+    persistState(activeIndex, nextAnswers);
+
+    const isDone = questions.every((q) => Boolean(nextAnswers[q.id]));
+    if (isDone) {
+      markTopicCompleted(slug);
+    }
+  };
+
+  const handleSelectIndex = (idx) => {
+    setActiveIndex(idx);
+    persistState(idx, answers);
+  };
+
+  const handleConfirmReset = () => {
+    if (confirmMode === 'lesson') {
+      const fresh = resetLessonPractice(slug);
+      setActiveIndex(fresh.activeIndex);
+      setAnswers(fresh.answers);
+    } else if (confirmMode === 'all') {
+      resetAllPractice();
+      setActiveIndex(0);
+      setAnswers({});
+    }
+    setConfirmMode(null);
+  };
+
+  return (
+    <section className="brutal-card pl-section" aria-label="Practice Lab">
+      {/* Header */}
+      <div className="pl-header">
+        <div className="pl-header-title">
+          <Terminal size={20} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+          <div>
+            <h2 className="pl-heading">Practice Lab</h2>
+            <p className="pl-sub">
+              You&apos;ve learned the concepts. Now let&apos;s put them into practice!
+            </p>
+          </div>
+        </div>
+        <span className="pl-saved-pill" title="Saved automatically in your browser">
+          <Database size={12} strokeWidth={2.5} />
+          <span>Saved Locally</span>
+        </span>
+      </div>
+
+      <div className="pl-body">
+        {hydrated && (
+          <>
+            <PracticeProgress
+              total={questions.length}
+              answeredCount={answeredCount}
+              correctCount={correctCount}
+              activeIndex={activeIndex}
+              answers={answers}
+              questions={questions}
+              onSelectIndex={handleSelectIndex}
+            />
+
+            <PracticeQuestion
+              question={currentQuestion}
+              index={activeIndex}
+              total={questions.length}
+              savedAnswer={answers[currentQuestion.id]}
+              onSaveAnswer={handleSaveAnswer}
+            />
+
+            {/* Prev / Next Question Navigation */}
+            <div className="pl-nav-row">
+              <button
+                type="button"
+                onClick={() => handleSelectIndex(Math.max(0, activeIndex - 1))}
+                disabled={activeIndex === 0}
+                className="brutal-btn pl-nav-btn"
+              >
+                <ChevronLeft size={16} strokeWidth={2.5} />
+                <span>Previous</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleSelectIndex(Math.min(questions.length - 1, activeIndex + 1))
+                }
+                disabled={activeIndex === questions.length - 1}
+                className="brutal-btn pl-nav-btn"
+              >
+                <span>Next Question</span>
+                <ChevronRight size={16} strokeWidth={2.5} />
+              </button>
+            </div>
+
+            {allAnswered && (
+              <PracticeResults
+                lessonTitle={lessonTitle}
+                correctCount={correctCount}
+                total={questions.length}
+                onTryAgain={() => setConfirmMode('lesson')}
+              />
+            )}
+
+            {/* Reset Controls */}
+            <div className="pl-reset-bar">
+              {confirmMode ? (
+                <div className="pl-confirm-box rtl-text">
+                  <span>
+                    {confirmMode === 'lesson'
+                      ? 'متأكد إنك عايز تمسح إجابات الدرس ده؟'
+                      : 'تحذير: متأكد إنك عايز تمسح كل بيانات Practice Lab في كل الدروس؟'}
+                  </span>
+                  <div className="pl-confirm-btns">
+                    <button
+                      type="button"
+                      onClick={handleConfirmReset}
+                      className="brutal-btn brutal-btn-primary pl-confirm-yes"
+                    >
+                      أيوه، امسح
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmMode(null)}
+                      className="brutal-btn pl-confirm-no"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="pl-reset-btns">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmMode('lesson')}
+                    className="pl-reset-link"
+                  >
+                    <RotateCcw size={13} strokeWidth={2.5} />
+                    <span>Reset This Lesson</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmMode('all')}
+                    className="pl-reset-link is-danger"
+                  >
+                    <Trash2 size={13} strokeWidth={2.5} />
+                    <span>Reset All Practice Data</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
