@@ -160,8 +160,15 @@ export default function LearningSidebar({ categories, topics, currentSlug }) {
             })}
           </nav>
 
-          {/* Keep Coding! Bottom Doodle Badge */}
-          <div className="ls-footer-doodle">
+          {/* Keep Coding! + GitArena Link */}
+          <div className="ls-footer-doodle" style={{ flexDirection: 'column', gap: '0.65rem', alignItems: 'center' }}>
+            <a
+              href="/arena"
+              className="brutal-btn brutal-btn-secondary"
+              style={{ width: '100%', fontSize: '0.8rem', padding: '0.45rem 0.7rem' }}
+            >
+              GitArena (36 Challenges) →
+            </a>
             <div className="ls-keep-coding">
               <span className="ls-keep-icon">
                 <GitBranch size={18} strokeWidth={2.5} />

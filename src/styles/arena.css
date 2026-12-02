@@ -1,0 +1,501 @@
+/* ==========================================================================
+   GitCamp — GitArena Interactive Problem-Solving Styles
+   ========================================================================== */
+
+.ga-page {
+  padding: 1.5rem 0 1.25rem;
+}
+
+.ga-hero {
+  margin-bottom: 1.5rem;
+}
+
+.ga-hero-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.ga-hero-title {
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.ga-hero-aside {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ga-hero-kicker {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  font-weight: 800;
+  color: #15803D;
+}
+
+.ga-hero-underline {
+  box-shadow: inset 0 -0.18em 0 0 var(--color-accent-primary);
+}
+
+.ga-hero-sub {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  margin: 0;
+}
+
+.ga-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ga-stats-bar {
+  padding: 0.85rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ga-stats-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ga-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  background-color: var(--color-accent-secondary);
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ga-score-text {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+.ga-stats-right {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+}
+
+.ga-bar-track {
+  width: 100%;
+  height: 12px;
+  background-color: var(--color-surface-alt);
+  border: 2px solid var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ga-bar-fill {
+  height: 100%;
+  background-color: var(--color-accent-primary);
+  transition: width 0.25s ease;
+}
+
+/* Main 2-Column Grid */
+.ga-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .ga-grid {
+    grid-template-columns: 310px minmax(0, 1fr);
+  }
+}
+
+/* Challenge List Panel */
+.ga-list-panel {
+  overflow: visible;
+  min-width: 0;
+}
+
+.ga-list-header {
+  padding: 0.85rem 0.95rem;
+  background-color: var(--color-surface-alt);
+  border-bottom: 2px solid var(--color-border);
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ga-list-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.ga-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.ga-dd-wrap {
+  position: relative;
+}
+
+.ga-dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.42rem 0.55rem;
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-surface);
+  box-shadow: 2px 2px 0px var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.ga-dd-trigger:focus,
+.ga-dd-trigger:focus-visible {
+  outline: none;
+}
+
+.ga-dd-val {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ga-dd-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  box-shadow: 3.5px 3.5px 0px var(--color-border);
+  padding: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ga-dd-opt {
+  width: 100%;
+  text-align: left;
+  padding: 0.42rem 0.5rem;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.ga-dd-opt:hover {
+  background-color: var(--color-surface-alt);
+}
+
+.ga-dd-opt.is-selected {
+  background-color: var(--color-accent-primary);
+  color: var(--color-surface);
+}
+
+.ga-list-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+@media (min-width: 980px) {
+  .ga-list-scroll {
+    max-height: 620px;
+  }
+}
+
+.ga-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  text-align: left;
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.ga-item-btn:hover {
+  background-color: var(--color-surface-alt);
+}
+
+.ga-item-btn.is-active {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-border);
+}
+
+.ga-item-code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-accent-primary);
+  flex-shrink: 0;
+}
+
+.ga-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ga-item-meta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ga-lvl-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
+/* Workspace */
+.ga-workspace {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ga-ws-header {
+  padding: 1rem 1.2rem;
+  background-color: var(--color-surface);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.ga-ws-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+}
+
+.ga-ws-title {
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+}
+
+.ga-ws-body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+/* Live Simulation Box */
+.ga-sim-wrap {
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+.ga-sim-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background-color: var(--color-surface-alt);
+  border-bottom: 2px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.ga-sim-status {
+  padding: 0.12rem 0.45rem;
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-accent-secondary);
+}
+
+.ga-sim-status.is-solved {
+  background-color: var(--color-badge-beginner);
+}
+
+.ga-sim-stage {
+  padding: 0.85rem;
+  background-color: var(--color-background);
+}
+
+.ga-sim-svg {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.ga-anim-flow {
+  animation: gaFlow 1.6s linear infinite;
+}
+
+.ga-anim-pulse {
+  animation: gaPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes gaFlow {
+  to { stroke-dashoffset: -22; }
+}
+
+@keyframes gaPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+/* Story & Repo State */
+.ga-story-box {
+  padding: 0.95rem 1.05rem;
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ga-story-text {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ga-repo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.6rem;
+  border-top: 2px dashed color-mix(in srgb, var(--color-border) 22%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+/* Completed Steps Log */
+.ga-steps-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ga-log-row {
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-badge-beginner);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ga-log-cmd {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.ga-log-exp {
+  font-size: 0.86rem;
+}
+
+/* Active Step Card */
+.ga-step-card {
+  padding: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ga-step-inst {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.ga-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.ga-ref-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  border: 2px solid var(--color-border);
+  border-radius: 2px;
+  background-color: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0px var(--color-border);
+}
+
+.ga-ref-link:hover {
+  background-color: var(--color-accent-secondary);
+}
+
+.ga-solved-box {
+  padding: 1rem 1.15rem;
+  border: 2px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-badge-beginner);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.ga-solved-copy {
+  font-size: 0.98rem;
+}
+
+.ga-next-btn {
+  color: var(--color-surface);
+}

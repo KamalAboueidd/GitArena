@@ -1,0 +1,555 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Eye,
+  HelpCircle,
+  RotateCcw,
+  Send,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
+import ArenaIllustration from './ArenaIllustration';
+import CopyButton from '../CopyButton';
+import { validateCommandAnswer } from '../../utils/command-validator';
+import {
+  loadArenaState,
+  resetAllArena,
+  resetArenaChallenge,
+  saveArenaState,
+} from '../../utils/arena-storage';
+import { getArenaRank } from '../../data/arena-challenges';
+
+function ArenaDropdown({ value, options, onChange, label }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  const selected = options.find((o) => String(o.value) === String(value)) || options[0];
+
+  return (
+    <div ref={wrapRef} className="ga-dd-wrap">
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen((p) => !p)}
+        className="ga-dd-trigger"
+      >
+        <span className="ga-dd-val">{selected?.label}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={2.75}
+          style={{
+            transform: open ? 'rotate(180deg)' : 'none',
+            transition: 'transform 0.15s ease',
+            flexShrink: 0,
+          }}
+        />
+      </button>
+
+      {open && (
+        <div className="ga-dd-menu" role="listbox">
+          {options.map((opt) => {
+            const isSelected = String(opt.value) === String(value);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`ga-dd-opt ${isSelected ? 'is-selected' : ''}`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function GitArena({ challenges, levels }) {
+  const [arenaState, setArenaState] = useState({
+    activeId: challenges[0]?.id || 'arena-01',
+    challenges: {},
+  });
+  const [hydrated, setHydrated] = useState(false);
+  const [levelFilter, setLevelFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [commandInput, setCommandInput] = useState('');
+  const [stepFeedback, setStepFeedback] = useState(null);
+  const [showHint, setShowHint] = useState(false);
+  const [revealedStep, setRevealedStep] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(null); // 'challenge' | 'all' | null
+
+  useEffect(() => {
+    const saved = loadArenaState();
+    setArenaState(saved);
+    setHydrated(true);
+  }, []);
+
+  const activeChallenge = useMemo(
+    () => challenges.find((c) => c.id === arenaState.activeId) || challenges[0],
+    [challenges, arenaState.activeId]
+  );
+
+  const challengeProgress = arenaState.challenges[activeChallenge.id] || {
+    completedSteps: 0,
+    solved: false,
+    commands: [],
+  };
+
+  const solvedCount = useMemo(
+    () => challenges.filter((c) => arenaState.challenges[c.id]?.solved).length,
+    [challenges, arenaState.challenges]
+  );
+
+  const rank = getArenaRank(solvedCount);
+  const pct = Math.round((solvedCount / challenges.length) * 100);
+
+  const filteredChallenges = useMemo(() => {
+    return challenges.filter((c) => {
+      if (levelFilter !== 'all' && c.level !== Number(levelFilter)) return false;
+      const isSolved = Boolean(arenaState.challenges[c.id]?.solved);
+      if (statusFilter === 'solved' && !isSolved) return false;
+      if (statusFilter === 'unsolved' && isSolved) return false;
+      return true;
+    });
+  }, [challenges, levelFilter, statusFilter, arenaState.challenges]);
+
+  const selectChallenge = (id) => {
+    const next = { ...arenaState, activeId: id };
+    setArenaState(next);
+    saveArenaState(next);
+    setCommandInput('');
+    setStepFeedback(null);
+    setShowHint(false);
+    setRevealedStep(false);
+    setConfirmReset(null);
+  };
+
+  const currentStepIndex = challengeProgress.completedSteps;
+  const activeStep = activeChallenge.steps[currentStepIndex];
+
+  const handleStepSubmit = (e) => {
+    e.preventDefault();
+    if (!activeStep || challengeProgress.solved) return;
+
+    const result = validateCommandAnswer(commandInput, activeStep);
+    if (result.isCorrect) {
+      const nextStepCount = currentStepIndex + 1;
+      const isNowSolved = nextStepCount >= activeChallenge.steps.length;
+      const nextCommands = [
+        ...(challengeProgress.commands || []),
+        { command: commandInput.trim(), explanationAr: activeStep.explanationAr },
+      ];
+      const nextState = {
+        ...arenaState,
+        challenges: {
+          ...arenaState.challenges,
+          [activeChallenge.id]: {
+            completedSteps: nextStepCount,
+            solved: isNowSolved,
+            commands: nextCommands,
+          },
+        },
+      };
+      setArenaState(nextState);
+      saveArenaState(nextState);
+      setCommandInput('');
+      setStepFeedback({
+        isCorrect: true,
+        message: isNowSolved ? 'عاش يا بطل! التحدي اتحل بالكامل.' : 'ممتاز! الخطوة دي صح.',
+        detail: activeStep.explanationAr,
+      });
+      setShowHint(false);
+      setRevealedStep(false);
+    } else {
+      setStepFeedback({
+        isCorrect: false,
+        message: result.message,
+        detail: result.detail,
+      });
+    }
+  };
+
+  const handleConfirmReset = () => {
+    if (confirmReset === 'challenge') {
+      const next = resetArenaChallenge(arenaState, activeChallenge.id);
+      setArenaState(next);
+    } else if (confirmReset === 'all') {
+      const fresh = resetAllArena();
+      setArenaState(fresh);
+    }
+    setCommandInput('');
+    setStepFeedback(null);
+    setShowHint(false);
+    setRevealedStep(false);
+    setConfirmReset(null);
+  };
+
+  const activeIndexInList = challenges.findIndex((c) => c.id === activeChallenge.id);
+  const nextChallenge =
+    activeIndexInList >= 0 && activeIndexInList < challenges.length - 1
+      ? challenges[activeIndexInList + 1]
+      : null;
+
+  return (
+    <div className="ga-root">
+      {/* Top Progress & Rank Bar */}
+      <div className="brutal-card ga-stats-bar">
+        <div className="ga-stats-left">
+          <div className="ga-rank-pill">
+            <Award size={17} strokeWidth={2.5} />
+            <span>RANK: {rank.toUpperCase()}</span>
+          </div>
+          <div className="ga-score-text">
+            <strong>
+              {hydrated ? solvedCount : 0} / {challenges.length}
+            </strong>{' '}
+            Challenges Solved ({hydrated ? pct : 0}%)
+          </div>
+        </div>
+
+        <div className="ga-stats-right">
+          <div className="ga-bar-track">
+            <div className="ga-bar-fill" style={{ width: `${hydrated ? pct : 0}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Arena Workspace */}
+      <div className="ga-grid">
+        {/* LEFT: 30 Challenges Browser */}
+        <aside className="brutal-card ga-list-panel" aria-label="Arena Challenges List">
+          <div className="ga-list-header">
+            <div className="ga-list-title">Challenges ({challenges.length})</div>
+            <div className="ga-filters">
+              <ArenaDropdown
+                label="Filter by level"
+                value={levelFilter}
+                onChange={setLevelFilter}
+                options={[
+                  { value: 'all', label: 'All Levels' },
+                  ...levels.map((lvl) => ({
+                    value: String(lvl.id),
+                    label: `Level ${lvl.id} (${lvl.lessons})`,
+                  })),
+                ]}
+              />
+
+              <ArenaDropdown
+                label="Filter by status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={[
+                  { value: 'all', label: 'All Status' },
+                  { value: 'unsolved', label: 'Unsolved' },
+                  { value: 'solved', label: 'Solved' },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="ga-list-scroll">
+            {filteredChallenges.map((c) => {
+              const isSolved = Boolean(arenaState.challenges[c.id]?.solved);
+              const isActive = c.id === activeChallenge.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => selectChallenge(c.id)}
+                  className={`ga-item-btn ${isActive ? 'is-active' : ''} ${
+                    isSolved ? 'is-solved' : ''
+                  }`}
+                >
+                  <span className="ga-item-code">{c.code}</span>
+                  <span className="ga-item-title">{c.title}</span>
+                  <span className="ga-item-meta">
+                    {isSolved ? (
+                      <CheckCircle2 size={15} strokeWidth={2.75} style={{ color: '#16A34A' }} />
+                    ) : (
+                      <span className="ga-lvl-tag">L{c.level}</span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* RIGHT: Active Challenge Arena */}
+        <section className="brutal-card ga-workspace" aria-label="Challenge Workspace">
+          <div className="ga-ws-header">
+            <div className="ga-ws-badges">
+              <span className="brutal-badge">CHALLENGE {activeChallenge.code}</span>
+              <span className="brutal-badge">LEVEL {activeChallenge.level}</span>
+              {activeChallenge.lessonRef && (
+                <a
+                  href={`/topics/${activeChallenge.lessonRef.slug}`}
+                  className="brutal-badge"
+                  style={{ backgroundColor: 'var(--color-accent-secondary)', textDecoration: 'none' }}
+                  title={activeChallenge.lessonRef.title}
+                >
+                  LESSON {String(activeChallenge.lessonRef.number).padStart(2, '0')} ↗
+                </a>
+              )}
+              {challengeProgress.solved && (
+                <span className="brutal-badge brutal-badge-beginner">ACCEPTED ✓</span>
+              )}
+            </div>
+            <h2 className="ga-ws-title">{activeChallenge.title}</h2>
+          </div>
+
+          <div className="ga-ws-body">
+            {/* Live Visual Simulation */}
+            <ArenaIllustration
+              visual={activeChallenge.visual}
+              solved={challengeProgress.solved}
+              completedSteps={challengeProgress.completedSteps}
+              totalSteps={activeChallenge.steps.length}
+            />
+
+            {/* Story Prompt */}
+            <div className="ga-story-box">
+              <p className="rtl-text ga-story-text">{activeChallenge.storyAr}</p>
+              <div className="ga-repo-bar">
+                <span>
+                  <strong>Branch:</strong> <code>{activeChallenge.repoState.branch}</code>
+                </span>
+                <span>
+                  <strong>Remote:</strong> <code>{activeChallenge.repoState.remote}</code>
+                </span>
+                {activeChallenge.repoState.files.length > 0 && (
+                  <span>
+                    <strong>Files:</strong>{' '}
+                    <code>{activeChallenge.repoState.files.join(', ')}</code>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Completed Steps Log */}
+            {challengeProgress.commands && challengeProgress.commands.length > 0 && (
+              <div className="ga-steps-log">
+                {challengeProgress.commands.map((item, idx) => (
+                  <div key={idx} className="ga-log-row">
+                    <div className="ga-log-cmd">
+                      <CheckCircle2 size={15} strokeWidth={2.5} />
+                      <code>$ {item.command}</code>
+                    </div>
+                    <span className="rtl-text ga-log-exp">{item.explanationAr}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Active Step Runner OR Solved Banner */}
+            {challengeProgress.solved ? (
+              <div className="ga-solved-box">
+                <div className="ga-solved-copy rtl-text">
+                  <strong>عاش يا بطل!</strong> خلصت كل خطوات تحدي{' '}
+                  <code>{activeChallenge.title}</code> بنجاح.
+                </div>
+                {nextChallenge && (
+                  <button
+                    type="button"
+                    onClick={() => selectChallenge(nextChallenge.id)}
+                    className="brutal-btn brutal-btn-primary ga-next-btn rtl-text"
+                  >
+                    <span>التحدي اللي بعده ({nextChallenge.code})</span>
+                    <ArrowRight size={15} strokeWidth={2.5} />
+                  </button>
+                )}
+              </div>
+            ) : (
+              activeStep && (
+                <div className="ga-step-card">
+                  <div className="ga-step-head">
+                    <span className="brutal-badge">
+                      STEP {currentStepIndex + 1} OF {activeChallenge.steps.length}
+                    </span>
+                  </div>
+                  <p className="rtl-text ga-step-inst">{activeStep.instructionAr}</p>
+
+                  <form onSubmit={handleStepSubmit} className="pl-cmd-form">
+                    <div className="pl-cmd-input-row">
+                      <span className="pl-cmd-prompt" aria-hidden="true">$</span>
+                      <input
+                        type="text"
+                        value={commandInput}
+                        onChange={(e) => setCommandInput(e.target.value)}
+                        placeholder="Type your Git command..."
+                        className="pl-cmd-input"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                      />
+                    </div>
+
+                    <div className="ga-step-actions">
+                      <button
+                        type="submit"
+                        className="brutal-btn brutal-btn-primary pl-submit-btn rtl-text"
+                      >
+                        <Send size={15} strokeWidth={2.5} />
+                        <span>تحقق من الخطوة</span>
+                      </button>
+
+                      {!revealedStep && (
+                        <button
+                          type="button"
+                          onClick={() => setShowHint((p) => !p)}
+                          className="brutal-btn pl-helper-btn rtl-text"
+                        >
+                          <HelpCircle size={14} strokeWidth={2.5} />
+                          <span>{showHint ? 'إخفاء التلميح' : 'تلميح'}</span>
+                        </button>
+                      )}
+
+                      {stepFeedback && !stepFeedback.isCorrect && !revealedStep && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRevealedStep(true);
+                            setShowHint(false);
+                          }}
+                          className="brutal-btn pl-helper-btn rtl-text"
+                        >
+                          <Eye size={14} strokeWidth={2.5} />
+                          <span>اعرض الحل</span>
+                        </button>
+                      )}
+                    </div>
+                  </form>
+
+                  {showHint && !revealedStep && activeStep.hintAr && (
+                    <div className="pl-hint-box rtl-text">
+                      <strong>تلميح:</strong> {activeStep.hintAr}
+                    </div>
+                  )}
+
+                  {stepFeedback && (
+                    <div
+                      className={`pl-feedback-box ${
+                        stepFeedback.isCorrect ? 'is-correct' : 'is-wrong'
+                      }`}
+                    >
+                      <div className="pl-fb-head rtl-text">
+                        {stepFeedback.isCorrect ? (
+                          <CheckCircle2 size={17} strokeWidth={2.5} />
+                        ) : (
+                          <XCircle size={17} strokeWidth={2.5} />
+                        )}
+                        <strong>{stepFeedback.message}</strong>
+                      </div>
+                      <p className="pl-fb-detail rtl-text">{stepFeedback.detail}</p>
+
+                      {/* Smart Lesson Reference on Mistake */}
+                      {!stepFeedback.isCorrect && activeChallenge.lessonRef && (
+                        <a
+                          href={`/topics/${activeChallenge.lessonRef.slug}`}
+                          className="ga-ref-link"
+                        >
+                          <BookOpen size={15} strokeWidth={2.5} />
+                          <span>
+                            Need a refresher? Review Lesson {String(activeChallenge.lessonRef.number).padStart(2, '0')}:{' '}
+                            {activeChallenge.lessonRef.title} →
+                          </span>
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  {revealedStep && (
+                    <div className="pl-reveal-box">
+                      <div className="pl-reveal-top">
+                        <span>ACCEPTED COMMAND</span>
+                        <CopyButton text={activeStep.acceptedAnswers[0]} compact />
+                      </div>
+                      <code className="pl-reveal-code">$ {activeStep.acceptedAnswers[0]}</code>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+
+            {/* Reset Controls */}
+            <div className="pl-reset-bar">
+              {confirmReset ? (
+                <div className="pl-confirm-box rtl-text">
+                  <span>
+                    {confirmReset === 'challenge'
+                      ? 'متأكد إنك عايز تعيد التحدي ده من الأول؟'
+                      : 'متأكد إنك عايز تمسح تقدمك في كل الـ 30 تحدي؟'}
+                  </span>
+                  <div className="pl-confirm-btns">
+                    <button
+                      type="button"
+                      onClick={handleConfirmReset}
+                      className="brutal-btn brutal-btn-primary pl-confirm-yes"
+                    >
+                      أيوه، امسح
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(null)}
+                      className="brutal-btn pl-confirm-no"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="pl-reset-btns">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset('challenge')}
+                    className="pl-reset-link"
+                  >
+                    <RotateCcw size={13} strokeWidth={2.5} />
+                    <span>Reset Challenge</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset('all')}
+                    className="pl-reset-link is-danger"
+                  >
+                    <Trash2 size={13} strokeWidth={2.5} />
+                    <span>Reset All Arena Progress</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

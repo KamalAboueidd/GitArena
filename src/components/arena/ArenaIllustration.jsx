@@ -1,0 +1,229 @@
+export default function ArenaIllustration({
+  visual,
+  solved,
+  completedSteps,
+  totalSteps,
+}) {
+  const { scene = 'branch', label = 'main', target = 'Done ✓' } = visual || {};
+  const statusFill = solved ? 'var(--color-badge-beginner)' : 'var(--color-accent-secondary)';
+  const accent = solved ? 'var(--color-badge-beginner)' : 'var(--color-accent-primary)';
+
+  return (
+    <div className="ga-sim-wrap" aria-hidden="true">
+      <div className="ga-sim-topbar">
+        <span className="ga-sim-kicker">
+          SIMULATION // {scene.toUpperCase()} ({completedSteps}/{totalSteps} STEPS)
+        </span>
+        <span className={`ga-sim-status ${solved ? 'is-solved' : ''}`}>
+          {solved ? 'ACCEPTED ✓' : 'IN PROGRESS'}
+        </span>
+      </div>
+
+      <div className="ga-sim-stage bg-swiss-dots">
+        <svg viewBox="0 0 480 165" className="ga-sim-svg" fill="none">
+          {/* Scene: init */}
+          {scene === 'init' && (
+            <>
+              <path d="M46 42 H108 L120 56 H194 V128 H46 Z" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="120" y="96" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="11">{label}</text>
+              <path d="M206 85 H264" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="6 5" />
+              <polygon points="260,78 274,85 260,92" fill={accent} />
+              <path d="M286 42 H348 L360 56 H434 V128 H286 Z" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <rect x="314" y="72" width="92" height="36" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="360" y="95" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="14">{target}</text>
+            </>
+          )}
+
+          {/* Scene: config */}
+          {scene === 'config' && (
+            <>
+              <rect x="34" y="28" width="210" height="106" rx="4" fill="var(--color-code-bg)" stroke="var(--color-border)" strokeWidth="3" />
+              <rect x="34" y="28" width="210" height="22" rx="3" fill="var(--color-surface-alt)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="48" y="72" fill="#B8E986" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="11">$ git config --global</text>
+              <text x="48" y="94" fill="#FFD166" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10.5">{label}</text>
+              <path d="M254 81 H298" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="6 5" />
+              <polygon points="294,74 308,81 294,88" fill={accent} />
+              <rect x="314" y="34" width="132" height="94" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="380" cy="64" r="14" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <path d="M356 106 C356 90, 404 90, 404 106" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="380" y="121" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: staging */}
+          {scene === 'staging' && (
+            <>
+              <rect x="26" y="38" width="112" height="84" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="82" y="72" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">WORKING</text>
+              <text x="82" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{label}</text>
+              <path d="M144 80 H180" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
+              <rect x="184" y="38" width="112" height="84" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="240" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">STAGING</text>
+              <text x="240" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">git add</text>
+              <path d="M302 80 H338" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
+              <rect x="342" y="38" width="112" height="84" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <text x="398" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">COMMIT</text>
+              <text x="398" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">{target}</text>
+            </>
+          )}
+
+          {/* Scene: ignore (.env shield) */}
+          {scene === 'ignore' && (
+            <>
+              <rect x="42" y="36" width="116" height="88" rx="4" fill="var(--color-warning-bg)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="100" y="72" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="12">{label}</text>
+              <text x="100" y="94" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="10">API_KEY=***</text>
+              <path d="M166 80 H206" stroke="var(--color-accent-primary)" strokeWidth="3.5" strokeDasharray="5 4" />
+              {/* Shield Barrier */}
+              <path d="M240 34 L274 46 V82 C274 106, 240 124, 240 124 C240 124, 206 106, 206 82 V46 Z" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="240" y="84" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">.gitignore</text>
+              <rect x="312" y="36" width="126" height="88" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="375" y="76" textAnchor="middle" fill="var(--color-border)" fontFamily="Manrope, sans-serif" fontWeight="800" fontSize="13">GitHub</text>
+              <text x="375" y="96" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: history */}
+          {scene === 'history' && (
+            <>
+              <line x1="60" y1="78" x2="420" y2="78" stroke="var(--color-border)" strokeWidth="4" />
+              <circle cx="95" cy="78" r="14" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="195" cy="78" r="14" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="295" cy="78" r="14" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="385" cy="78" r="18" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="95" y="114" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="10">c1</text>
+              <text x="195" y="114" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="10">c2</text>
+              <text x="295" y="114" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">{label}</text>
+              <text x="385" y="116" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{target}</text>
+            </>
+          )}
+
+          {/* Scene: branch */}
+          {scene === 'branch' && (
+            <>
+              <line x1="50" y1="104" x2="430" y2="104" stroke="var(--color-border)" strokeWidth="4" strokeLinecap="round" />
+              <path d="M135 104 C175 104, 175 44, 225 44 H390" stroke={accent} strokeWidth="4" strokeDasharray="6 5" className="ga-anim-flow" strokeLinecap="round" />
+              <circle cx="80" cy="104" r="10" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="135" cy="104" r="10" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="245" cy="44" r="11" fill={accent} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <circle cx="370" cy="44" r="12" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <text x="80" y="128" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="10">{label}</text>
+              <text x="308" y="25" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">{target}</text>
+            </>
+          )}
+
+          {/* Scene: merge */}
+          {scene === 'merge' && (
+            <>
+              <line x1="50" y1="104" x2="430" y2="104" stroke="var(--color-border)" strokeWidth="4" strokeLinecap="round" />
+              <path d="M110 104 C145 104, 145 46, 185 46 H285 C325 46, 325 104, 360 104" stroke={accent} strokeWidth="4" strokeDasharray="6 5" className="ga-anim-flow" strokeLinecap="round" />
+              <circle cx="110" cy="104" r="10" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="235" cy="46" r="10" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="360" cy="104" r="15" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="235" y="27" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{label}</text>
+              <text x="360" y="132" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: conflict / error */}
+          {(scene === 'conflict' || scene === 'error') && (
+            <>
+              <rect x="40" y="38" width="136" height="84" rx="4" fill="var(--color-warning-bg)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="108" cy="68" r="16" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="2.5" className="ga-anim-pulse" />
+              <text x="108" y="74" textAnchor="middle" fill="#FFFFFF" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="16">!</text>
+              <text x="108" y="106" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{label}</text>
+              <path d="M188 80 H290" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="6 5" />
+              <polygon points="286,73 300,80 286,87" fill={accent} />
+              <rect x="306" y="38" width="134" height="84" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="373" cy="68" r="16" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="373" y="74" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="15">✓</text>
+              <text x="373" y="106" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{target}</text>
+            </>
+          )}
+
+          {/* Scene: remote / fork / pr / ssh */}
+          {(scene === 'remote' || scene === 'fork' || scene === 'pr' || scene === 'ssh') && (
+            <>
+              <rect x="34" y="34" width="138" height="90" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="103" y="68" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">
+                {scene === 'fork' ? 'UPSTREAM' : scene === 'ssh' ? 'SSH KEY' : 'LOCAL'}
+              </text>
+              <text x="103" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">{label}</text>
+
+              <path d="M182 64 H292" stroke="var(--color-accent-primary)" strokeWidth="3.5" strokeDasharray="6 5" className="ga-anim-flow" />
+              <polygon points="288,57 302,64 288,71" fill="var(--color-accent-primary)" />
+              <path d="M298 94 H188" stroke="var(--color-border)" strokeWidth="3" strokeDasharray="6 5" className="ga-anim-flow" />
+              <polygon points="192,87 178,94 192,101" fill="var(--color-border)" />
+
+              <rect x="308" y="34" width="138" height="90" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <text x="377" y="68" textAnchor="middle" fill="var(--color-border)" fontFamily="Manrope, sans-serif" fontWeight="800" fontSize="12">
+                {scene === 'pr' ? 'PULL REQUEST' : 'GITHUB'}
+              </text>
+              <text x="377" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: stash */}
+          {scene === 'stash' && (
+            <>
+              <rect x="46" y="32" width="132" height="72" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="112" y="72" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">{label}</text>
+              <path d="M186 68 H240 V96" stroke={accent} strokeWidth="3.5" strokeDasharray="5 4" className="ga-anim-flow" />
+              <rect x="190" y="96" width="120" height="36" rx="3" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="2.8" />
+              <text x="250" y="118" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">STASH SHELF</text>
+              <rect x="326" y="32" width="116" height="72" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <text x="384" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: undo */}
+          {scene === 'undo' && (
+            <>
+              <line x1="65" y1="98" x2="415" y2="98" stroke="var(--color-border)" strokeWidth="4" />
+              <circle cx="115" cy="98" r="14" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="240" cy="98" r="12" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="365" cy="98" r="14" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="3" />
+              <path d="M365 76 C365 34, 115 34, 115 72" stroke={accent} strokeWidth="3.8" strokeDasharray="6 5" className="ga-anim-flow" fill="none" />
+              <polygon points="108,68 115,82 122,68" fill={accent} />
+              <text x="365" y="128" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="10">{label}</text>
+              <text x="115" y="128" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Scene: tag / workflow */}
+          {(scene === 'tag' || scene === 'workflow') && (
+            <>
+              <line x1="56" y1="88" x2="424" y2="88" stroke="var(--color-border)" strokeWidth="4" strokeDasharray="6 5" className="ga-anim-flow" />
+              <circle cx="96" cy="88" r="13" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="200" cy="88" r="13" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="304" cy="88" r="13" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <circle cx="394" cy="88" r="17" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <rect x="256" y="34" width="96" height="26" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="304" y="51" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{label}</text>
+              <text x="394" y="124" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{target}</text>
+            </>
+          )}
+
+          {/* Step progress nodes along the bottom */}
+          {Array.from({ length: totalSteps }).map((_, idx) => {
+            const spacing = 24;
+            const startX = 240 - ((totalSteps - 1) * spacing) / 2;
+            const cx = startX + idx * spacing;
+            const done = idx < completedSteps;
+            return (
+              <circle
+                key={idx}
+                cx={cx}
+                cy="151"
+                r="5.5"
+                fill={done ? 'var(--color-badge-beginner)' : 'var(--color-surface)'}
+                stroke="var(--color-border)"
+                strokeWidth="2"
+              />
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/lesson-layout.css';
+import '../styles/arena.css';
+import GitArena from '../components/arena/GitArena';
+import { ARENA_CHALLENGES, ARENA_LEVELS } from '../data/arena-challenges.js';
+---
+
+<BaseLayout
+  title="GitArena — 30 Interactive Challenges"
+  description="تحديات Git & GitHub عملية بنظام المستويات تحاكي مواقف الشغل الحقيقية."
+>
+  <main class="ga-page">
+    <div class="container">
+      <header class="ga-hero">
+        <div class="ga-hero-title-row">
+          <h1 class="ga-hero-title">
+            <span class="ga-hero-underline">GitArena</span>
+          </h1>
+          <div class="ga-hero-aside rtl-text">
+            <span class="ga-hero-kicker">مواقف حصلت بين تيم الشغل</span>
+            <p class="ga-hero-sub">
+              36 تحدي عملي بمواقف شغل حقيقية. حل كل خطوة بإيدك، ولو غلطت هتلاقي رابط الدرس اللي يشرحلك الفكرة.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <GitArena
+        client:load
+        challenges={ARENA_CHALLENGES}
+        levels={ARENA_LEVELS}
+      />
+    </div>
+  </main>
+</BaseLayout>
