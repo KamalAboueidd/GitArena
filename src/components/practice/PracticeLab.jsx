@@ -18,8 +18,11 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   const [hydrated, setHydrated] = useState(false);
   const [confirmMode, setConfirmMode] = useState(null); // 'lesson' | 'all' | null
   const [auth, setAuth] = useState(getAuthState);
+  const [showSkeleton, setShowSkeleton] = useState(true);
 
   useEffect(() => {
+    setShowSkeleton(true);
+    const skelTimer = setTimeout(() => setShowSkeleton(false), 2000);
     const syncFromStorage = () => {
       const saved = loadLessonPractice(slug);
       const safeIndex =
@@ -39,6 +42,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
     window.addEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
     window.addEventListener(AUTH_EVENT, onAuth);
     return () => {
+      clearTimeout(skelTimer);
       window.removeEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
       window.removeEventListener(AUTH_EVENT, onAuth);
     };
@@ -112,7 +116,25 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
       </div>
 
       <div className="pl-body">
-        {hydrated && (
+        {showSkeleton ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }} aria-busy="true" aria-label="Loading questions">
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((dot) => (
+                <div key={dot} className="ga-skel" style={{ width: '32px', height: '32px' }} />
+              ))}
+            </div>
+            <div className="ga-skel" style={{ width: '120px', height: '22px' }} />
+            <div className="ga-skel" style={{ width: '88%', height: '22px' }} />
+            <div className="ga-skel" style={{ width: '64%', height: '18px' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginTop: '0.35rem' }}>
+              {[0, 1, 2, 3].map((opt) => (
+                <div key={opt} className="ga-skel" style={{ width: '100%', height: '46px' }} />
+              ))}
+            </div>
+            <div className="ga-skel" style={{ width: '150px', height: '40px', marginTop: '0.25rem' }} />
+          </div>
+        ) : (
+          hydrated && (
           <>
             <PracticeProgress
               total={questions.length}
@@ -230,6 +252,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
               )}
             </div>
           </>
+        )
         )}
       </div>
     </section>

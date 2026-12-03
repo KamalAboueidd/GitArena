@@ -444,7 +444,11 @@ code, pre, kbd {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(17, 17, 17, 0.52);
+  background: rgba(17, 17, 17, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -454,7 +458,9 @@ code, pre, kbd {
 .ga-auth-modal {
   width: 100%;
   max-width: 430px;
-  overflow: hidden;
+  max-height: 90dvh;
+  overflow-y: auto;
+  touch-action: auto;
   background-color: var(--color-surface);
 }
 
@@ -2485,4 +2491,22 @@ code, pre, kbd {
     box-shadow: none;
     justify-content: center;
   }
+}
+
+/* Neo-Brutalist Skeleton Shimmer */
+@keyframes ga-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ga-skel {
+  background: linear-gradient(90deg, #f3ede0 25%, #e6decb 50%, #f3ede0 75%);
+  background-size: 200% 100%;
+  animation: ga-shimmer 1.35s ease-in-out infinite;
+  border: 1.5px solid rgba(17, 17, 17, 0.14);
+  border-radius: 3px;
 }

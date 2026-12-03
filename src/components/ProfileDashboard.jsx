@@ -93,11 +93,13 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
   const [expandedSol, setExpandedSol] = useState(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [showSkeleton, setShowSkeleton] = useState(true);
 
   const isPublicRoute = Boolean(publicData?.profile?.username);
   const isOwner = !isPublicRoute || (auth.authenticated && auth.user?.username === publicData?.profile?.username);
 
   useEffect(() => {
+    const skelTimer = setTimeout(() => setShowSkeleton(false), 2000);
     setAuth(getAuthState());
     const onAuth = (e) => setAuth(e.detail || getAuthState());
     window.addEventListener(AUTH_EVENT, onAuth);
@@ -115,6 +117,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
       window.addEventListener(ARENA_SYNC_EVENT, refreshAll);
       window.addEventListener(NOTES_EVENT, refreshAll);
       return () => {
+        clearTimeout(skelTimer);
         window.removeEventListener(AUTH_EVENT, onAuth);
         window.removeEventListener(PROGRESS_EVENT, refreshAll);
         window.removeEventListener(PRACTICE_SYNC_EVENT, refreshAll);
@@ -123,7 +126,10 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
       };
     }
 
-    return () => window.removeEventListener(AUTH_EVENT, onAuth);
+    return () => {
+      clearTimeout(skelTimer);
+      window.removeEventListener(AUTH_EVENT, onAuth);
+    };
   }, [isOwner]);
 
   const stats = useMemo(() => {
@@ -242,6 +248,59 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 1800);
     });
+  }
+
+  if (showSkeleton) {
+    return (
+      <div className="container pf-wrap" aria-busy="true" aria-label="Loading profile">
+        <section className="brutal-card pf-hero-card pf-hero-borderless">
+          <div className="pf-identity" style={{ width: '100%' }}>
+            <div className="ga-skel" style={{ width: '190px', height: '30px' }} />
+            <div className="ga-skel" style={{ width: '250px', maxWidth: '85%', height: '16px', marginTop: '0.55rem' }} />
+            <div className="pf-identity-actions" style={{ marginTop: '1rem' }}>
+              <div className="ga-skel" style={{ width: '112px', height: '34px' }} />
+              <div className="ga-skel" style={{ width: '96px', height: '34px' }} />
+              <div className="ga-skel" style={{ width: '88px', height: '34px' }} />
+            </div>
+          </div>
+          <div className="pf-avatar-col">
+            <div className="pf-avatar-frame pf-avatar-lg">
+              <div className="ga-skel" style={{ width: '100%', height: '100%' }} />
+            </div>
+            <div className="pf-under-avatar">
+              <div className="ga-skel" style={{ width: '72px', height: '24px' }} />
+              <div className="ga-skel" style={{ width: '64px', height: '24px' }} />
+            </div>
+          </div>
+        </section>
+
+        <div className="pf-tabs-bar">
+          <div className="ga-skel" style={{ width: '148px', height: '38px' }} />
+          <div className="ga-skel" style={{ width: '156px', height: '38px' }} />
+        </div>
+
+        <section className="pf-stats-grid">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="brutal-card pf-stat-card">
+              <div className="ga-skel" style={{ width: '34px', height: '34px', flexShrink: 0 }} />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <div className="ga-skel" style={{ width: '60%', height: '12px' }} />
+                <div className="ga-skel" style={{ width: '48%', height: '22px' }} />
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className="brutal-card pf-section-card">
+          <div className="ga-skel" style={{ width: '180px', height: '20px', marginBottom: '0.9rem' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="ga-skel" style={{ width: '100%', height: '42px' }} />
+            ))}
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
