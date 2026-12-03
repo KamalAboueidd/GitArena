@@ -1,5 +1,6 @@
 export const PRACTICE_STORAGE_KEY = 'gitcamp-practice-lab-v1';
 export const PRACTICE_SCHEMA_VERSION = 1;
+const PRACTICE_SYNC_EVENT = 'gitarena-practice-changed';
 
 function createEmptyStore() {
   return {
@@ -27,6 +28,7 @@ function saveAllPracticeData(store) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify(store));
+    window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: store.byLesson }));
   } catch {
     // Ignore quota/private-mode storage errors cleanly
   }

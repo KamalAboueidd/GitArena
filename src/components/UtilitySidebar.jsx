@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BarChart3, CheckCircle2, Circle, Lightbulb, Star, Terminal } from 'lucide-react';
+import {
+  ArrowRight,
+  BarChart3,
+  BookmarkPlus,
+  Check,
+  CheckCircle2,
+  Circle,
+  Cloud,
+  Lightbulb,
+  Star,
+  StickyNote,
+  Terminal,
+} from 'lucide-react';
 import CopyButton from './CopyButton';
 import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
+import { loadNotes, NOTES_EVENT, openKeepNotes, pinCommandToNotes } from '../utils/notes-storage';
+import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
 
 export default function UtilitySidebar({
   slug,
@@ -13,15 +27,33 @@ export default function UtilitySidebar({
   nextTopic,
 }) {
   const [completedSlugs, setCompletedSlugs] = useState([]);
+  const [lessonNoteCount, setLessonNoteCount] = useState(0);
+  const [auth, setAuth] = useState(getAuthState);
+  const [pinnedCmd, setPinnedCmd] = useState('');
 
   useEffect(() => {
     setCompletedSlugs(getCompletedSlugs());
+    setLessonNoteCount(loadNotes().filter((n) => n.topicSlug === slug).length);
+    setAuth(getAuthState());
+
     const onProgress = (e) => {
       setCompletedSlugs(Array.isArray(e.detail) ? e.detail : getCompletedSlugs());
     };
+    const onNotes = (e) => {
+      const list = Array.isArray(e.detail) ? e.detail : loadNotes();
+      setLessonNoteCount(list.filter((n) => n.topicSlug === slug).length);
+    };
+    const onAuth = (e) => setAuth(e.detail || getAuthState());
+
     window.addEventListener(PROGRESS_EVENT, onProgress);
-    return () => window.removeEventListener(PROGRESS_EVENT, onProgress);
-  }, []);
+    window.addEventListener(NOTES_EVENT, onNotes);
+    window.addEventListener(AUTH_EVENT, onAuth);
+    return () => {
+      window.removeEventListener(PROGRESS_EVENT, onProgress);
+      window.removeEventListener(NOTES_EVENT, onNotes);
+      window.removeEventListener(AUTH_EVENT, onAuth);
+    };
+  }, [slug]);
 
   const isCompleted = completedSlugs.includes(slug);
   const count = completedSlugs.length;
@@ -114,6 +146,19 @@ export default function UtilitySidebar({
               <ArrowRight size={14} strokeWidth={2.5} />
             </a>
           )}
+
+          {!auth.authenticated && (
+            <button
+              type="button"
+              className="us-sync-prompt-btn"
+              onClick={() =>
+                openAuthModal('Sign in with your email to save your progress, quiz scores, and Keep Notes.')
+              }
+            >
+              <Cloud size={13} strokeWidth={2.4} />
+              <span>Sign in to save progress &amp; scores</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -128,12 +173,57 @@ export default function UtilitySidebar({
         </div>
         <div className="us-card-body">
           <div className="us-cmd-list">
-            {commandsToShow.map((cmd, idx) => (
-              <div key={`${cmd.command}-${idx}`} className="us-cmd-row">
-                <code>{cmd.command}</code>
-              </div>
-            ))}
+            {commandsToShow.map((cmd, idx) => {
+              const justPinned = pinnedCmd === cmd.command;
+              return (
+                <div key={`${cmd.command}-${idx}`} className="us-cmd-row us-cmd-row-flex">
+                  <code>{cmd.command}</code>
+                  <button
+                    type="button"
+                    className={`us-pin-cmd-btn ${justPinned ? 'is-pinned' : ''}`}
+                    title="Save to Keep Notes"
+                    aria-label={`Save ${cmd.command} to Keep Notes`}
+                    onClick={() => {
+                      pinCommandToNotes({
+                        topicSlug: slug,
+                        topicTitle: slug.replace(/-/g, ' '),
+                        command: cmd.command,
+                        description: cmd.description || '',
+                      });
+                      setPinnedCmd(cmd.command);
+                      setTimeout(() => setPinnedCmd(''), 1400);
+                    }}
+                  >
+                    {justPinned ? <Check size={13} strokeWidth={2.6} /> : <BookmarkPlus size={13} strokeWidth={2.3} />}
+                  </button>
+                </div>
+              );
+            })}
           </div>
+        </div>
+      </div>
+
+      {/* 3. Keep Notes Card */}
+      <div className="brutal-card us-card">
+        <div className="us-card-header us-header-between">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <StickyNote size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+            <span>Keep Notes</span>
+          </div>
+          {lessonNoteCount > 0 && <span className="kn-mini-count">{lessonNoteCount}</span>}
+        </div>
+        <div className="us-card-body">
+          <p className="us-notes-hint">
+            Save commands &amp; takeaways for this topic.
+          </p>
+          <button
+            type="button"
+            className="brutal-btn us-action-btn"
+            onClick={() => openKeepNotes({ topicSlug: slug, scope: 'lesson' })}
+          >
+            <StickyNote size={15} strokeWidth={2.4} />
+            <span>Open Keep Notes</span>
+          </button>
         </div>
       </div>
 

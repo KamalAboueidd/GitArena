@@ -1,0 +1,420 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Cloud,
+  Download,
+  ExternalLink,
+  Pencil,
+  Pin,
+  Plus,
+  Search,
+  StickyNote,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  createNote,
+  deleteNote,
+  exportNotesAsMarkdown,
+  loadNotes,
+  NOTES_EVENT,
+  NOTES_OPEN_EVENT,
+  updateNote,
+} from '../utils/notes-storage';
+import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
+
+const NOTE_COLORS = [
+  { id: 'default', label: 'Paper' },
+  { id: 'yellow', label: 'Amber' },
+  { id: 'mint', label: 'Mint' },
+  { id: 'coral', label: 'Coral' },
+];
+
+function renderFormattedText(text) {
+  if (!text) return null;
+  return text.split('\n').map((line, lineIdx) => {
+    const parts = line.split(/(`[^`]+`)/g);
+    return (
+      <div key={lineIdx} className="kn-note-line">
+        {parts.map((part, idx) =>
+          part.startsWith('`') && part.endsWith('`') && part.length > 2 ? (
+            <code key={idx} className="kn-inline-code">
+              {part.slice(1, -1)}
+            </code>
+          ) : (
+            <span key={idx}>{part}</span>
+          )
+        )}
+      </div>
+    );
+  });
+}
+
+export default function KeepNotesDrawer({ topics = [] }) {
+  const [open, setOpen] = useState(false);
+  const [notes, setNotes] = useState([]);
+  const [auth, setAuth] = useState(getAuthState);
+  const [currentSlug, setCurrentSlug] = useState('general');
+  const [scope, setScope] = useState('all'); // 'all' | 'lesson'
+  const [query, setQuery] = useState('');
+
+  const [isComposing, setIsComposing] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [draftTitle, setDraftTitle] = useState('');
+  const [draftContent, setDraftContent] = useState('');
+  const [draftColor, setDraftColor] = useState('default');
+  const [draftTopic, setDraftTopic] = useState('general');
+
+  const topicTitlesMap = useMemo(() => {
+    const map = {};
+    for (const t of topics) map[t.slug] = `${String(t.number).padStart(2, '0')}. ${t.title}`;
+    return map;
+  }, [topics]);
+
+  useEffect(() => {
+    setNotes(loadNotes());
+    setAuth(getAuthState());
+
+    const pathMatch = window.location.pathname.match(/^\/topics\/([^/]+)/);
+    const detectedSlug = pathMatch ? pathMatch[1] : 'general';
+    setCurrentSlug(detectedSlug);
+    setDraftTopic(detectedSlug);
+
+    const onNotes = (e) => setNotes(Array.isArray(e.detail) ? e.detail : loadNotes());
+    const onAuth = (e) => setAuth(e.detail || getAuthState());
+    const onOpen = (e) => {
+      const targetSlug = e.detail?.topicSlug || detectedSlug;
+      setCurrentSlug(targetSlug);
+      if (targetSlug !== 'general' && e.detail?.scope === 'lesson') {
+        setScope('lesson');
+      }
+      setOpen(true);
+    };
+
+    window.addEventListener(NOTES_EVENT, onNotes);
+    window.addEventListener(AUTH_EVENT, onAuth);
+    window.addEventListener(NOTES_OPEN_EVENT, onOpen);
+    return () => {
+      window.removeEventListener(NOTES_EVENT, onNotes);
+      window.removeEventListener(AUTH_EVENT, onAuth);
+      window.removeEventListener(NOTES_OPEN_EVENT, onOpen);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const filteredNotes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return notes.filter((n) => {
+      if (scope === 'lesson' && currentSlug !== 'general' && n.topicSlug !== currentSlug) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        (n.title || '').toLowerCase().includes(q) ||
+        (n.content || '').toLowerCase().includes(q)
+      );
+    });
+  }, [notes, scope, currentSlug, query]);
+
+  function startCreate() {
+    setEditingId(null);
+    setDraftTitle('');
+    setDraftContent('');
+    setDraftColor('default');
+    setDraftTopic(currentSlug || 'general');
+    setIsComposing(true);
+  }
+
+  function startEdit(note) {
+    setEditingId(note.id);
+    setDraftTitle(note.title || '');
+    setDraftContent(note.content || '');
+    setDraftColor(note.color || 'default');
+    setDraftTopic(note.topicSlug || 'general');
+    setIsComposing(true);
+  }
+
+  function handleSaveDraft(e) {
+    e.preventDefault();
+    if (!draftTitle.trim() && !draftContent.trim()) return;
+    if (editingId) {
+      updateNote(editingId, {
+        title: draftTitle.trim() || 'Untitled Note',
+        content: draftContent.trim(),
+        color: draftColor,
+        topicSlug: draftTopic,
+      });
+    } else {
+      createNote({
+        topicSlug: draftTopic,
+        title: draftTitle,
+        content: draftContent,
+        color: draftColor,
+      });
+    }
+    setIsComposing(false);
+    setEditingId(null);
+  }
+
+  function handleExportMarkdown() {
+    const md = exportNotesAsMarkdown(notes, topicTitlesMap);
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gitarena-keep-notes.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="kn-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Keep Notes"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setOpen(false);
+      }}
+    >
+      <aside className="kn-drawer">
+        <div className="kn-drawer-header">
+          <div className="kn-drawer-title">
+            <StickyNote size={18} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+            <span>Keep Notes</span>
+            <span className="kn-count-badge">{notes.length}</span>
+          </div>
+
+          <div className="kn-header-actions">
+            <button
+              type="button"
+              className="kn-icon-btn"
+              onClick={handleExportMarkdown}
+              title="Export all notes as Markdown"
+              aria-label="Export Markdown"
+            >
+              <Download size={15} strokeWidth={2.4} />
+            </button>
+            <a
+              href="/notes"
+              className="kn-icon-btn"
+              title="Open full Keep Notes page"
+              aria-label="Open full Keep Notes page"
+            >
+              <ExternalLink size={15} strokeWidth={2.4} />
+            </a>
+            <button
+              type="button"
+              className="kn-icon-btn"
+              onClick={() => setOpen(false)}
+              aria-label="Close Keep Notes"
+            >
+              <X size={17} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+
+        <div className="kn-toolbar">
+          <div className="kn-search-box">
+            <Search size={14} strokeWidth={2.3} style={{ color: 'var(--color-muted)' }} />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search notes or commands..."
+              className="kn-search-input"
+            />
+          </div>
+
+          <button
+            type="button"
+            className="brutal-btn brutal-btn-primary kn-new-btn"
+            onClick={startCreate}
+          >
+            <Plus size={15} strokeWidth={2.6} />
+            <span>New</span>
+          </button>
+        </div>
+
+        {currentSlug !== 'general' && (
+          <div className="kn-scope-tabs">
+            <button
+              type="button"
+              className={`kn-scope-tab ${scope === 'lesson' ? 'is-active' : ''}`}
+              onClick={() => setScope('lesson')}
+            >
+              This Lesson
+            </button>
+            <button
+              type="button"
+              className={`kn-scope-tab ${scope === 'all' ? 'is-active' : ''}`}
+              onClick={() => setScope('all')}
+            >
+              All Notes ({notes.length})
+            </button>
+          </div>
+        )}
+
+        <div className="kn-drawer-body">
+          {isComposing && (
+            <form onSubmit={handleSaveDraft} className={`brutal-card kn-editor kn-color-${draftColor}`}>
+              <input
+                type="text"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                placeholder="Note title..."
+                className="kn-editor-title"
+                autoFocus
+              />
+              <textarea
+                rows={4}
+                value={draftContent}
+                onChange={(e) => setDraftContent(e.target.value)}
+                placeholder="Write a note or wrap commands in `backticks`..."
+                className="kn-editor-textarea"
+              />
+              <div className="kn-editor-meta">
+                <select
+                  value={draftTopic}
+                  onChange={(e) => setDraftTopic(e.target.value)}
+                  className="kn-topic-select"
+                  aria-label="Topic"
+                >
+                  <option value="general">General</option>
+                  {topics.map((t) => (
+                    <option key={t.slug} value={t.slug}>
+                      {String(t.number).padStart(2, '0')}. {t.title}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="kn-color-dots">
+                  {NOTE_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
+                      onClick={() => setDraftColor(c.id)}
+                      title={c.label}
+                      aria-label={c.label}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="kn-editor-actions">
+                <button
+                  type="button"
+                  className="brutal-btn kn-sm-btn"
+                  onClick={() => {
+                    setIsComposing(false);
+                    setEditingId(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="brutal-btn brutal-btn-primary kn-sm-btn">
+                  <Check size={14} strokeWidth={2.5} />
+                  <span>Save</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {filteredNotes.length === 0 ? (
+            <div className="kn-empty">
+              <p>No notes match yet.</p>
+              <button type="button" className="brutal-btn kn-sm-btn" onClick={startCreate}>
+                <Plus size={14} strokeWidth={2.5} />
+                <span>Create Note</span>
+              </button>
+            </div>
+          ) : (
+            <div className="kn-notes-list">
+              {filteredNotes.map((note) => (
+                <article key={note.id} className={`brutal-card kn-note-card kn-color-${note.color || 'default'}`}>
+                  <div className="kn-note-head">
+                    <h4 className="kn-note-title">{note.title}</h4>
+                    <div className="kn-note-actions">
+                      <button
+                        type="button"
+                        className={`kn-mini-btn ${note.pinned ? 'is-pinned' : ''}`}
+                        onClick={() => updateNote(note.id, { pinned: !note.pinned })}
+                        title={note.pinned ? 'Unpin' : 'Pin to top'}
+                        aria-label="Pin note"
+                      >
+                        <Pin size={13} strokeWidth={2.4} />
+                      </button>
+                      <button
+                        type="button"
+                        className="kn-mini-btn"
+                        onClick={() => startEdit(note)}
+                        title="Edit note"
+                        aria-label="Edit note"
+                      >
+                        <Pencil size={13} strokeWidth={2.4} />
+                      </button>
+                      <button
+                        type="button"
+                        className="kn-mini-btn kn-del-btn"
+                        onClick={() => deleteNote(note.id)}
+                        title="Delete note"
+                        aria-label="Delete note"
+                      >
+                        <Trash2 size={13} strokeWidth={2.4} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {note.content && <div className="kn-note-content">{renderFormattedText(note.content)}</div>}
+
+                  <div className="kn-note-foot">
+                    <span className="kn-note-topic">
+                      {note.topicSlug === 'general'
+                        ? 'General'
+                        : topicTitlesMap[note.topicSlug] || note.topicSlug}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="kn-drawer-footer">
+          {auth.authenticated && auth.user ? (
+            <button
+              type="button"
+              className="kn-sync-bar is-synced"
+              onClick={() => openAuthModal()}
+            >
+              <Cloud size={14} strokeWidth={2.4} />
+              <span>Synced · {auth.user.email}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="kn-sync-bar"
+              onClick={() =>
+                openAuthModal('Sign in with your email to sync your Keep Notes across devices.')
+              }
+            >
+              <Cloud size={14} strokeWidth={2.4} />
+              <span>Saved locally · Sign in to sync across devices</span>
+            </button>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

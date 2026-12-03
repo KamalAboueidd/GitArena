@@ -1,6 +1,7 @@
 ---
 import { ALL_TOPICS, getAllCommands } from '../data/topics';
 import SearchModal from './SearchModal';
+import NavbarAppShell from './NavbarAppShell';
 
 interface Props {
   showSidebarToggle?: boolean;
@@ -80,6 +81,7 @@ const searchableCommands = getAllCommands().map((c) => ({
           </a>
         </>
       )}
+      <NavbarAppShell client:load topics={searchableTopics} />
       <a
         href="https://github.com/KamalAboueidd/GitCamp"
         target="_blank"

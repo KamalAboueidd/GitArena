@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "gitarena",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"compatibility_date": "2025-09-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": "./dist"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "gitarena-db",
+			"database_id": "c7d6fa17-5708-447a-ab30-033855ee66b7",
+			"remote": true
+		}
+	],
+	"vars": {
+		"RESEND_FROM_EMAIL": "GitArena <onboarding@resend.dev>"
+	}
+}
