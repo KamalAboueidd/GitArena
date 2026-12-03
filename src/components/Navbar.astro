@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { showSidebarToggle = false, hideSearch = false } = Astro.props;
+const brandLabel = 'GitArena';
 
 const searchableTopics = ALL_TOPICS.map((t) => ({
   number: t.number,
@@ -55,7 +56,7 @@ const searchableCommands = getAllCommands().map((c) => ({
             <path d="M6 15c0-4 12-1 12-4" />
           </svg>
         </span>
-        <span class="brand-name">GitCamp</span>
+        <span class="brand-name">{brandLabel}</span>
       </a>
     </div>
 
@@ -66,8 +67,8 @@ const searchableCommands = getAllCommands().map((c) => ({
           <a
             href="/arena"
             class="brutal-btn github-nav-btn"
-            aria-label="GitArena Challenges Hub"
-            title="GitArena — تحديات وحالات عملية (36)"
+            aria-label="GitLabs Challenges Hub"
+            title="GitLabs — تحديات وحالات عملية (36)"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />

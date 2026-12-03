@@ -78,13 +78,13 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   };
 
   return (
-    <section className="brutal-card pl-section" aria-label="Practice Lab">
+    <section className="brutal-card pl-section" aria-label="Git Labs">
       {/* Header */}
       <div className="pl-header">
         <div className="pl-header-title">
           <Terminal size={20} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
           <div>
-            <h2 className="pl-heading">Practice Lab</h2>
+            <h2 className="pl-heading">Git Labs</h2>
             <p className="pl-sub">
               You&apos;ve learned the concepts. Now let&apos;s put them into practice!
             </p>

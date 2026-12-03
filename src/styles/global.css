@@ -72,6 +72,18 @@ html {
   color: var(--color-foreground);
 }
 
+@media (min-width: 1600px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-background);
@@ -289,5 +301,11 @@ code, pre, kbd {
 @media (min-width: 768px) {
   .container {
     padding: 0 2rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1540px;
   }
 }

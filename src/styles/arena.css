@@ -122,6 +122,21 @@
   .ga-grid {
     grid-template-columns: 310px minmax(0, 1fr);
   }
+
+  .ga-list-panel {
+    position: sticky;
+    top: calc(var(--nav-height) + 1rem);
+    max-height: calc(100vh - var(--nav-height) - 2rem);
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 1600px) {
+  .ga-grid {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 1.75rem;
+  }
 }
 
 /* Challenge List Panel */

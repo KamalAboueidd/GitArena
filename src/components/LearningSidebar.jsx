@@ -6,11 +6,10 @@ export default function LearningSidebar({ categories, topics, currentSlug }) {
   const [completedSlugs, setCompletedSlugs] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const currentTopic = topics.find((t) => t.slug === currentSlug);
   const [openCategories, setOpenCategories] = useState(() => {
     const initial = {};
     for (const cat of categories) {
-      initial[cat.id] = currentTopic ? cat.id === currentTopic.category || cat.order <= 2 : true;
+      initial[cat.id] = true;
     }
     return initial;
   });
@@ -167,7 +166,7 @@ export default function LearningSidebar({ categories, topics, currentSlug }) {
               className="brutal-btn brutal-btn-secondary"
               style={{ width: '100%', fontSize: '0.8rem', padding: '0.45rem 0.7rem' }}
             >
-              GitArena (36 Challenges) →
+              GitLabs (36 Challenges) →
             </a>
             <div className="ls-keep-coding">
               <span className="ls-keep-icon">
