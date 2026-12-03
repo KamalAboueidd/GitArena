@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StickyNote, User } from 'lucide-react';
+import { BookOpen, Home, StickyNote, Terminal, Trophy, User } from 'lucide-react';
 import AuthModal from './AuthModal';
 import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
@@ -8,8 +8,10 @@ import { AUTH_EVENT, getAuthState, initAuthAndSync, openAuthModal } from '../uti
 export default function NavbarAppShell({ topics = [], hideNotesButton = false }) {
   const [auth, setAuth] = useState(getAuthState);
   const [noteCount, setNoteCount] = useState(0);
+  const [pathname, setPathname] = useState('/');
 
   useEffect(() => {
+    setPathname(window.location.pathname || '/');
     setNoteCount(loadNotes().length);
     setAuth(getAuthState());
     initAuthAndSync();
@@ -29,12 +31,19 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
   const handle = email ? email.split('@')[0] : '';
   const initial = handle ? handle[0].toUpperCase() : 'U';
 
+  const isHome = pathname === '/';
+  const isTopics = pathname.startsWith('/topics');
+  const isArena = pathname.startsWith('/arena');
+  const isNotes = pathname.startsWith('/notes');
+  const isQuickRef = pathname.startsWith('/quick-reference');
+  const isProfile = pathname.startsWith('/profile');
+
   return (
     <>
       {!hideNotesButton && auth.authenticated && auth.user && (
         <button
           type="button"
-          className="brutal-btn github-nav-btn kn-nav-trigger"
+          className="brutal-btn github-nav-btn kn-nav-trigger hide-on-mobile"
           onClick={() => openKeepNotes()}
           aria-label="Open Keep Notes"
           title="Keep Notes"
@@ -64,10 +73,46 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
           aria-label="Sign in to sync"
           title="Sign in to save progress & notes"
         >
-          <User size={17} strokeWidth={2.4} />
+          <User size={16} strokeWidth={2.3} />
           <span className="ga-nav-account-label">Sign in</span>
         </button>
       )}
+
+      {/* Clean Neo-Brutalist Mobile Bottom Navigation */}
+      <nav className="ga-mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a href="/" className={`ga-mbn-item ${isHome ? 'is-active' : ''}`}>
+          <Home size={18} strokeWidth={2.3} />
+          <span>Home</span>
+        </a>
+        <a
+          href="/topics/introduction-to-git-and-github"
+          className={`ga-mbn-item ${isTopics ? 'is-active' : ''}`}
+        >
+          <BookOpen size={18} strokeWidth={2.3} />
+          <span>Lessons</span>
+        </a>
+        <a href="/arena" className={`ga-mbn-item ${isArena ? 'is-active' : ''}`}>
+          <Trophy size={18} strokeWidth={2.3} />
+          <span>GitLabs</span>
+        </a>
+        {auth.authenticated && auth.user ? (
+          <>
+            <a href="/notes" className={`ga-mbn-item ${isNotes ? 'is-active' : ''}`}>
+              <StickyNote size={18} strokeWidth={2.3} />
+              <span>Notes</span>
+            </a>
+            <a href="/profile" className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
+              <User size={18} strokeWidth={2.3} />
+              <span>Profile</span>
+            </a>
+          </>
+        ) : (
+          <a href="/quick-reference" className={`ga-mbn-item ${isQuickRef ? 'is-active' : ''}`}>
+            <Terminal size={18} strokeWidth={2.3} />
+            <span>Commands</span>
+          </a>
+        )}
+      </nav>
 
       <KeepNotesDrawer topics={topics} />
       <AuthModal />

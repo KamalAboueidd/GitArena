@@ -66,7 +66,7 @@ const searchableCommands = getAllCommands().map((c) => ({
           <SearchModal client:load topics={searchableTopics} commands={searchableCommands} />
           <a
             href="/arena"
-            class="brutal-btn github-nav-btn"
+            class="brutal-btn github-nav-btn hide-on-mobile"
             aria-label="GitLabs Challenges Hub"
             title="GitLabs — تحديات وحالات عملية (60)"
           >
@@ -83,11 +83,11 @@ const searchableCommands = getAllCommands().map((c) => ({
       )}
       <NavbarAppShell client:load topics={searchableTopics} />
       <a
-        href="https://github.com/KamalAboueidd/GitCamp"
+        href="https://github.com/KamalAboueidd/GitArena"
         target="_blank"
         rel="noopener noreferrer"
-        class="brutal-btn github-nav-btn"
-        aria-label="GitCamp GitHub Repository"
+        class="brutal-btn github-nav-btn hide-on-mobile"
+        aria-label="GitArena GitHub Repository"
         title="View on GitHub"
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

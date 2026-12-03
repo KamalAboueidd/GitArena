@@ -2047,3 +2047,57 @@ code, pre, kbd {
 .pf-sol-mini-verdict.is-err {
   color: #f87171;
 }
+
+/* Mobile Top Navbar Cleanup & Bottom Navigation Bar */
+
+@media (max-width: 767px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.ga-mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ga-mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 65;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    background-color: var(--color-surface);
+    border-top: 2.5px solid var(--color-border);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -3px 10px rgba(17, 17, 17, 0.06);
+  }
+
+  .ga-mbn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    padding: 0.32rem 0.2rem;
+    border-radius: 4px;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    transition: color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .ga-mbn-item.is-active {
+    color: var(--color-accent-primary);
+    background-color: var(--color-background);
+  }
+}
