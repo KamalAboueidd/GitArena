@@ -24,6 +24,8 @@ let syncTimer = null;
 let listenersBound = false;
 let isApplyingSnapshot = false;
 let localMutationSeq = 0;
+let syncInFlight = null;
+let lastFocusSyncAt = 0;
 
 export function getAuthState() {
   return currentAuthState;
@@ -90,70 +92,85 @@ function applyServerSnapshot(snapshot) {
 
 export async function syncWithCloud(syncMode = 'merge') {
   if (typeof window === 'undefined') return null;
-  const startSeq = localMutationSeq;
-  setAuthState({ syncing: true });
-  try {
-    const payload = {
-      syncMode,
-      notes: loadAllNotesIncludingDeleted(),
-      completedTopics: getCompletedSlugs(),
-      practiceByLesson: loadAllPracticeData().byLesson || {},
-      arenaState: loadArenaState(),
-    };
+  if (syncInFlight) {
+    try {
+      await syncInFlight;
+    } catch {
+      // Ignore previous error
+    }
+  }
+  const run = async () => {
+    const startSeq = localMutationSeq;
+    setAuthState({ syncing: true });
+    try {
+      const payload = {
+        syncMode,
+        notes: loadAllNotesIncludingDeleted(),
+        completedTopics: getCompletedSlugs(),
+        practiceByLesson: loadAllPracticeData().byLesson || {},
+        arenaState: loadArenaState(),
+      };
 
-    const res = await fetch('/api/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify(payload),
-    });
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify(payload),
+      });
 
-    if (!res.ok) {
-      if (res.status === 401) {
-        setAuthState({ authenticated: false, user: null, syncing: false });
+      if (!res.ok) {
+        if (res.status === 401) {
+          setAuthState({ authenticated: false, user: null, syncing: false });
+        } else {
+          setAuthState({ syncing: false });
+        }
+        return null;
+      }
+
+      const data = await res.json();
+      if (data?.ok) {
+        if (localMutationSeq === startSeq) {
+          applyServerSnapshot(data);
+        } else {
+          // Local state mutated while request was in flight; push newer local state safely via merge
+          setTimeout(() => syncWithCloud('merge'), 80);
+        }
+        setAuthState({
+          checked: true,
+          authenticated: true,
+          user: data.user || currentAuthState.user,
+          syncing: false,
+          lastSyncedAt: Date.now(),
+        });
       } else {
         setAuthState({ syncing: false });
       }
+      return data;
+    } catch {
+      setAuthState({ syncing: false });
       return null;
     }
-
-    const data = await res.json();
-    if (data?.ok) {
-      if (localMutationSeq === startSeq) {
-        applyServerSnapshot(data);
-      } else {
-        // Local state mutated while request was in flight; push newer local state
-        setTimeout(() => syncWithCloud('replace'), 50);
-      }
-      setAuthState({
-        checked: true,
-        authenticated: true,
-        user: data.user || currentAuthState.user,
-        syncing: false,
-        lastSyncedAt: Date.now(),
-      });
-    } else {
-      setAuthState({ syncing: false });
-    }
-    return data;
-  } catch {
-    setAuthState({ syncing: false });
-    return null;
+  };
+  syncInFlight = run();
+  try {
+    return await syncInFlight;
+  } finally {
+    syncInFlight = null;
   }
 }
 
-export function scheduleBackgroundSync(immediate = false) {
+export function scheduleBackgroundSync(immediate = false, mode = 'merge') {
   if (typeof window === 'undefined' || isApplyingSnapshot) return;
   localMutationSeq += 1;
   if (!currentAuthState.authenticated) return;
   if (syncTimer) clearTimeout(syncTimer);
   if (immediate) {
-    syncWithCloud('replace');
+    syncWithCloud(mode);
     return;
   }
   syncTimer = setTimeout(() => {
-    syncWithCloud('replace');
-  }, 500);
+    syncWithCloud(mode);
+  }, 400);
 }
 
 export async function initAuthAndSync() {
@@ -187,14 +204,27 @@ export async function logoutAccount() {
     // Ignore
   }
   setAuthState({ checked: true, authenticated: false, user: null, syncing: false });
+  if (window.location.pathname.startsWith('/profile')) {
+    window.location.href = '/';
+  }
 }
 
 function bindSyncListeners() {
   if (listenersBound || typeof window === 'undefined') return;
   listenersBound = true;
 
-  window.addEventListener(NOTES_EVENT, () => scheduleBackgroundSync(false));
-  window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true));
-  window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true));
-  window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true));
+  window.addEventListener(NOTES_EVENT, () => scheduleBackgroundSync(false, 'merge'));
+  window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true, 'merge'));
+  window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true, 'merge'));
+  window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true, 'merge'));
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentAuthState.authenticated) {
+      const now = Date.now();
+      if (now - lastFocusSyncAt > 10000) {
+        lastFocusSyncAt = now;
+        syncWithCloud('merge');
+      }
+    }
+  });
 }

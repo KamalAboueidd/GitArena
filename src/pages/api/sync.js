@@ -214,11 +214,11 @@ export async function POST({ request, locals }) {
       }
     }
 
-    // 4. Sync GitLabs Arena Challenges Progress
+    // 4. Sync GitLabs Arena Challenges Progress (always merge unless explicit reset)
     if (body?.arenaState && typeof body.arenaState === 'object') {
       let mergedState = body.arenaState;
 
-      if (syncMode === 'merge') {
+      if (syncMode === 'merge' || !body?.explicitArenaReset) {
         const existingArena = await db
           .prepare(`SELECT state_json FROM arena_progress WHERE user_id = ?1 LIMIT 1`)
           .bind(user.id)
