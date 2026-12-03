@@ -56,7 +56,9 @@ const ogImageUrl = 'https://gittcamp.vercel.app/og-image.png';
   </head>
   <body>
     <Navbar showSidebarToggle={showSidebarToggle} hideSearch={hideSearch} />
-    <slot />
+    <div class="ga-main-slot">
+      <slot />
+    </div>
     {!hideFooter && (
       <footer class="site-footer">
         <div class="container footer-inner">

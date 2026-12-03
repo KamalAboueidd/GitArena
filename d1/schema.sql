@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS notes (
   topic_slug TEXT NOT NULL DEFAULT 'general',
   title TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL DEFAULT '',
+  image_data TEXT NOT NULL DEFAULT '',
   color TEXT NOT NULL DEFAULT 'default',
   pinned INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL,

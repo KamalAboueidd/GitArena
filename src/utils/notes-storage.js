@@ -92,7 +92,14 @@ export function replaceAllNotes(items) {
   return getActiveNotesFromStore(store);
 }
 
-export function createNote({ topicSlug = 'general', title = '', content = '', color = 'default', pinned = false }) {
+export function createNote({
+  topicSlug = 'general',
+  title = '',
+  content = '',
+  imageData = '',
+  color = 'default',
+  pinned = false,
+}) {
   const store = readStore();
   const id =
     typeof crypto !== 'undefined' && crypto.randomUUID
@@ -104,6 +111,7 @@ export function createNote({ topicSlug = 'general', title = '', content = '', co
     topicSlug: topicSlug || 'general',
     title: title.trim() || 'Untitled Note',
     content: content.trim(),
+    imageData: imageData || '',
     color,
     pinned: Boolean(pinned),
     updatedAt: Date.now(),
@@ -189,4 +197,41 @@ export function exportNotesAsMarkdown(notes, topicTitlesBySlug = {}) {
     }
   }
   return lines.join('\n');
+}
+
+export function compressNoteImage(file, maxWidth = 880, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type?.startsWith('image/')) {
+      reject(new Error('Please select a valid image file.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
+        const w = Math.max(1, Math.round(img.width * ratio));
+        const h = Math.max(1, Math.round(img.height * ratio));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result || ''));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const webp = canvas.toDataURL('image/webp', quality);
+        if (webp.startsWith('data:image/webp')) {
+          resolve(webp);
+        } else {
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
 }

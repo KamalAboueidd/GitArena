@@ -85,6 +85,9 @@ html {
 }
 
 body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-body);
   background-color: var(--color-background);
   background-image:
@@ -308,6 +311,11 @@ code, pre, kbd {
   .container {
     max-width: 1540px;
   }
+}
+
+.ga-main-slot {
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 /* ==========================================================================
@@ -1124,4 +1132,270 @@ code, pre, kbd {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+}
+
+/* Custom Neo-Brutalist Dropdown */
+
+.kn-hub-dd-wrap {
+  min-width: 220px;
+}
+
+.kn-dd {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 260px;
+}
+
+.kn-dd.is-compact {
+  max-width: 215px;
+}
+
+.kn-dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--color-border);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.kn-dd.is-compact .kn-dd-trigger {
+  padding: 0.32rem 0.55rem;
+  font-size: 0.76rem;
+}
+
+.kn-dd-trigger:hover {
+  background-color: var(--color-background);
+}
+
+.kn-dd.is-open .kn-dd-trigger {
+  border-color: var(--color-accent-primary);
+  box-shadow: 2px 2px 0px var(--color-accent-primary);
+}
+
+.kn-dd-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.kn-dd-chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.kn-dd.is-open .kn-dd-chevron {
+  transform: rotate(180deg);
+}
+
+.kn-dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(320px, 85vw);
+  max-height: 245px;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0.3rem;
+  background-color: var(--color-surface);
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 4px 4px 0px var(--color-border);
+  z-index: 95;
+}
+
+.kn-dd-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.42rem 0.6rem;
+  border: 1.5px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kn-dd-option:hover {
+  background-color: var(--color-background);
+  border-color: rgba(17, 17, 17, 0.25);
+}
+
+.kn-dd-option.is-active {
+  background-color: #fef9c3;
+  border-color: var(--color-border);
+  font-weight: 800;
+}
+
+.kn-dd-check {
+  color: var(--color-accent-primary);
+  flex-shrink: 0;
+}
+
+/* Note Card Polish & Framed Image Attachments */
+
+.kn-note-card.is-pinned-card {
+  box-shadow: 4px 4px 0px var(--color-accent-primary);
+}
+
+.kn-note-topic-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.kn-note-topic-pill.is-link:hover {
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+}
+
+.kn-editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.kn-img-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.55rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--color-foreground);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-img-attach-btn:hover {
+  background-color: var(--color-surface);
+}
+
+.kn-editor-img-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.kn-img-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  cursor: pointer;
+  box-shadow: 2px 2px 0px var(--color-border);
+}
+
+.kn-note-media-frame {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  background-color: #ffffff;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0px var(--color-border);
+  overflow: hidden;
+}
+
+.kn-media-btn {
+  cursor: zoom-in;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.kn-media-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--color-border);
+}
+
+.kn-note-media-img {
+  display: block;
+  width: 100%;
+  max-height: 210px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+}
+
+.kn-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(17, 17, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.kn-lightbox-frame {
+  position: relative;
+  max-width: min(920px, 94vw);
+  max-height: 88vh;
+  padding: 0.65rem;
+  background-color: var(--color-surface);
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 6px 6px 0px var(--color-border);
+}
+
+.kn-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+.kn-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 2px 2px 0px var(--color-border);
 }

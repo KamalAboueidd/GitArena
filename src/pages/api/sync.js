@@ -6,7 +6,7 @@ async function readUserSnapshot(db, userId) {
   const [notesRes, topicsRes, lessonsRes, arenaRes] = await Promise.all([
     db
       .prepare(
-        `SELECT id, topic_slug, title, content, color, pinned, updated_at, deleted
+        `SELECT id, topic_slug, title, content, image_data, color, pinned, updated_at, deleted
          FROM notes WHERE user_id = ?1 ORDER BY updated_at DESC`
       )
       .bind(userId)
@@ -33,6 +33,7 @@ async function readUserSnapshot(db, userId) {
     topicSlug: row.topic_slug,
     title: row.title,
     content: row.content,
+    imageData: row.image_data || '',
     color: row.color,
     pinned: Boolean(row.pinned),
     updatedAt: row.updated_at,
@@ -124,12 +125,13 @@ export async function POST({ request, locals }) {
         if (!existing || incomingUpdatedAt >= existing.updated_at) {
           await db
             .prepare(
-              `INSERT INTO notes (user_id, id, topic_slug, title, content, color, pinned, updated_at, deleted)
-               VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+              `INSERT INTO notes (user_id, id, topic_slug, title, content, image_data, color, pinned, updated_at, deleted)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
                ON CONFLICT(user_id, id) DO UPDATE SET
                  topic_slug = excluded.topic_slug,
                  title = excluded.title,
                  content = excluded.content,
+                 image_data = excluded.image_data,
                  color = excluded.color,
                  pinned = excluded.pinned,
                  updated_at = excluded.updated_at,
@@ -141,6 +143,7 @@ export async function POST({ request, locals }) {
               String(note.topicSlug || 'general').slice(0, 120),
               String(note.title || '').slice(0, 200),
               String(note.content || '').slice(0, 20000),
+              String(note.imageData || '').slice(0, 250000),
               ['default', 'yellow', 'mint', 'coral'].includes(note.color) ? note.color : 'default',
               note.pinned ? 1 : 0,
               incomingUpdatedAt,

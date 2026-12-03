@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Cloud,
   Download,
   ExternalLink,
+  ImagePlus,
   Pencil,
   Pin,
   Plus,
@@ -12,7 +13,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import TopicDropdown from './TopicDropdown';
 import {
+  compressNoteImage,
   createNote,
   deleteNote,
   exportNotesAsMarkdown,
@@ -62,14 +65,28 @@ export default function KeepNotesDrawer({ topics = [] }) {
   const [editingId, setEditingId] = useState(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
+  const [draftImage, setDraftImage] = useState('');
   const [draftColor, setDraftColor] = useState('default');
   const [draftTopic, setDraftTopic] = useState('general');
+  const [lightboxImg, setLightboxImg] = useState('');
+  const imgInputRef = useRef(null);
 
   const topicTitlesMap = useMemo(() => {
     const map = {};
     for (const t of topics) map[t.slug] = `${String(t.number).padStart(2, '0')}. ${t.title}`;
     return map;
   }, [topics]);
+
+  const topicOptions = useMemo(
+    () => [
+      { value: 'general', label: 'General' },
+      ...topics.map((t) => ({
+        value: t.slug,
+        label: `${String(t.number).padStart(2, '0')}. ${t.title}`,
+      })),
+    ],
+    [topics]
+  );
 
   useEffect(() => {
     setNotes(loadNotes());
@@ -104,11 +121,14 @@ export default function KeepNotesDrawer({ topics = [] }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        if (lightboxImg) setLightboxImg('');
+        else setOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, lightboxImg]);
 
   const filteredNotes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -128,6 +148,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
     setEditingId(null);
     setDraftTitle('');
     setDraftContent('');
+    setDraftImage('');
     setDraftColor('default');
     setDraftTopic(currentSlug || 'general');
     setIsComposing(true);
@@ -137,18 +158,30 @@ export default function KeepNotesDrawer({ topics = [] }) {
     setEditingId(note.id);
     setDraftTitle(note.title || '');
     setDraftContent(note.content || '');
+    setDraftImage(note.imageData || '');
     setDraftColor(note.color || 'default');
     setDraftTopic(note.topicSlug || 'general');
     setIsComposing(true);
   }
 
+  async function handleImageFile(file) {
+    if (!file) return;
+    try {
+      const compressed = await compressNoteImage(file);
+      setDraftImage(compressed);
+    } catch {
+      // Ignore invalid image
+    }
+  }
+
   function handleSaveDraft(e) {
     e.preventDefault();
-    if (!draftTitle.trim() && !draftContent.trim()) return;
+    if (!draftTitle.trim() && !draftContent.trim() && !draftImage) return;
     if (editingId) {
       updateNote(editingId, {
         title: draftTitle.trim() || 'Untitled Note',
         content: draftContent.trim(),
+        imageData: draftImage,
         color: draftColor,
         topicSlug: draftTopic,
       });
@@ -157,6 +190,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
         topicSlug: draftTopic,
         title: draftTitle,
         content: draftContent,
+        imageData: draftImage,
         color: draftColor,
       });
     }
@@ -280,35 +314,80 @@ export default function KeepNotesDrawer({ topics = [] }) {
                 rows={4}
                 value={draftContent}
                 onChange={(e) => setDraftContent(e.target.value)}
-                placeholder="Write a note or wrap commands in `backticks`..."
+                onPaste={(e) => {
+                  const item = Array.from(e.clipboardData?.items || []).find((i) =>
+                    i.type.startsWith('image/')
+                  );
+                  if (item) {
+                    const f = item.getAsFile();
+                    if (f) handleImageFile(f);
+                  }
+                }}
+                placeholder="Write a note, wrap commands in `backticks`, or paste/attach an image..."
                 className="kn-editor-textarea"
               />
-              <div className="kn-editor-meta">
-                <select
-                  value={draftTopic}
-                  onChange={(e) => setDraftTopic(e.target.value)}
-                  className="kn-topic-select"
-                  aria-label="Topic"
-                >
-                  <option value="general">General</option>
-                  {topics.map((t) => (
-                    <option key={t.slug} value={t.slug}>
-                      {String(t.number).padStart(2, '0')}. {t.title}
-                    </option>
-                  ))}
-                </select>
 
-                <div className="kn-color-dots">
-                  {NOTE_COLORS.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
-                      onClick={() => setDraftColor(c.id)}
-                      title={c.label}
-                      aria-label={c.label}
-                    />
-                  ))}
+              {draftImage && (
+                <div className="kn-editor-img-wrap">
+                  <div className="kn-note-media-frame">
+                    <img src={draftImage} alt="Note attachment" className="kn-note-media-img" />
+                  </div>
+                  <button
+                    type="button"
+                    className="kn-img-remove-btn"
+                    onClick={() => setDraftImage('')}
+                    aria-label="Remove image"
+                    title="Remove image"
+                  >
+                    <X size={13} strokeWidth={2.6} />
+                  </button>
+                </div>
+              )}
+
+              <div className="kn-editor-meta">
+                <TopicDropdown
+                  value={draftTopic}
+                  onChange={setDraftTopic}
+                  options={topicOptions}
+                  ariaLabel="Select topic"
+                  compact
+                />
+
+                <div className="kn-editor-tools">
+                  <button
+                    type="button"
+                    className="kn-img-attach-btn"
+                    onClick={() => imgInputRef.current?.click()}
+                    title="Attach image"
+                    aria-label="Attach image"
+                  >
+                    <ImagePlus size={14} strokeWidth={2.4} />
+                    <span>Image</span>
+                  </button>
+                  <input
+                    ref={imgInputRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageFile(file);
+                      e.target.value = '';
+                    }}
+                  />
+
+                  <div className="kn-color-dots">
+                    {NOTE_COLORS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
+                        onClick={() => setDraftColor(c.id)}
+                        title={c.label}
+                        aria-label={c.label}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -342,7 +421,12 @@ export default function KeepNotesDrawer({ topics = [] }) {
           ) : (
             <div className="kn-notes-list">
               {filteredNotes.map((note) => (
-                <article key={note.id} className={`brutal-card kn-note-card kn-color-${note.color || 'default'}`}>
+                <article
+                  key={note.id}
+                  className={`brutal-card kn-note-card kn-color-${note.color || 'default'} ${
+                    note.pinned ? 'is-pinned-card' : ''
+                  }`}
+                >
                   <div className="kn-note-head">
                     <h4 className="kn-note-title">{note.title}</h4>
                     <div className="kn-note-actions">
@@ -376,10 +460,21 @@ export default function KeepNotesDrawer({ topics = [] }) {
                     </div>
                   </div>
 
+                  {note.imageData && (
+                    <button
+                      type="button"
+                      className="kn-note-media-frame kn-media-btn"
+                      onClick={() => setLightboxImg(note.imageData)}
+                      title="Click to enlarge image"
+                    >
+                      <img src={note.imageData} alt={note.title || 'Note image'} className="kn-note-media-img" />
+                    </button>
+                  )}
+
                   {note.content && <div className="kn-note-content">{renderFormattedText(note.content)}</div>}
 
                   <div className="kn-note-foot">
-                    <span className="kn-note-topic">
+                    <span className="kn-note-topic-pill">
                       {note.topicSlug === 'general'
                         ? 'General'
                         : topicTitlesMap[note.topicSlug] || note.topicSlug}
@@ -415,6 +510,27 @@ export default function KeepNotesDrawer({ topics = [] }) {
           )}
         </div>
       </aside>
+
+      {lightboxImg && (
+        <div
+          className="kn-lightbox"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImg('')}
+        >
+          <div className="kn-lightbox-frame" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="kn-lightbox-close"
+              onClick={() => setLightboxImg('')}
+              aria-label="Close image preview"
+            >
+              <X size={18} strokeWidth={2.5} />
+            </button>
+            <img src={lightboxImg} alt="Full note preview" className="kn-lightbox-img" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
