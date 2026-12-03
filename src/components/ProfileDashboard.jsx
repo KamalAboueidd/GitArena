@@ -4,6 +4,9 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Cloud,
   Flame,
   LogOut,
@@ -55,6 +58,7 @@ export default function ProfileDashboard({ topics = [] }) {
   const [practiceByLesson, setPracticeByLesson] = useState({});
   const [arenaState, setArenaState] = useState({ challenges: {} });
   const [noteCount, setNoteCount] = useState(0);
+  const [expandedSol, setExpandedSol] = useState(null);
 
   useEffect(() => {
     const refreshAll = () => {
@@ -126,6 +130,47 @@ export default function ProfileDashboard({ topics = [] }) {
 
     const solvedList = ARENA_CHALLENGES.filter((c) => solvedChallengeIds.has(c.id));
 
+    const recentSolutions = ARENA_CHALLENGES.map((ch) => {
+      const progress = challengesMap[ch.id];
+      if (!progress || ((progress.completedSteps || 0) === 0 && !progress.solved)) return null;
+      return {
+        id: ch.id,
+        code: ch.code,
+        title: ch.title,
+        level: ch.level,
+        totalSteps: ch.steps.length,
+        completedSteps: progress.completedSteps || 0,
+        solved: Boolean(progress.solved),
+        commands: Array.isArray(progress.commands) ? progress.commands : [],
+        updatedAt: progress.solvedAt || progress.updatedAt || 0,
+      };
+    })
+      .filter(Boolean)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    const recentQuizzes = topics
+      .map((t) => {
+        const lesson = practiceByLesson[t.slug];
+        if (!lesson || !lesson.answers || Object.keys(lesson.answers).length === 0) return null;
+        const answerEntries = Object.values(lesson.answers);
+        const correct = answerEntries.filter((a) => a && a.isCorrect).length;
+        const commandAnswers = answerEntries
+          .filter((a) => a && a.commandInput)
+          .map((a) => ({ cmd: a.commandInput, isCorrect: a.isCorrect }));
+        return {
+          slug: t.slug,
+          number: t.number,
+          title: t.title,
+          correct,
+          answered: answerEntries.length,
+          completed: Boolean(lesson.completed),
+          commandAnswers,
+          updatedAt: lesson.updatedAt || 0,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
     return {
       xp,
       rankInfo,
@@ -134,9 +179,11 @@ export default function ProfileDashboard({ topics = [] }) {
       totalQuizAnswered,
       solvedArenaCount,
       solvedList,
+      recentSolutions,
+      recentQuizzes,
       levelBreakdown,
     };
-  }, [completedSlugs, practiceByLesson, arenaState]);
+  }, [completedSlugs, practiceByLesson, arenaState, topics]);
 
   const email = auth.user?.email || '';
   const handle = email ? email.split('@')[0] : 'Guest Learner';
@@ -338,6 +385,117 @@ export default function ProfileDashboard({ topics = [] }) {
                 </a>
               ))}
             </div>
+          </div>
+        )}
+      </section>
+
+      {/* 3.5 Last Solutions (Codeforces / LeetCode style submission history) */}
+      <section className="brutal-card pf-section-card">
+        <div className="pf-section-head">
+          <div>
+            <h2>Last Solutions</h2>
+            <p>Your recent GitLabs challenge submissions, exact commands, and quiz results.</p>
+          </div>
+        </div>
+
+        {stats.recentSolutions.length === 0 && stats.recentQuizzes.length === 0 ? (
+          <div className="pf-empty-solutions">
+            <p>No submissions yet. Solve a GitLabs challenge or lesson quiz to see your history here.</p>
+            <a href="/arena" className="brutal-btn brutal-btn-primary pf-sm-btn">
+              <span>Start Challenge #01</span>
+              <ArrowRight size={14} strokeWidth={2.5} />
+            </a>
+          </div>
+        ) : (
+          <div className="pf-solutions-list">
+            {stats.recentSolutions.map((sol, idx) => {
+              const isOpen = expandedSol === sol.id || (expandedSol === null && idx === 0);
+              return (
+                <div key={sol.id} className="pf-solution-card">
+                  <button
+                    type="button"
+                    className="pf-solution-header"
+                    onClick={() => setExpandedSol(isOpen ? '__none__' : sol.id)}
+                  >
+                    <div className="pf-solution-title-wrap">
+                      <span className="pf-topic-num">{sol.code}</span>
+                      <span className="pf-solution-title">{sol.title}</span>
+                      <span className="pf-solution-lvl">Level {sol.level}</span>
+                    </div>
+
+                    <div className="pf-solution-meta">
+                      {sol.updatedAt > 0 && (
+                        <span className="pf-solution-time">
+                          <Clock size={12} strokeWidth={2.3} />
+                          <span>
+                            {new Date(sol.updatedAt).toLocaleDateString(undefined, {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </span>
+                        </span>
+                      )}
+                      <span className={`pf-verdict-badge ${sol.solved ? 'is-accepted' : 'is-partial'}`}>
+                        {sol.solved
+                          ? 'Accepted'
+                          : `${sol.completedSteps}/${sol.totalSteps} steps`}
+                      </span>
+                      {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </div>
+                  </button>
+
+                  {isOpen && sol.commands.length > 0 && (
+                    <div className="pf-solution-body">
+                      <div className="pf-solution-terminal">
+                        {sol.commands.map((entry, cIdx) => (
+                          <div key={cIdx} className="pf-sol-cmd-row">
+                            <code className="pf-sol-cmd">
+                              <span className="pf-sol-prompt">$</span> {entry.command}
+                            </code>
+                            {entry.explanationAr && (
+                              <span className="pf-sol-note rtl-text">{entry.explanationAr}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {stats.recentQuizzes.map((qz) => (
+              <div key={`qz-${qz.slug}`} className="pf-solution-card">
+                <a href={`/topics/${qz.slug}`} className="pf-solution-header pf-quiz-link-row">
+                  <div className="pf-solution-title-wrap">
+                    <span className="pf-topic-num">{String(qz.number).padStart(2, '0')}</span>
+                    <span className="pf-solution-title">{qz.title} · Git Labs</span>
+                  </div>
+                  <div className="pf-solution-meta">
+                    <span className={`pf-verdict-badge ${qz.completed ? 'is-accepted' : 'is-partial'}`}>
+                      Score {qz.correct}/8
+                    </span>
+                    <ArrowRight size={14} strokeWidth={2.4} />
+                  </div>
+                </a>
+                {qz.commandAnswers.length > 0 && (
+                  <div className="pf-solution-body">
+                    <div className="pf-solution-terminal">
+                      {qz.commandAnswers.map((ca, i) => (
+                        <div key={i} className="pf-sol-cmd-row">
+                          <code className="pf-sol-cmd">
+                            <span className="pf-sol-prompt">$</span> {ca.cmd}
+                          </code>
+                          <span className={`pf-sol-mini-verdict ${ca.isCorrect ? 'is-ok' : 'is-err'}`}>
+                            {ca.isCorrect ? '✓ Correct' : '✗ Wrong'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         )}
       </section>

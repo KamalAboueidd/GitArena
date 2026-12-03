@@ -182,6 +182,8 @@ export default function GitArena({ challenges, levels }) {
             completedSteps: nextStepCount,
             solved: isNowSolved,
             commands: nextCommands,
+            updatedAt: Date.now(),
+            solvedAt: isNowSolved ? Date.now() : challengeProgress.solvedAt || null,
           },
         },
       };

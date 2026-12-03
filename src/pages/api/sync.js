@@ -240,6 +240,8 @@ export async function POST({ request, locals }) {
                     (inc?.commands?.length || 0) >= (prev.commands?.length || 0)
                       ? inc.commands
                       : prev.commands,
+                  updatedAt: Math.max(prev.updatedAt || 0, inc?.updatedAt || 0) || now,
+                  solvedAt: prev.solvedAt || inc?.solvedAt || null,
                 };
               }
             }

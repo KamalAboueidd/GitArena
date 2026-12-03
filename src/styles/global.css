@@ -1873,3 +1873,169 @@ code, pre, kbd {
 .pf-solved-pill:hover {
   background-color: #dcfce7;
 }
+
+/* Last Solutions Feed */
+
+.pf-empty-solutions {
+  padding: 1.5rem;
+  border: 2px dashed rgba(17, 17, 17, 0.25);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.pf-solutions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pf-solution-card {
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  overflow: hidden;
+}
+
+.pf-solution-header {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border: none;
+  background: transparent;
+  color: var(--color-foreground);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pf-solution-header:hover {
+  background-color: var(--color-surface);
+}
+
+.pf-solution-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.pf-solution-title {
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.pf-solution-lvl {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.42rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-surface);
+}
+
+.pf-solution-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pf-solution-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.pf-verdict-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.16rem 0.5rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.pf-verdict-badge.is-accepted {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.pf-verdict-badge.is-partial {
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+.pf-solution-body {
+  padding: 0 0.95rem 0.9rem;
+}
+
+.pf-solution-terminal {
+  background-color: #16181d;
+  color: #f3f4f6;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pf-sol-cmd-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.pf-sol-cmd-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.pf-sol-cmd {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #86efac;
+  word-break: break-all;
+}
+
+.pf-sol-prompt {
+  color: #ff5a36;
+  font-weight: 800;
+  margin-right: 0.35rem;
+}
+
+.pf-sol-note {
+  font-size: 0.78rem;
+  color: #d1d5db;
+  line-height: 1.45;
+}
+
+.pf-sol-mini-verdict {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pf-sol-mini-verdict.is-ok {
+  color: #4ade80;
+}
+
+.pf-sol-mini-verdict.is-err {
+  color: #f87171;
+}
