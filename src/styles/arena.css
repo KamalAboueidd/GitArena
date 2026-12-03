@@ -240,6 +240,7 @@
 .ga-list-scroll {
   max-height: 300px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.45rem;
   display: flex;
   flex-direction: column;

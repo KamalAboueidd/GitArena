@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Send,
   StickyNote,
+  Terminal,
   Trash2,
   XCircle,
 } from 'lucide-react';

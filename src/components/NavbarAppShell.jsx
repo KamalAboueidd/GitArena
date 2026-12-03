@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, StickyNote, Terminal, Trophy, User } from 'lucide-react';
+import { BookOpen, Command, StickyNote, Trophy, User } from 'lucide-react';
 import AuthModal from './AuthModal';
 import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
@@ -113,7 +113,7 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
           </>
         ) : (
           <a href="/quick-reference" className={`ga-mbn-item ${isQuickRef ? 'is-active' : ''}`}>
-            <Terminal size={18} strokeWidth={2.3} />
+            <Command size={18} strokeWidth={2.3} />
             <span>Commands</span>
           </a>
         )}

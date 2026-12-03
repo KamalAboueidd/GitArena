@@ -81,14 +81,16 @@
 @media (min-width: 1120px) {
   .ls-aside {
     position: sticky;
-    top: calc(var(--nav-height) + 1.25rem);
+    top: calc(var(--nav-height) + 1rem);
     bottom: auto;
     width: 100%;
-    padding: 0;
+    padding: 0 4px 4px 0;
     background-color: transparent;
     transform: none;
-    max-height: none;
-    overflow-y: visible;
+    max-height: calc(100vh - var(--nav-height) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     z-index: 10;
   }
 
@@ -324,7 +326,12 @@
 @media (min-width: 1120px) {
   .us-aside {
     position: sticky;
-    top: calc(var(--nav-height) + 1.25rem);
+    top: calc(var(--nav-height) + 1rem);
+    max-height: calc(100vh - var(--nav-height) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 4px 4px 0;
   }
 }
 

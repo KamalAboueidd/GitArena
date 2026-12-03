@@ -2110,7 +2110,7 @@ code, pre, kbd {
 
   .ga-mbn-item.is-active {
     color: var(--color-accent-primary);
-    background-color: var(--color-background);
+    background-color: transparent;
   }
 }
 
