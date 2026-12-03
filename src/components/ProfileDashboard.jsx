@@ -172,7 +172,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
 
     const recentSolutions = ARENA_CHALLENGES.map((ch) => {
       const progress = challengesMap[ch.id];
-      if (!progress || ((progress.completedSteps || 0) === 0 && !progress.solved)) return null;
+      if (!progress || !progress.solved) return null;
       return {
         id: ch.id,
         code: ch.code,

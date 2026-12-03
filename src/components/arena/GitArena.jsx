@@ -200,7 +200,9 @@ export default function GitArena({ challenges, levels }) {
         },
       };
       setArenaState(nextState);
-      saveArenaState(nextState);
+      if (isNowSolved) {
+        saveArenaState(nextState);
+      }
       setCommandInput('');
       setStepFeedback({
         isCorrect: true,

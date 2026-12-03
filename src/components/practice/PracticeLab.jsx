@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, Cloud, Database, FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Cloud, FlaskConical, RotateCcw } from 'lucide-react';
 import PracticeProgress from './PracticeProgress';
 import PracticeQuestion from './PracticeQuestion';
 import {
   loadLessonPractice,
-  resetAllPractice,
   resetLessonPractice,
   saveLessonPractice,
 } from '../../utils/practice-storage';
-import { markTopicCompleted } from '../../utils/progress';
+import { markTopicCompleted, unmarkTopicCompleted } from '../../utils/progress';
 import { AUTH_EVENT, getAuthState, openAuthModal, PRACTICE_SYNC_EVENT } from '../../utils/sync-client';
 
 export default function PracticeLab({ slug, lessonTitle, questions }) {
@@ -85,15 +84,10 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   };
 
   const handleConfirmReset = () => {
-    if (confirmMode === 'lesson') {
-      const fresh = resetLessonPractice(slug);
-      setActiveIndex(fresh.activeIndex);
-      setAnswers(fresh.answers);
-    } else if (confirmMode === 'all') {
-      resetAllPractice();
-      setActiveIndex(0);
-      setAnswers({});
-    }
+    const fresh = resetLessonPractice(slug);
+    unmarkTopicCompleted(slug);
+    setActiveIndex(fresh.activeIndex);
+    setAnswers(fresh.answers);
     setConfirmMode(null);
   };
 
@@ -110,25 +104,6 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
             </p>
           </div>
         </div>
-        {auth.authenticated && auth.user ? (
-          <span className="pl-saved-pill" title="Saved & synced to your account database">
-            <Cloud size={12} strokeWidth={2.5} style={{ color: '#16a34a' }} />
-            <span>{auth.syncing ? 'Syncing...' : 'Synced to Account'}</span>
-          </span>
-        ) : (
-          <button
-            type="button"
-            className="pl-saved-pill"
-            style={{ cursor: 'pointer' }}
-            onClick={() =>
-              openAuthModal('Sign in to save your lesson scores and progress to your account.')
-            }
-            title="Sign in to sync your progress across devices"
-          >
-            <Database size={12} strokeWidth={2.5} />
-            <span>Sign in to Sync</span>
-          </button>
-        )}
       </div>
 
       <div className="pl-body">
@@ -220,11 +195,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
             <div className="pl-reset-bar">
               {confirmMode ? (
                 <div className="pl-confirm-box rtl-text">
-                  <span>
-                    {confirmMode === 'lesson'
-                      ? 'متأكد إنك عايز تمسح إجابات الدرس ده؟'
-                      : 'تحذير: متأكد إنك عايز تمسح كل بيانات Practice Lab في كل الدروس؟'}
-                  </span>
+                  <span>متأكد إنك عايز تمسح إجابات الدرس ده؟</span>
                   <div className="pl-confirm-btns">
                     <button
                       type="button"
@@ -251,14 +222,6 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
                   >
                     <RotateCcw size={13} strokeWidth={2.5} />
                     <span>Reset This Lesson</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmMode('all')}
-                    className="pl-reset-link is-danger"
-                  >
-                    <Trash2 size={13} strokeWidth={2.5} />
-                    <span>Reset All Practice Data</span>
                   </button>
                 </div>
               )}

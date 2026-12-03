@@ -1483,6 +1483,18 @@ code, pre, kbd {
   .ga-nav-user-handle {
     display: inline;
   }
+
+  .ga-nav-user-pill {
+    height: 38px;
+    padding: 0 0.65rem 0 0.4rem !important;
+    border-width: 2px !important;
+    box-shadow: 2px 2px 0px var(--color-border) !important;
+  }
+
+  .ga-search-trigger,
+  .github-nav-btn {
+    height: 38px;
+  }
 }
 
 /* User Profile & Rank Dashboard (/profile) */

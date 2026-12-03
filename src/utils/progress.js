@@ -38,3 +38,16 @@ export function markTopicCompleted(slug) {
   }
   return next;
 }
+
+export function unmarkTopicCompleted(slug) {
+  const current = getCompletedSlugs();
+  if (!current.includes(slug)) return current;
+  const next = current.filter((s) => s !== slug);
+  try {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
+  } catch {
+    // Ignore storage errors
+  }
+  return next;
+}
