@@ -107,6 +107,7 @@ export default function GitArena({ challenges, levels }) {
   const [stepFeedback, setStepFeedback] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [revealedStep, setRevealedStep] = useState(false);
+  const [showCompletedLog, setShowCompletedLog] = useState(false);
   const [confirmReset, setConfirmReset] = useState(null); // 'challenge' | 'all' | null
 
   useEffect(() => {
@@ -165,6 +166,7 @@ export default function GitArena({ challenges, levels }) {
     setStepFeedback(null);
     setShowHint(false);
     setRevealedStep(false);
+    setShowCompletedLog(false);
     setConfirmReset(null);
   };
 
@@ -227,6 +229,7 @@ export default function GitArena({ challenges, levels }) {
     setStepFeedback(null);
     setShowHint(false);
     setRevealedStep(false);
+    setShowCompletedLog(false);
     setConfirmReset(null);
   };
 
@@ -464,22 +467,7 @@ export default function GitArena({ challenges, levels }) {
               </div>
             </div>
 
-            {/* Completed Steps Log */}
-            {challengeProgress.commands && challengeProgress.commands.length > 0 && (
-              <div className="ga-steps-log">
-                {challengeProgress.commands.map((item, idx) => (
-                  <div key={idx} className="ga-log-row">
-                    <div className="ga-log-cmd">
-                      <CheckCircle2 size={15} strokeWidth={2.5} />
-                      <code>$ {item.command}</code>
-                    </div>
-                    <span className="rtl-text ga-log-exp">{item.explanationAr}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Active Step Runner OR Solved Banner */}
+            {/* Active Step Runner OR Solved Banner (Stays fixed in place!) */}
             {challengeProgress.solved ? (
               <div className="ga-solved-box">
                 <div className="ga-solved-copy rtl-text">
@@ -580,17 +568,46 @@ export default function GitArena({ challenges, levels }) {
                     </div>
                   )}
 
-                  {revealedStep && (
-                    <div className="pl-reveal-box">
-                      <div className="pl-reveal-top">
-                        <span>ACCEPTED COMMAND</span>
-                        <CopyButton text={activeStep.acceptedAnswers[0]} compact />
-                      </div>
-                      <code className="pl-reveal-code">$ {activeStep.acceptedAnswers[0]}</code>
-                    </div>
-                  )}
                 </div>
               )
+            )}
+
+            {/* Collapsible Completed Steps (Below terminal so active input never jumps) */}
+            {challengeProgress.commands && challengeProgress.commands.length > 0 && (
+              <div className="ga-completed-wrap">
+                <button
+                  type="button"
+                  className="ga-completed-toggle"
+                  onClick={() => setShowCompletedLog((v) => !v)}
+                >
+                  <CheckCircle2 size={14} strokeWidth={2.5} style={{ color: '#16A34A' }} />
+                  <span>
+                    Completed Steps ({challengeProgress.commands.length}/{activeChallenge.steps.length})
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.5}
+                    style={{
+                      transform: showCompletedLog ? 'rotate(180deg)' : 'none',
+                      transition: 'transform 0.15s ease',
+                    }}
+                  />
+                </button>
+
+                {showCompletedLog && (
+                  <div className="ga-steps-log">
+                    {challengeProgress.commands.map((item, idx) => (
+                      <div key={idx} className="ga-log-row">
+                        <div className="ga-log-cmd">
+                          <CheckCircle2 size={15} strokeWidth={2.5} />
+                          <code>$ {item.command}</code>
+                        </div>
+                        <span className="rtl-text ga-log-exp">{item.explanationAr}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Reset Controls */}
@@ -600,7 +617,7 @@ export default function GitArena({ challenges, levels }) {
                   <span>
                     {confirmReset === 'challenge'
                       ? 'متأكد إنك عايز تعيد التحدي ده من الأول؟'
-                      : 'متأكد إنك عايز تمسح تقدمك في كل الـ 30 تحدي؟'}
+                      : `متأكد إنك عايز تمسح تقدمك في كل الـ ${challenges.length} تحدي؟`}
                   </span>
                   <div className="pl-confirm-btns">
                     <button

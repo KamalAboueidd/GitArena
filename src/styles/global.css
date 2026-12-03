@@ -2166,7 +2166,7 @@ code, pre, kbd {
   flex-shrink: 0;
 }
 
-/* Borderless Profile Hero (Identity Left, Large Avatar Right) */
+/* Profile Hero (Identity Left, Large Avatar Right) */
 
 .pf-hero-borderless {
   display: flex;
@@ -2174,7 +2174,7 @@ code, pre, kbd {
   align-items: center;
   text-align: center;
   gap: 1.25rem;
-  padding: 0.5rem 0 0.75rem;
+  padding: 1.35rem;
 }
 
 @media (min-width: 640px) {
@@ -2184,12 +2184,20 @@ code, pre, kbd {
     justify-content: space-between;
     text-align: left;
     gap: 2rem;
+    padding: 1.75rem 2rem;
   }
 }
 
 .pf-avatar-frame.pf-avatar-lg {
-  width: 118px;
-  height: 118px;
+  width: 124px;
+  height: 124px;
+}
+
+@media (min-width: 640px) {
+  .pf-avatar-frame.pf-avatar-lg {
+    width: 152px;
+    height: 152px;
+  }
 }
 
 .pf-public-course-card {
@@ -2401,4 +2409,46 @@ code, pre, kbd {
   display: flex;
   justify-content: space-between;
   gap: 0.65rem;
+}
+
+/* Mobile UI Cleanup: lighter borders, zero heavy shadows on phones */
+@media (max-width: 767px) {
+  .brutal-card {
+    border-width: 1.5px;
+    box-shadow: none;
+  }
+
+  .brutal-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .brutal-btn {
+    border-width: 1.5px;
+    box-shadow: none;
+  }
+
+  .pf-stat-card,
+  .pf-level-item,
+  .pf-topic-row,
+  .pf-solution-card,
+  .pf-public-course-card,
+  .ga-item-btn,
+  .ga-stats-bar,
+  .ga-list-panel,
+  .ga-workspace,
+  .ga-step-box {
+    border-width: 1.5px;
+    box-shadow: none;
+  }
+
+  .pf-avatar-frame {
+    border-width: 2px;
+    box-shadow: none;
+  }
+
+  .pf-hero-borderless {
+    padding: 1rem;
+    gap: 1rem;
+  }
 }

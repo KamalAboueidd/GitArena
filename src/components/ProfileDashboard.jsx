@@ -246,12 +246,11 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
 
   return (
     <div className="container pf-wrap">
-      {/* 1. Profile Identity Section (Borderless, Identity Left + Large Avatar Right) */}
-      <section className="pf-hero-borderless">
+      {/* 1. Profile Identity Section (Identity Left + Large Avatar Right) */}
+      <section className="brutal-card pf-hero-card pf-hero-borderless">
         <div className="pf-identity">
           <div className="pf-name-row">
             <h1 className="pf-handle">{displayHandle}</h1>
-            <span className="pf-arena-rank-chip">GitLabs: {stats.arenaRank}</span>
           </div>
 
           <p className="pf-email-line">

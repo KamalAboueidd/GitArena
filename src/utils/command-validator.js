@@ -126,10 +126,10 @@ export function validateCommandAnswer(rawInput, question) {
     };
   }
 
-  // 5. Generic encouraging fallback
+  // 5. Generic encouraging fallback (never leak hint/answer on wrong attempt)
   return {
     isCorrect: false,
-    message: 'قربت جداً، راجع الجزء ده وجرب تاني.',
-    detail: question.hintAr || 'راجع صيغة الأمر والـ options المطلوبة في السؤال وجرب مرة تانية.',
+    message: 'قربت جداً، راجع صيغة الأمر وجرب تاني.',
+    detail: 'راجع المطلوب في الخطوة أو افتح الدرس المرتبط لو حابب تراجع الأمر.',
   };
 }

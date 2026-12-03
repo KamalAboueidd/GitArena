@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Home, StickyNote, Terminal, Trophy, User } from 'lucide-react';
+import { BookOpen, StickyNote, Terminal, Trophy, User } from 'lucide-react';
 import AuthModal from './AuthModal';
 import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
@@ -33,7 +33,6 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
   const initial = username ? username[0].toUpperCase() : 'U';
   const profileHref = username ? `/profile/${username}` : '/profile';
 
-  const isHome = pathname === '/';
   const isTopics = pathname.startsWith('/topics');
   const isArena = pathname.startsWith('/arena');
   const isNotes = pathname.startsWith('/notes');
@@ -43,34 +42,35 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
 
   return (
     <>
-      {auth.authenticated && auth.user ? (
-        <a
-          href={profileHref}
-          className="brutal-btn github-nav-btn ga-nav-user-pill"
-          aria-label={`Open profile for ${username}`}
-          title={`Profile · ${username}`}
-        >
-          {avatarUrl ? (
-            <img src={avatarUrl} alt={username} className="ga-nav-avatar-img" />
-          ) : (
-            <span className="ga-nav-avatar" aria-hidden="true">
-              {initial}
-            </span>
-          )}
-          <span className="ga-nav-user-handle">{username}</span>
-        </a>
-      ) : (
-        <button
-          type="button"
-          className="brutal-btn github-nav-btn ga-nav-account-btn"
-          onClick={() => openAuthModal()}
-          aria-label="Sign in to sync"
-          title="Sign in to save progress & notes"
-        >
-          <User size={16} strokeWidth={2.3} />
-          <span className="ga-nav-account-label">Sign in</span>
-        </button>
-      )}
+      {!isProfile &&
+        (auth.authenticated && auth.user ? (
+          <a
+            href={profileHref}
+            className="brutal-btn github-nav-btn ga-nav-user-pill"
+            aria-label={`Open profile for ${username}`}
+            title={`Profile · ${username}`}
+          >
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={username} className="ga-nav-avatar-img" />
+            ) : (
+              <span className="ga-nav-avatar" aria-hidden="true">
+                {initial}
+              </span>
+            )}
+            <span className="ga-nav-user-handle">{username}</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="brutal-btn github-nav-btn ga-nav-account-btn"
+            onClick={() => openAuthModal()}
+            aria-label="Sign in to sync"
+            title="Sign in to save progress & notes"
+          >
+            <User size={16} strokeWidth={2.3} />
+            <span className="ga-nav-account-label">Sign in</span>
+          </button>
+        ))}
 
       {/* Desktop Floating Side Tab on Lessons, Quick Reference, and GitLabs */}
       {showSideTab && (
@@ -89,10 +89,6 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
 
       {/* Clean Neo-Brutalist Mobile Bottom Navigation */}
       <nav className="ga-mobile-bottom-nav" aria-label="Mobile Navigation">
-        <a href="/" className={`ga-mbn-item ${isHome ? 'is-active' : ''}`}>
-          <Home size={18} strokeWidth={2.3} />
-          <span>Home</span>
-        </a>
         <a
           href="/topics/introduction-to-git-and-github"
           className={`ga-mbn-item ${isTopics ? 'is-active' : ''}`}
