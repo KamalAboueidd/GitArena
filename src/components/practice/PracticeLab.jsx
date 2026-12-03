@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Cloud, Database, RotateCcw, Terminal, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cloud, Database, FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
 import PracticeProgress from './PracticeProgress';
 import PracticeQuestion from './PracticeQuestion';
 import PracticeResults from './PracticeResults';
@@ -101,7 +101,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
       {/* Header */}
       <div className="pl-header">
         <div className="pl-header-title">
-          <Terminal size={20} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+          <FlaskConical size={20} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
           <div>
             <h2 className="pl-heading">Git Labs</h2>
             <p className="pl-sub">
@@ -171,7 +171,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
                 onClick={() =>
                   handleSelectIndex(Math.min(questions.length - 1, activeIndex + 1))
                 }
-                disabled={activeIndex === questions.length - 1}
+                disabled={activeIndex === questions.length - 1 || !answers[currentQuestion.id]}
                 className="brutal-btn pl-nav-btn"
               >
                 <span>Next Question</span>

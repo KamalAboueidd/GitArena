@@ -8,6 +8,8 @@ export default function PracticeProgress({
   onSelectIndex,
 }) {
   const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+  const firstUnansweredIndex = questions.findIndex((q) => !answers[q.id]);
+  const maxUnlockedIndex = firstUnansweredIndex === -1 ? questions.length - 1 : firstUnansweredIndex;
 
   return (
     <div className="pl-progress">
@@ -26,6 +28,7 @@ export default function PracticeProgress({
         {questions.map((q, idx) => {
           const ans = answers[q.id];
           const isCurrent = idx === activeIndex;
+          const isLocked = idx > maxUnlockedIndex;
           const statusClass = ans
             ? ans.isCorrect
               ? 'is-correct'
@@ -38,9 +41,14 @@ export default function PracticeProgress({
               type="button"
               role="tab"
               aria-selected={isCurrent}
-              aria-label={`Question ${idx + 1}`}
-              onClick={() => onSelectIndex(idx)}
-              className={`pl-dot-btn ${statusClass} ${isCurrent ? 'is-current' : ''}`}
+              aria-label={`Question ${idx + 1}${isLocked ? ' (Locked)' : ''}`}
+              disabled={isLocked}
+              onClick={() => {
+                if (!isLocked) onSelectIndex(idx);
+              }}
+              className={`pl-dot-btn ${statusClass} ${isCurrent ? 'is-current' : ''} ${
+                isLocked ? 'is-locked' : ''
+              }`}
             >
               {idx + 1}
             </button>

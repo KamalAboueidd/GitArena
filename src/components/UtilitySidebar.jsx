@@ -7,10 +7,10 @@ import {
   CheckCircle2,
   Circle,
   Cloud,
+  Command,
   Lightbulb,
   Star,
   StickyNote,
-  Terminal,
 } from 'lucide-react';
 import CopyButton from './CopyButton';
 import { getCompletedSlugs, PROGRESS_EVENT, toggleTopicCompleted } from '../utils/progress';
@@ -166,7 +166,7 @@ export default function UtilitySidebar({
       <div className="brutal-card us-card">
         <div className="us-card-header us-header-between">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <Terminal size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+            <Command size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
             <span>Quick Commands</span>
           </div>
           <CopyButton text={allQuickText} compact />
