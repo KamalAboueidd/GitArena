@@ -7,9 +7,10 @@ import NavbarAppShell from './NavbarAppShell';
 interface Props {
   showSidebarToggle?: boolean;
   hideSearch?: boolean;
+  hideNotesButton?: boolean;
 }
 
-const { showSidebarToggle = false, hideSearch = false } = Astro.props;
+const { showSidebarToggle = false, hideSearch = false, hideNotesButton = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const isHomePage = pathname === '/' || pathname === '/index.html';
 const isLessonPage = pathname.startsWith('/topics/');
@@ -91,7 +92,7 @@ const noteChallenges = ARENA_CHALLENGES.map((c) => ({
           </svg>
         </a>
       )}
-      <NavbarAppShell client:load topics={searchableTopics} challenges={noteChallenges} />
+      <NavbarAppShell client:load topics={searchableTopics} challenges={noteChallenges} hideNotesButton={hideNotesButton} />
       {isHomePage && (
         <a
           href="https://github.com/KamalAboueidd/GitArena"

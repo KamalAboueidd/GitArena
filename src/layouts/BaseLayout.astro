@@ -8,6 +8,7 @@ interface Props {
   showSidebarToggle?: boolean;
   hideFooter?: boolean;
   hideSearch?: boolean;
+  hideNotesButton?: boolean;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   showSidebarToggle = false,
   hideFooter = false,
   hideSearch = false,
+  hideNotesButton = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, 'https://gittcamp.vercel.app').href;
@@ -55,7 +57,7 @@ const ogImageUrl = 'https://gittcamp.vercel.app/og-image.png';
     />
   </head>
   <body>
-    <Navbar showSidebarToggle={showSidebarToggle} hideSearch={hideSearch} />
+    <Navbar showSidebarToggle={showSidebarToggle} hideSearch={hideSearch} hideNotesButton={hideNotesButton} />
     <div class="ga-main-slot">
       <slot />
     </div>
