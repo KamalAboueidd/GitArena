@@ -14,8 +14,7 @@
 		{
 			"binding": "DB",
 			"database_name": "gitarena-db",
-			"database_id": "c7d6fa17-5708-447a-ab30-033855ee66b7",
-			"remote": true
+			"database_id": "c7d6fa17-5708-447a-ab30-033855ee66b7"
 		}
 	],
 	"kv_namespaces": [

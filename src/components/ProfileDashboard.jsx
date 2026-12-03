@@ -124,6 +124,8 @@ export default function ProfileDashboard({ topics = [] }) {
       };
     });
 
+    const solvedList = ARENA_CHALLENGES.filter((c) => solvedChallengeIds.has(c.id));
+
     return {
       xp,
       rankInfo,
@@ -131,6 +133,7 @@ export default function ProfileDashboard({ topics = [] }) {
       totalQuizCorrect,
       totalQuizAnswered,
       solvedArenaCount,
+      solvedList,
       levelBreakdown,
     };
   }, [completedSlugs, practiceByLesson, arenaState]);
@@ -321,6 +324,22 @@ export default function ProfileDashboard({ topics = [] }) {
             </div>
           ))}
         </div>
+
+        {stats.solvedList.length > 0 && (
+          <div className="pf-solved-wrap">
+            <div className="pf-solved-label">Solved GitLabs Challenges ({stats.solvedList.length})</div>
+            <div className="pf-solved-pills">
+              {stats.solvedList.map((ch) => (
+                <a key={ch.id} href="/arena" className="pf-solved-pill">
+                  <CheckCircle2 size={13} strokeWidth={2.5} style={{ color: '#16a34a' }} />
+                  <span>
+                    {ch.code} · {ch.title}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 4. Course Topics & Lesson Quiz Scores */}

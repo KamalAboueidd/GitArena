@@ -216,7 +216,45 @@ export async function POST({ request, locals }) {
 
     // 4. Sync GitLabs Arena Challenges Progress
     if (body?.arenaState && typeof body.arenaState === 'object') {
-      const challenges = body.arenaState.challenges || {};
+      let mergedState = body.arenaState;
+
+      if (syncMode === 'merge') {
+        const existingArena = await db
+          .prepare(`SELECT state_json FROM arena_progress WHERE user_id = ?1 LIMIT 1`)
+          .bind(user.id)
+          .first();
+
+        if (existingArena?.state_json) {
+          try {
+            const serverArena = JSON.parse(existingArena.state_json);
+            const mergedChallenges = { ...(serverArena.challenges || {}) };
+            for (const [id, inc] of Object.entries(body.arenaState.challenges || {})) {
+              const prev = mergedChallenges[id];
+              if (!prev) {
+                mergedChallenges[id] = inc;
+              } else {
+                mergedChallenges[id] = {
+                  completedSteps: Math.max(prev.completedSteps || 0, inc?.completedSteps || 0),
+                  solved: Boolean(prev.solved || inc?.solved),
+                  commands:
+                    (inc?.commands?.length || 0) >= (prev.commands?.length || 0)
+                      ? inc.commands
+                      : prev.commands,
+                };
+              }
+            }
+            mergedState = {
+              version: body.arenaState.version || serverArena.version || 1,
+              activeId: body.arenaState.activeId || serverArena.activeId || 'arena-01',
+              challenges: mergedChallenges,
+            };
+          } catch {
+            mergedState = body.arenaState;
+          }
+        }
+      }
+
+      const challenges = mergedState.challenges || {};
       const solvedCount = Object.values(challenges).filter((c) => c && c.solved).length;
       await db
         .prepare(
@@ -230,9 +268,9 @@ export async function POST({ request, locals }) {
         )
         .bind(
           user.id,
-          String(body.arenaState.activeId || 'arena-01').slice(0, 40),
+          String(mergedState.activeId || 'arena-01').slice(0, 40),
           solvedCount,
-          JSON.stringify(body.arenaState),
+          JSON.stringify(mergedState),
           now
         )
         .run();

@@ -22,6 +22,7 @@ let currentAuthState = {
 
 let syncTimer = null;
 let listenersBound = false;
+let isApplyingSnapshot = false;
 
 export function getAuthState() {
   return currentAuthState;
@@ -41,39 +42,43 @@ export function openAuthModal(reason = '') {
 
 function applyServerSnapshot(snapshot) {
   if (typeof window === 'undefined' || !snapshot) return;
-
-  if (Array.isArray(snapshot.notes)) {
-    replaceAllNotes(snapshot.notes);
-  }
-
-  if (Array.isArray(snapshot.completedTopics)) {
-    try {
-      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(snapshot.completedTopics));
-      window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: snapshot.completedTopics }));
-    } catch {
-      // Ignore storage errors
+  isApplyingSnapshot = true;
+  try {
+    if (Array.isArray(snapshot.notes)) {
+      replaceAllNotes(snapshot.notes);
     }
-  }
 
-  if (snapshot.practiceByLesson && typeof snapshot.practiceByLesson === 'object') {
-    try {
-      localStorage.setItem(
-        PRACTICE_STORAGE_KEY,
-        JSON.stringify({ version: 1, byLesson: snapshot.practiceByLesson })
-      );
-      window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: snapshot.practiceByLesson }));
-    } catch {
-      // Ignore storage errors
+    if (Array.isArray(snapshot.completedTopics)) {
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(snapshot.completedTopics));
+        window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: snapshot.completedTopics }));
+      } catch {
+        // Ignore storage errors
+      }
     }
-  }
 
-  if (snapshot.arenaState && typeof snapshot.arenaState === 'object') {
-    try {
-      localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(snapshot.arenaState));
-      window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: snapshot.arenaState }));
-    } catch {
-      // Ignore storage errors
+    if (snapshot.practiceByLesson && typeof snapshot.practiceByLesson === 'object') {
+      try {
+        localStorage.setItem(
+          PRACTICE_STORAGE_KEY,
+          JSON.stringify({ version: 1, byLesson: snapshot.practiceByLesson })
+        );
+        window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: snapshot.practiceByLesson }));
+      } catch {
+        // Ignore storage errors
+      }
     }
+
+    if (snapshot.arenaState && typeof snapshot.arenaState === 'object') {
+      try {
+        localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(snapshot.arenaState));
+        window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: snapshot.arenaState }));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  } finally {
+    isApplyingSnapshot = false;
   }
 }
 
@@ -92,6 +97,7 @@ export async function syncWithCloud(syncMode = 'merge') {
     const res = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
       body: JSON.stringify(payload),
     });
 
@@ -124,12 +130,16 @@ export async function syncWithCloud(syncMode = 'merge') {
   }
 }
 
-export function scheduleBackgroundSync() {
-  if (typeof window === 'undefined' || !currentAuthState.authenticated) return;
+export function scheduleBackgroundSync(immediate = false) {
+  if (typeof window === 'undefined' || !currentAuthState.authenticated || isApplyingSnapshot) return;
   if (syncTimer) clearTimeout(syncTimer);
+  if (immediate) {
+    syncWithCloud('replace');
+    return;
+  }
   syncTimer = setTimeout(() => {
     syncWithCloud('replace');
-  }, 600);
+  }, 500);
 }
 
 export async function initAuthAndSync() {
@@ -169,9 +179,8 @@ function bindSyncListeners() {
   if (listenersBound || typeof window === 'undefined') return;
   listenersBound = true;
 
-  const onLocalChange = () => scheduleBackgroundSync();
-  window.addEventListener(NOTES_EVENT, onLocalChange);
-  window.addEventListener(PROGRESS_EVENT, onLocalChange);
-  window.addEventListener(PRACTICE_SYNC_EVENT, onLocalChange);
-  window.addEventListener(ARENA_SYNC_EVENT, onLocalChange);
+  window.addEventListener(NOTES_EVENT, () => scheduleBackgroundSync(false));
+  window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true));
+  window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true));
+  window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true));
 }

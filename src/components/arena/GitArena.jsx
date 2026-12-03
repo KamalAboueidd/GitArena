@@ -111,6 +111,12 @@ export default function GitArena({ challenges, levels }) {
     const saved = loadArenaState();
     setArenaState(saved);
     setHydrated(true);
+
+    const onArenaSync = () => {
+      setArenaState(loadArenaState());
+    };
+    window.addEventListener('gitarena-arena-changed', onArenaSync);
+    return () => window.removeEventListener('gitarena-arena-changed', onArenaSync);
   }, []);
 
   const activeChallenge = useMemo(

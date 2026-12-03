@@ -1834,3 +1834,42 @@ code, pre, kbd {
   background-color: #dcfce7;
   color: #15803d;
 }
+
+.pf-solved-wrap {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1.5px dashed rgba(17, 17, 17, 0.2);
+}
+
+.pf-solved-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 0.6rem;
+}
+
+.pf-solved-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pf-solved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.3rem 0.65rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: #f0fdf4;
+  color: var(--color-foreground);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pf-solved-pill:hover {
+  background-color: #dcfce7;
+}
