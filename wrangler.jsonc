@@ -18,6 +18,12 @@
 			"remote": true
 		}
 	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "08207b9200bf4612b97b18dffcb798a3"
+		}
+	],
 	"vars": {
 		"RESEND_FROM_EMAIL": "GitArena <onboarding@resend.dev>"
 	}
