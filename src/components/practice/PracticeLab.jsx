@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Database, RotateCcw, Terminal, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cloud, Database, RotateCcw, Terminal, Trash2 } from 'lucide-react';
 import PracticeProgress from './PracticeProgress';
 import PracticeQuestion from './PracticeQuestion';
 import PracticeResults from './PracticeResults';
@@ -10,23 +10,38 @@ import {
   saveLessonPractice,
 } from '../../utils/practice-storage';
 import { markTopicCompleted } from '../../utils/progress';
+import { AUTH_EVENT, getAuthState, openAuthModal, PRACTICE_SYNC_EVENT } from '../../utils/sync-client';
 
 export default function PracticeLab({ slug, lessonTitle, questions }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [hydrated, setHydrated] = useState(false);
   const [confirmMode, setConfirmMode] = useState(null); // 'lesson' | 'all' | null
+  const [auth, setAuth] = useState(getAuthState);
 
   useEffect(() => {
-    const saved = loadLessonPractice(slug);
-    const safeIndex =
-      questions.length > 0
-        ? Math.min(Math.max(0, saved.activeIndex || 0), questions.length - 1)
-        : 0;
-    setActiveIndex(safeIndex);
-    setAnswers(saved.answers || {});
+    const syncFromStorage = () => {
+      const saved = loadLessonPractice(slug);
+      const safeIndex =
+        questions.length > 0
+          ? Math.min(Math.max(0, saved.activeIndex || 0), questions.length - 1)
+          : 0;
+      setActiveIndex(safeIndex);
+      setAnswers(saved.answers || {});
+    };
+
+    syncFromStorage();
+    setAuth(getAuthState());
     setHydrated(true);
     setConfirmMode(null);
+
+    const onAuth = (e) => setAuth(e.detail || getAuthState());
+    window.addEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
+    window.addEventListener(AUTH_EVENT, onAuth);
+    return () => {
+      window.removeEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
+      window.removeEventListener(AUTH_EVENT, onAuth);
+    };
   }, [slug, questions.length]);
 
   if (!questions || questions.length === 0) return null;
@@ -143,12 +158,28 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
             </div>
 
             {allAnswered && (
-              <PracticeResults
-                lessonTitle={lessonTitle}
-                correctCount={correctCount}
-                total={questions.length}
-                onTryAgain={() => setConfirmMode('lesson')}
-              />
+              <>
+                <PracticeResults
+                  lessonTitle={lessonTitle}
+                  correctCount={correctCount}
+                  total={questions.length}
+                  onTryAgain={() => setConfirmMode('lesson')}
+                />
+                {!auth.authenticated && (
+                  <div className="pl-sync-cta">
+                    <button
+                      type="button"
+                      className="us-sync-prompt-btn"
+                      onClick={() =>
+                        openAuthModal('Sign in with your email to save your lesson score and progress.')
+                      }
+                    >
+                      <Cloud size={14} strokeWidth={2.4} />
+                      <span>Sign in to save your {correctCount}/{questions.length} score to your account</span>
+                    </button>
+                  </div>
+                )}
+              </>
             )}
 
             {/* Reset Controls */}

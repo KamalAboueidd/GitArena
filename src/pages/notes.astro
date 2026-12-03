@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NotesHub from '../components/NotesHub';
+import { ALL_TOPICS } from '../data/topics';
+
+const topics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+}));
+---
+
+<BaseLayout
+  title="Keep Notes"
+  description="Your personal Git & GitHub notebook — save commands, track takeaways, and sync across devices."
+>
+  <NotesHub client:load topics={topics} />
+</BaseLayout>

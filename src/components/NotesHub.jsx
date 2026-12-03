@@ -1,0 +1,415 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Cloud,
+  Download,
+  FileJson,
+  Pencil,
+  Pin,
+  Plus,
+  Search,
+  StickyNote,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import {
+  createNote,
+  deleteNote,
+  exportNotesAsMarkdown,
+  loadNotes,
+  NOTES_EVENT,
+  replaceAllNotes,
+  updateNote,
+} from '../utils/notes-storage';
+import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
+
+const NOTE_COLORS = [
+  { id: 'default', label: 'Paper' },
+  { id: 'yellow', label: 'Amber' },
+  { id: 'mint', label: 'Mint' },
+  { id: 'coral', label: 'Coral' },
+];
+
+function renderFormattedText(text) {
+  if (!text) return null;
+  return text.split('\n').map((line, lineIdx) => {
+    const parts = line.split(/(`[^`]+`)/g);
+    return (
+      <div key={lineIdx} className="kn-note-line">
+        {parts.map((part, idx) =>
+          part.startsWith('`') && part.endsWith('`') && part.length > 2 ? (
+            <code key={idx} className="kn-inline-code">
+              {part.slice(1, -1)}
+            </code>
+          ) : (
+            <span key={idx}>{part}</span>
+          )
+        )}
+      </div>
+    );
+  });
+}
+
+export default function NotesHub({ topics = [] }) {
+  const [notes, setNotes] = useState([]);
+  const [auth, setAuth] = useState(getAuthState);
+  const [topicFilter, setTopicFilter] = useState('all');
+  const [query, setQuery] = useState('');
+
+  const [isComposing, setIsComposing] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [draftTitle, setDraftTitle] = useState('');
+  const [draftContent, setDraftContent] = useState('');
+  const [draftColor, setDraftColor] = useState('default');
+  const [draftTopic, setDraftTopic] = useState('general');
+  const [importError, setImportError] = useState('');
+  const fileInputRef = useRef(null);
+
+  const topicTitlesMap = useMemo(() => {
+    const map = {};
+    for (const t of topics) map[t.slug] = `${String(t.number).padStart(2, '0')}. ${t.title}`;
+    return map;
+  }, [topics]);
+
+  useEffect(() => {
+    setNotes(loadNotes());
+    setAuth(getAuthState());
+    const onNotes = (e) => setNotes(Array.isArray(e.detail) ? e.detail : loadNotes());
+    const onAuth = (e) => setAuth(e.detail || getAuthState());
+    window.addEventListener(NOTES_EVENT, onNotes);
+    window.addEventListener(AUTH_EVENT, onAuth);
+    return () => {
+      window.removeEventListener(NOTES_EVENT, onNotes);
+      window.removeEventListener(AUTH_EVENT, onAuth);
+    };
+  }, []);
+
+  const filteredNotes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return notes.filter((n) => {
+      if (topicFilter !== 'all' && n.topicSlug !== topicFilter) return false;
+      if (!q) return true;
+      return (
+        (n.title || '').toLowerCase().includes(q) ||
+        (n.content || '').toLowerCase().includes(q)
+      );
+    });
+  }, [notes, topicFilter, query]);
+
+  function startCreate() {
+    setEditingId(null);
+    setDraftTitle('');
+    setDraftContent('');
+    setDraftColor('default');
+    setDraftTopic(topicFilter !== 'all' ? topicFilter : 'general');
+    setIsComposing(true);
+  }
+
+  function startEdit(note) {
+    setEditingId(note.id);
+    setDraftTitle(note.title || '');
+    setDraftContent(note.content || '');
+    setDraftColor(note.color || 'default');
+    setDraftTopic(note.topicSlug || 'general');
+    setIsComposing(true);
+  }
+
+  function handleSaveDraft(e) {
+    e.preventDefault();
+    if (!draftTitle.trim() && !draftContent.trim()) return;
+    if (editingId) {
+      updateNote(editingId, {
+        title: draftTitle.trim() || 'Untitled Note',
+        content: draftContent.trim(),
+        color: draftColor,
+        topicSlug: draftTopic,
+      });
+    } else {
+      createNote({
+        topicSlug: draftTopic,
+        title: draftTitle,
+        content: draftContent,
+        color: draftColor,
+      });
+    }
+    setIsComposing(false);
+    setEditingId(null);
+  }
+
+  function handleExportMarkdown() {
+    const md = exportNotesAsMarkdown(notes, topicTitlesMap);
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gitarena-keep-notes.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleExportJson() {
+    const blob = new Blob([JSON.stringify({ version: 1, items: notes }, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gitarena-keep-notes.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleImportJson(e) {
+    setImportError('');
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const items = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(items)) {
+          setImportError('Invalid JSON format.');
+          return;
+        }
+        const merged = [...notes];
+        const seen = new Set(merged.map((n) => n.id));
+        for (const item of items) {
+          if (!item || !item.id || seen.has(item.id)) continue;
+          merged.push({ ...item, deleted: false, updatedAt: item.updatedAt || Date.now() });
+          seen.add(item.id);
+        }
+        replaceAllNotes(merged);
+      } catch {
+        setImportError('Could not parse JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  return (
+    <div className="container kn-hub-wrap">
+      <div className="kn-hub-hero">
+        <div>
+          <div className="kn-hub-title-row">
+            <StickyNote size={24} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
+            <h1>Keep Notes</h1>
+          </div>
+          <p className="kn-hub-sub">
+            Your personal Git &amp; GitHub notebook — pin lesson commands, save team workflows, and export anytime.
+          </p>
+        </div>
+
+        <div className="kn-hub-top-actions">
+          <button type="button" className="brutal-btn brutal-btn-primary" onClick={startCreate}>
+            <Plus size={16} strokeWidth={2.6} />
+            <span>New Note</span>
+          </button>
+          <button type="button" className="brutal-btn" onClick={handleExportMarkdown}>
+            <Download size={15} strokeWidth={2.4} />
+            <span>Export .md</span>
+          </button>
+          <button type="button" className="brutal-btn" onClick={handleExportJson}>
+            <FileJson size={15} strokeWidth={2.4} />
+            <span>JSON</span>
+          </button>
+          <button
+            type="button"
+            className="brutal-btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={15} strokeWidth={2.4} />
+            <span>Import</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            style={{ display: 'none' }}
+            onChange={handleImportJson}
+          />
+        </div>
+      </div>
+
+      <div className="brutal-card kn-hub-sync-banner">
+        <div className="kn-hub-sync-left">
+          <Cloud
+            size={17}
+            strokeWidth={2.4}
+            style={{ color: auth.authenticated ? '#16a34a' : 'var(--color-accent-primary)' }}
+          />
+          {auth.authenticated && auth.user ? (
+            <span>
+              Synced to <strong>{auth.user.email}</strong> — your notes, topic progress, and quiz scores follow you everywhere.
+            </span>
+          ) : (
+            <span>
+              Notes are saved locally in this browser. Sign in with your email to sync across devices.
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          className={`brutal-btn ${auth.authenticated ? '' : 'brutal-btn-secondary'}`}
+          onClick={() =>
+            openAuthModal('Sign in with your email to sync Keep Notes, progress, and GitLabs scores.')
+          }
+        >
+          {auth.authenticated ? 'Account' : 'Sign in to Sync'}
+        </button>
+      </div>
+
+      {importError && <div className="ga-form-error" style={{ marginBottom: '1rem' }}>{importError}</div>}
+
+      <div className="kn-hub-controls">
+        <div className="kn-search-box kn-hub-search">
+          <Search size={15} strokeWidth={2.3} style={{ color: 'var(--color-muted)' }} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search notes, snippets, or commands..."
+            className="kn-search-input"
+          />
+        </div>
+
+        <select
+          value={topicFilter}
+          onChange={(e) => setTopicFilter(e.target.value)}
+          className="kn-hub-select"
+          aria-label="Filter by topic"
+        >
+          <option value="all">All Topics ({notes.length})</option>
+          <option value="general">General</option>
+          {topics.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {String(t.number).padStart(2, '0')}. {t.title}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {isComposing && (
+        <form onSubmit={handleSaveDraft} className={`brutal-card kn-editor kn-hub-editor kn-color-${draftColor}`}>
+          <input
+            type="text"
+            value={draftTitle}
+            onChange={(e) => setDraftTitle(e.target.value)}
+            placeholder="Note title..."
+            className="kn-editor-title"
+            autoFocus
+          />
+          <textarea
+            rows={5}
+            value={draftContent}
+            onChange={(e) => setDraftContent(e.target.value)}
+            placeholder="Write your note or wrap commands in `backticks`..."
+            className="kn-editor-textarea"
+          />
+          <div className="kn-editor-meta">
+            <select
+              value={draftTopic}
+              onChange={(e) => setDraftTopic(e.target.value)}
+              className="kn-topic-select"
+            >
+              <option value="general">General</option>
+              {topics.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {String(t.number).padStart(2, '0')}. {t.title}
+                </option>
+              ))}
+            </select>
+
+            <div className="kn-color-dots">
+              {NOTE_COLORS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
+                  onClick={() => setDraftColor(c.id)}
+                  title={c.label}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="kn-editor-actions">
+            <button
+              type="button"
+              className="brutal-btn kn-sm-btn"
+              onClick={() => {
+                setIsComposing(false);
+                setEditingId(null);
+              }}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="brutal-btn brutal-btn-primary kn-sm-btn">
+              <Check size={14} strokeWidth={2.5} />
+              <span>Save Note</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {filteredNotes.length === 0 ? (
+        <div className="brutal-card kn-hub-empty">
+          <p>No notes found for this filter.</p>
+          <button type="button" className="brutal-btn brutal-btn-primary" onClick={startCreate}>
+            <Plus size={15} strokeWidth={2.5} />
+            <span>Create your first note</span>
+          </button>
+        </div>
+      ) : (
+        <div className="kn-hub-grid">
+          {filteredNotes.map((note) => (
+            <article key={note.id} className={`brutal-card kn-note-card kn-color-${note.color || 'default'}`}>
+              <div className="kn-note-head">
+                <h3 className="kn-note-title">{note.title}</h3>
+                <div className="kn-note-actions">
+                  <button
+                    type="button"
+                    className={`kn-mini-btn ${note.pinned ? 'is-pinned' : ''}`}
+                    onClick={() => updateNote(note.id, { pinned: !note.pinned })}
+                    title={note.pinned ? 'Unpin' : 'Pin to top'}
+                  >
+                    <Pin size={14} strokeWidth={2.4} />
+                  </button>
+                  <button
+                    type="button"
+                    className="kn-mini-btn"
+                    onClick={() => startEdit(note)}
+                    title="Edit note"
+                  >
+                    <Pencil size={14} strokeWidth={2.4} />
+                  </button>
+                  <button
+                    type="button"
+                    className="kn-mini-btn kn-del-btn"
+                    onClick={() => deleteNote(note.id)}
+                    title="Delete note"
+                  >
+                    <Trash2 size={14} strokeWidth={2.4} />
+                  </button>
+                </div>
+              </div>
+
+              {note.content && <div className="kn-note-content">{renderFormattedText(note.content)}</div>}
+
+              <div className="kn-note-foot">
+                {note.topicSlug === 'general' ? (
+                  <span className="kn-note-topic">General</span>
+                ) : (
+                  <a href={`/topics/${note.topicSlug}`} className="kn-note-topic-link">
+                    {topicTitlesMap[note.topicSlug] || note.topicSlug}
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

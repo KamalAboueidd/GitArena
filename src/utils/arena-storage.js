@@ -1,5 +1,6 @@
 export const ARENA_STORAGE_KEY = 'gitcamp-arena-v1';
 export const ARENA_SCHEMA_VERSION = 1;
+const ARENA_SYNC_EVENT = 'gitarena-arena-changed';
 
 function createEmptyArena() {
   return {
@@ -29,11 +30,13 @@ export function loadArenaState() {
 export function saveArenaState(state) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify({
+    const next = {
       version: ARENA_SCHEMA_VERSION,
       activeId: state.activeId,
       challenges: state.challenges,
-    }));
+    };
+    localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: next }));
   } catch {
     // Ignore storage errors
   }
