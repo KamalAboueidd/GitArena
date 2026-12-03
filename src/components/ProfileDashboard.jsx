@@ -78,7 +78,7 @@ function ProviderBadge({ provider }) {
   return (
     <span className="pf-provider-pill">
       <Mail size={12} strokeWidth={2.4} />
-      <span>Email OTP</span>
+      <span>Email</span>
     </span>
   );
 }
@@ -246,49 +246,8 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
 
   return (
     <div className="container pf-wrap">
-      {/* 1. Profile Identity Card (Clean, No XP Box, Avatar + Rank & Provider Under Avatar) */}
-      <section className="brutal-card pf-hero-card pf-hero-clean">
-        <div className="pf-avatar-col">
-          <div className="pf-avatar-frame">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt={displayHandle} className="pf-avatar-img" />
-            ) : (
-              <div
-                className="pf-avatar-fallback"
-                style={{ backgroundColor: stats.rankTier.bg, color: stats.rankTier.color }}
-              >
-                {initial}
-              </div>
-            )}
-
-            {isOwner && auth.authenticated && (
-              <button
-                type="button"
-                className="pf-avatar-edit-btn"
-                onClick={() => setCropOpen(true)}
-                title="Change & zoom photo"
-                aria-label="Edit profile photo"
-              >
-                <Camera size={13} strokeWidth={2.5} />
-              </button>
-            )}
-          </div>
-
-          <div className="pf-under-avatar">
-            <span
-              className="pf-rank-pill"
-              style={{
-                backgroundColor: stats.rankTier.bg,
-                color: stats.rankTier.color,
-              }}
-            >
-              <Award size={13} strokeWidth={2.6} />
-              <span>{stats.rankTier.name}</span>
-            </span>
-            {(auth.authenticated || isPublicRoute) && <ProviderBadge provider={authProvider} />}
-          </div>
-        </div>
-
+      {/* 1. Profile Identity Section (Borderless, Identity Left + Large Avatar Right) */}
+      <section className="pf-hero-borderless">
         <div className="pf-identity">
           <div className="pf-name-row">
             <h1 className="pf-handle">{displayHandle}</h1>
@@ -304,7 +263,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
           </p>
 
           <div className="pf-identity-actions">
-            {username && (
+            {isOwner && username && (
               <button
                 type="button"
                 className="brutal-btn brutal-btn-secondary pf-sm-btn"
@@ -351,6 +310,47 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
             )}
           </div>
         </div>
+
+        <div className="pf-avatar-col">
+          <div className="pf-avatar-frame pf-avatar-lg">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={displayHandle} className="pf-avatar-img" />
+            ) : (
+              <div
+                className="pf-avatar-fallback"
+                style={{ backgroundColor: stats.rankTier.bg, color: stats.rankTier.color }}
+              >
+                {initial}
+              </div>
+            )}
+
+            {isOwner && auth.authenticated && (
+              <button
+                type="button"
+                className="pf-avatar-edit-btn"
+                onClick={() => setCropOpen(true)}
+                title="Change & zoom photo"
+                aria-label="Edit profile photo"
+              >
+                <Camera size={14} strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
+
+          <div className="pf-under-avatar">
+            <span
+              className="pf-rank-pill"
+              style={{
+                backgroundColor: stats.rankTier.bg,
+                color: stats.rankTier.color,
+              }}
+            >
+              <Award size={13} strokeWidth={2.6} />
+              <span>{stats.rankTier.name}</span>
+            </span>
+            {(auth.authenticated || isPublicRoute) && <ProviderBadge provider={authProvider} />}
+          </div>
+        </div>
       </section>
 
       {/* 1.5 Profile View Switcher Tabs */}
@@ -379,7 +379,65 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
         </button>
       </div>
 
-      {activeTab === 'progress' && (
+      {activeTab === 'progress' && !isOwner && (
+        <>
+          {/* Public Visitor View: Enrolled Course Card + GitLabs Levels */}
+          <section className="brutal-card pf-section-card">
+            <div className="pf-section-head">
+              <div>
+                <h2>Enrolled Course</h2>
+                <p>Course progress &amp; hands-on GitLabs achievements.</p>
+              </div>
+            </div>
+
+            <div className="pf-public-course-card">
+              <div className="pf-public-course-top">
+                <div>
+                  <h3>Git &amp; GitHub Mastery</h3>
+                  <p>
+                    {completedSlugs.length} of {topics.length} lessons completed · Git Labs Score:{' '}
+                    {stats.totalQuizCorrect}/{stats.totalQuizAnswered || 144}
+                  </p>
+                </div>
+                <span className="pf-public-pct-badge">{coursePct}%</span>
+              </div>
+              <div className="pf-progress-track">
+                <div className="pf-progress-fill" style={{ width: `${coursePct}%` }} />
+              </div>
+            </div>
+          </section>
+
+          <section className="brutal-card pf-section-card">
+            <div className="pf-section-head">
+              <div>
+                <h2>GitLabs Skill Levels</h2>
+                <p>
+                  {stats.solvedArenaCount} / {ARENA_CHALLENGES.length} challenges solved · Rank:{' '}
+                  {stats.arenaRank}
+                </p>
+              </div>
+            </div>
+
+            <div className="pf-levels-grid">
+              {stats.levelBreakdown.map((lvl) => (
+                <div key={lvl.id} className="pf-level-item">
+                  <div className="pf-level-top">
+                    <span className="pf-level-title">{lvl.title}</span>
+                    <span className="pf-level-count">
+                      {lvl.solved}/{lvl.total}
+                    </span>
+                  </div>
+                  <div className="pf-progress-track">
+                    <div className="pf-progress-fill" style={{ width: `${lvl.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {activeTab === 'progress' && isOwner && (
         <>
           {/* 2. Summary Stats Row */}
           <section className={`pf-stats-grid ${!isOwner ? 'is-public-stats' : ''}`}>
