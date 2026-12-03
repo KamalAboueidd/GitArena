@@ -46,30 +46,31 @@ export default function LessonSimulator({ simulation }) {
   return (
     <section className="brutal-card ls-sim-card" aria-label="Interactive Lesson Simulation">
       <div className="ls-sim-head">
-        <div className="ls-sim-top-bar">
-          <button
-            type="button"
-            className={`brutal-btn ls-sim-play-btn ${isPlaying ? 'is-playing' : ''}`}
-            onClick={handlePlayToggle}
-            title={isPlaying ? 'إيقاف التشغيل التلقائي' : 'تشغيل المحاكاة تلقائياً'}
-          >
-            {isPlaying ? <Pause size={12} strokeWidth={2.7} /> : <Play size={12} strokeWidth={2.7} />}
-            <span>{isPlaying ? 'PAUSE SIMULATION' : 'LIVE SIMULATION'}</span>
-          </button>
-
-          <div className="ls-sim-right-group rtl-text">
-            <h3 className="ls-sim-title">{simulation.titleAr}</h3>
+        <div className="ls-sim-top-bar" dir="ltr">
+          <div className="ls-sim-controls">
             <button
               type="button"
-              className="brutal-btn ls-sim-reset-btn"
+              className={`brutal-btn ls-sim-ctrl-btn is-play ${isPlaying ? 'is-playing' : ''}`}
+              onClick={handlePlayToggle}
+              title={isPlaying ? 'إيقاف التشغيل التلقائي' : 'تشغيل المحاكاة تلقائياً'}
+            >
+              {isPlaying ? <Pause size={12} strokeWidth={2.7} /> : <Play size={12} strokeWidth={2.7} />}
+              <span>{isPlaying ? 'إيقاف' : 'تشغيل'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="brutal-btn ls-sim-ctrl-btn"
               onClick={handleReset}
-              title="إعادة المحاكاة"
+              title="إعادة المحاكاة من البداية"
               aria-label="Reset simulation"
             >
-              <RotateCcw size={13} strokeWidth={2.5} />
+              <RotateCcw size={12} strokeWidth={2.5} />
               <span>إعادة</span>
             </button>
           </div>
+
+          <h3 className="ls-sim-title rtl-text">{simulation.titleAr}</h3>
         </div>
 
         <p className="ls-sim-scenario rtl-text">{simulation.scenarioAr}</p>

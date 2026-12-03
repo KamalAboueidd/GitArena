@@ -50,6 +50,8 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
   const [draftTopic, setDraftTopic] = useState('general');
   const [draftError, setDraftError] = useState('');
   const [lightboxImg, setLightboxImg] = useState('');
+  const [visibleCount, setVisibleCount] = useState(4);
+  const [expandedIds, setExpandedIds] = useState({});
   const imgInputRef = useRef(null);
 
   const topicTitlesMap = useMemo(() => {
@@ -139,6 +141,15 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
       );
     });
   }, [notes, scope, currentSlug, query]);
+
+  const visibleNotes = useMemo(
+    () => filteredNotes.slice(0, visibleCount),
+    [filteredNotes, visibleCount]
+  );
+
+  useEffect(() => {
+    setVisibleCount(4);
+  }, [scope, query]);
 
   function startCreate() {
     setEditingId(null);
@@ -408,67 +419,100 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
             </div>
           ) : (
             <div className="kn-notes-list">
-              {filteredNotes.map((note) => (
-                <article
-                  key={note.id}
-                  className={`brutal-card kn-note-card kn-color-${note.color || 'default'} ${
-                    note.pinned ? 'is-pinned-card' : ''
-                  }`}
+              {visibleNotes.map((note) => {
+                const isLong =
+                  (note.content && (note.content.length > 180 || note.content.split('\n').length > 4)) ||
+                  (note.imageData && note.content && note.content.length > 60);
+                const isExpanded = Boolean(expandedIds[note.id]);
+
+                return (
+                  <article
+                    key={note.id}
+                    className={`brutal-card kn-note-card kn-color-${note.color || 'default'} ${
+                      note.pinned ? 'is-pinned-card' : ''
+                    }`}
+                  >
+                    <div className="kn-note-head">
+                      <h4 className="kn-note-title">{note.title}</h4>
+                      <div className="kn-note-actions">
+                        <button
+                          type="button"
+                          className={`kn-mini-btn ${note.pinned ? 'is-pinned' : ''}`}
+                          onClick={() => updateNote(note.id, { pinned: !note.pinned })}
+                          title={note.pinned ? 'Unpin' : 'Pin to top'}
+                          aria-label="Pin note"
+                        >
+                          <Pin size={13} strokeWidth={2.4} />
+                        </button>
+                        <button
+                          type="button"
+                          className="kn-mini-btn"
+                          onClick={() => startEdit(note)}
+                          title="Edit note"
+                          aria-label="Edit note"
+                        >
+                          <Pencil size={13} strokeWidth={2.4} />
+                        </button>
+                        <button
+                          type="button"
+                          className="kn-mini-btn kn-del-btn"
+                          onClick={() => deleteNote(note.id)}
+                          title="Delete note"
+                          aria-label="Delete note"
+                        >
+                          <Trash2 size={13} strokeWidth={2.4} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {(note.imageData || note.content) && (
+                      <div
+                        className={`kn-note-content ${
+                          isLong && !isExpanded ? 'is-clamped-drawer' : ''
+                        }`}
+                      >
+                        <NoteRichContent
+                          content={note.content}
+                          imageData={note.imageData}
+                          imageAlt={note.title || 'Note image'}
+                          onImageClick={() => setLightboxImg(note.imageData)}
+                          onReorder={(nextContent) => updateNote(note.id, { content: nextContent })}
+                        />
+                      </div>
+                    )}
+
+                    {isLong && (
+                      <button
+                        type="button"
+                        className="kn-read-more-btn"
+                        onClick={() =>
+                          setExpandedIds((prev) => ({ ...prev, [note.id]: !prev[note.id] }))
+                        }
+                      >
+                        {isExpanded ? 'Show less ↑' : 'Read more ↓'}
+                      </button>
+                    )}
+
+                    <div className="kn-note-foot">
+                      <span className="kn-note-topic-pill">
+                        {note.topicSlug === 'general'
+                          ? 'General'
+                          : topicTitlesMap[note.topicSlug] || note.topicSlug}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+
+              {filteredNotes.length > visibleCount && (
+                <button
+                  type="button"
+                  className="brutal-btn kn-load-more-btn"
+                  onClick={() => setVisibleCount((c) => c + 4)}
                 >
-                  <div className="kn-note-head">
-                    <h4 className="kn-note-title">{note.title}</h4>
-                    <div className="kn-note-actions">
-                      <button
-                        type="button"
-                        className={`kn-mini-btn ${note.pinned ? 'is-pinned' : ''}`}
-                        onClick={() => updateNote(note.id, { pinned: !note.pinned })}
-                        title={note.pinned ? 'Unpin' : 'Pin to top'}
-                        aria-label="Pin note"
-                      >
-                        <Pin size={13} strokeWidth={2.4} />
-                      </button>
-                      <button
-                        type="button"
-                        className="kn-mini-btn"
-                        onClick={() => startEdit(note)}
-                        title="Edit note"
-                        aria-label="Edit note"
-                      >
-                        <Pencil size={13} strokeWidth={2.4} />
-                      </button>
-                      <button
-                        type="button"
-                        className="kn-mini-btn kn-del-btn"
-                        onClick={() => deleteNote(note.id)}
-                        title="Delete note"
-                        aria-label="Delete note"
-                      >
-                        <Trash2 size={13} strokeWidth={2.4} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {(note.imageData || note.content) && (
-                    <div className="kn-note-content">
-                      <NoteRichContent
-                        content={note.content}
-                        imageData={note.imageData}
-                        imageAlt={note.title || 'Note image'}
-                        onImageClick={() => setLightboxImg(note.imageData)}
-                        onReorder={(nextContent) => updateNote(note.id, { content: nextContent })}
-                      />
-                    </div>
-                  )}
-
-                  <div className="kn-note-foot">
-                    <span className="kn-note-topic-pill">
-                      {note.topicSlug === 'general'
-                        ? 'General'
-                        : topicTitlesMap[note.topicSlug] || note.topicSlug}
-                    </span>
-                  </div>
-                </article>
-              ))}
+                  Load More ({filteredNotes.length - visibleCount} remaining)
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -1440,33 +1440,39 @@
   gap: 0.65rem;
 }
 
-.ls-sim-play-btn {
-  padding: 0.3rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 800;
+.ls-sim-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.ls-sim-ctrl-btn {
+  height: 30px !important;
+  padding: 0 0.6rem !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  gap: 0.3rem !important;
+  border-width: 1.5px !important;
+  box-shadow: 1.5px 1.5px 0px var(--color-border) !important;
+}
+
+.ls-sim-ctrl-btn.is-play {
   background-color: var(--color-accent-secondary);
   color: var(--color-foreground);
 }
 
-.ls-sim-play-btn.is-playing {
+.ls-sim-ctrl-btn.is-play.is-playing {
   background-color: var(--color-accent-primary);
   color: #ffffff;
 }
 
-.ls-sim-right-group {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex: 1;
-  justify-content: flex-end;
-  min-width: 220px;
-}
-
 .ls-sim-title {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 800;
+  flex: 1;
+  min-width: 200px;
 }
 
 .ls-sim-scenario {

@@ -53,8 +53,28 @@ export default function NotesHub({ topics = [], challenges = [] }) {
   const [importError, setImportError] = useState('');
   const [lightboxImg, setLightboxImg] = useState('');
 
+  const [readingNoteId, setReadingNoteId] = useState(null);
   const fileInputRef = useRef(null);
   const imgInputRef = useRef(null);
+
+  const readingNote = useMemo(
+    () => notes.find((n) => n.id === readingNoteId) || null,
+    [notes, readingNoteId]
+  );
+
+  useEffect(() => {
+    if (!readingNote) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setReadingNoteId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [readingNote]);
 
   const topicTitlesMap = useMemo(() => {
     const map = {};
@@ -441,9 +461,14 @@ export default function NotesHub({ topics = [], challenges = [] }) {
           {filteredNotes.map((note) => (
             <article
               key={note.id}
-              className={`brutal-card kn-note-card kn-color-${note.color || 'default'} ${
+              onClick={(e) => {
+                if (e.target.closest('button, a')) return;
+                setReadingNoteId(note.id);
+              }}
+              className={`brutal-card kn-note-card kn-hub-compact-card kn-color-${note.color || 'default'} ${
                 note.pinned ? 'is-pinned-card' : ''
               }`}
+              title="Click to open full note"
             >
               <div className="kn-note-head">
                 <h3 className="kn-note-title">{note.title}</h3>
@@ -476,13 +501,12 @@ export default function NotesHub({ topics = [], challenges = [] }) {
               </div>
 
               {(note.imageData || note.content) && (
-                <div className="kn-note-content">
+                <div className="kn-note-content kn-hub-compact-body">
                   <NoteRichContent
                     content={note.content}
                     imageData={note.imageData}
                     imageAlt={note.title || 'Note attachment'}
-                    onImageClick={() => setLightboxImg(note.imageData)}
-                    onReorder={(nextContent) => updateNote(note.id, { content: nextContent })}
+                    onImageClick={() => setReadingNoteId(note.id)}
                   />
                 </div>
               )}
@@ -499,9 +523,103 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                     {topicTitlesMap[note.topicSlug] || note.topicSlug}
                   </a>
                 )}
+                <button
+                  type="button"
+                  className="kn-open-note-link"
+                  onClick={() => setReadingNoteId(note.id)}
+                >
+                  Open →
+                </button>
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {readingNote && (
+        <div
+          className="ga-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={readingNote.title || 'Note details'}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReadingNoteId(null);
+          }}
+        >
+          <article
+            className={`brutal-card kn-reader-modal kn-color-${readingNote.color || 'default'}`}
+          >
+            <div className="kn-note-head kn-reader-head">
+              <h3 className="kn-note-title" style={{ fontSize: '1.05rem' }}>
+                {readingNote.title}
+              </h3>
+              <div className="kn-note-actions">
+                <button
+                  type="button"
+                  className={`kn-mini-btn ${readingNote.pinned ? 'is-pinned' : ''}`}
+                  onClick={() => updateNote(readingNote.id, { pinned: !readingNote.pinned })}
+                  title={readingNote.pinned ? 'Unpin' : 'Pin to top'}
+                >
+                  <Pin size={14} strokeWidth={2.4} />
+                </button>
+                <button
+                  type="button"
+                  className="kn-mini-btn"
+                  onClick={() => {
+                    setReadingNoteId(null);
+                    startEdit(readingNote);
+                  }}
+                  title="Edit note"
+                >
+                  <Pencil size={14} strokeWidth={2.4} />
+                </button>
+                <button
+                  type="button"
+                  className="kn-mini-btn kn-del-btn"
+                  onClick={() => {
+                    deleteNote(readingNote.id);
+                    setReadingNoteId(null);
+                  }}
+                  title="Delete note"
+                >
+                  <Trash2 size={14} strokeWidth={2.4} />
+                </button>
+                <button
+                  type="button"
+                  className="kn-mini-btn"
+                  onClick={() => setReadingNoteId(null)}
+                  title="Close"
+                  aria-label="Close note"
+                >
+                  <X size={15} strokeWidth={2.6} />
+                </button>
+              </div>
+            </div>
+
+            <div className="kn-reader-body">
+              <NoteRichContent
+                content={readingNote.content}
+                imageData={readingNote.imageData}
+                imageAlt={readingNote.title || 'Note attachment'}
+                onImageClick={() => setLightboxImg(readingNote.imageData)}
+                onReorder={(nextContent) => updateNote(readingNote.id, { content: nextContent })}
+              />
+            </div>
+
+            <div className="kn-note-foot">
+              {readingNote.topicSlug === 'general' ? (
+                <span className="kn-note-topic-pill">General</span>
+              ) : readingNote.topicSlug?.startsWith('arena-') ? (
+                <a href="/arena" className="kn-note-topic-pill is-link">
+                  {topicTitlesMap[readingNote.topicSlug] || readingNote.topicSlug}
+                </a>
+              ) : (
+                <a href={`/topics/${readingNote.topicSlug}`} className="kn-note-topic-pill is-link">
+                  {topicTitlesMap[readingNote.topicSlug] || readingNote.topicSlug}
+                </a>
+              )}
+            </div>
+          </article>
         </div>
       )}
 
