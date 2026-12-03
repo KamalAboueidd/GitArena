@@ -203,30 +203,6 @@ export default function UtilitySidebar({
         </div>
       </div>
 
-      {/* 3. Keep Notes Card */}
-      <div className="brutal-card us-card">
-        <div className="us-card-header us-header-between">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <StickyNote size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)' }} />
-            <span>Keep Notes</span>
-          </div>
-          {lessonNoteCount > 0 && <span className="kn-mini-count">{lessonNoteCount}</span>}
-        </div>
-        <div className="us-card-body">
-          <p className="us-notes-hint">
-            Save commands &amp; takeaways for this topic.
-          </p>
-          <button
-            type="button"
-            className="brutal-btn us-action-btn"
-            onClick={() => openKeepNotes({ topicSlug: slug, scope: 'lesson' })}
-          >
-            <StickyNote size={15} strokeWidth={2.4} />
-            <span>Open Keep Notes</span>
-          </button>
-        </div>
-      </div>
-
       {/* 3. Pro Tips Card */}
       {(proTipAr || proTipEn) && (
         <div className="brutal-card us-card">

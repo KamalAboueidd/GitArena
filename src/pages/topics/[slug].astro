@@ -207,30 +207,29 @@ const tables = topic.sections.filter((s) => s.table);
           ) : null
         )}
 
-        <!-- Important Commands Grid (أهم الأوامر اللي هتحتاجها) -->
+        <!-- Detailed Command Explanations (شرح الأوامر) -->
         {topic.commands.length > 0 && (
           <section id="commands" class="ar-section commands-block">
             <div class="ar-heading-row rtl-text">
               <span class="ar-square" aria-hidden="true"></span>
-              <h2>أهم الأوامر اللي هتحتاجها</h2>
+              <h2>شرح الأوامر بالتفصيل</h2>
             </div>
 
-            <div class="cmd-grid">
+            <div class="cmd-explain-list">
               {topic.commands.map((cmd) => {
                 const descAr = ar?.commandDescriptionsAr?.[cmd.command];
                 return (
-                  <div class="brutal-card cmd-grid-card">
-                    <div class="cmd-grid-top">
-                      <code class="cmd-grid-code">{cmd.command}</code>
+                  <div class="cmd-explain-row">
+                    <div class="cmd-explain-head">
+                      <code class="cmd-explain-code">{cmd.command}</code>
+                      <CopyButton client:load text={cmd.command} label="نسخ" compact />
                     </div>
-                    <p class={`cmd-grid-desc ${descAr ? 'rtl-text' : ''}`}>
+                    <p class={`cmd-explain-desc ${descAr ? 'rtl-text' : ''}`}>
                       {descAr || cmd.description}
                     </p>
-                    <div class="cmd-grid-ex">
-                      <code>$ {cmd.example}</code>
-                    </div>
-                    <div class="cmd-grid-actions">
-                      <CopyButton client:load text={cmd.command} label="نسخ الأمر" compact />
+                    <div class="cmd-explain-ex">
+                      <span aria-hidden="true">$</span>
+                      <code>{cmd.example}</code>
                     </div>
                   </div>
                 );

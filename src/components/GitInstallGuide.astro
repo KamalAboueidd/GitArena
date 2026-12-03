@@ -3,38 +3,30 @@ const PLATFORMS = [
   {
     id: 'windows',
     name: 'Windows',
-    badge: 'Installer',
-    descAr: 'حمّل Git for Windows وثبّته بالـ Next عادي، أو ثبّته من Terminal بـ winget.',
     cmd: 'winget install --id Git.Git -e',
     href: 'https://git-scm.com/install/windows',
-    cta: 'Download for Windows',
+    cta: 'Download',
   },
   {
     id: 'mac',
     name: 'macOS',
-    badge: 'Homebrew / Xcode',
-    descAr: 'نزّله من الموقع الرسمي أو استخدم Homebrew مباشرة من الـ Terminal.',
     cmd: 'brew install git',
     href: 'https://git-scm.com/install/mac',
-    cta: 'Download for macOS',
+    cta: 'Download',
   },
   {
     id: 'linux',
     name: 'Linux',
-    badge: 'APT / DNF',
-    descAr: 'متاح في كل توزيعات لينكس بأمر واحد في الـ Terminal (Ubuntu/Debian أو Fedora).',
     cmd: 'sudo apt install git',
     href: 'https://git-scm.com/install/linux',
-    cta: 'Linux Install Guide',
+    cta: 'Guide',
   },
   {
     id: 'android',
-    name: 'Android (Termux)',
-    badge: 'Mobile',
-    descAr: 'لو شغال من الموبايل، نزل تطبيق Termux (يفضل من F-Droid) واكتب الأمر ده:',
-    cmd: 'pkg update && pkg install git',
+    name: 'Android',
+    cmd: 'pkg install git',
     href: 'https://termux.dev/',
-    cta: 'Get Termux',
+    cta: 'Termux',
   },
 ];
 ---
@@ -52,53 +44,45 @@ const PLATFORMS = [
           <div class="gi-os-title">
             <span class={`gi-os-icon is-${p.id}`} aria-hidden="true">
               {p.id === 'windows' && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M3 5.5 10.5 4.4v7H3V5.5Zm8.5-1.2L21 3v8.4h-9.5V4.3ZM3 12.6h7.5v7L3 18.5v-5.9Zm8.5 0H21V21l-9.5-1.3v-7.1Z" />
                 </svg>
               )}
               {p.id === 'mac' && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z" />
                 </svg>
               )}
               {p.id === 'linux' && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="4 17 10 11 4 5" />
                   <line x1="12" y1="19" x2="20" y2="19" />
                 </svg>
               )}
               {p.id === 'android' && (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M17.6 9.48 19.44 6.3a.63.63 0 0 0-.23-.86.63.63 0 0 0-.86.23l-1.88 3.25a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.63.63 0 0 0-.86-.23.63.63 0 0 0-.23.86L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 7 15.25Zm10 0a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 17 15.25Z" />
                 </svg>
               )}
             </span>
-            <div>
-              <h3 class="gi-os-name">{p.name}</h3>
-            </div>
+            <h3 class="gi-os-name">{p.name}</h3>
           </div>
-          <span class="gi-badge">{p.badge}</span>
+          <a
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gi-link-pill"
+            title={`${p.cta} (${p.name})`}
+          >
+            <span>{p.cta}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
-
-        <p class="rtl-text gi-desc">{p.descAr}</p>
 
         <div class="gi-cmd-box">
           <span class="gi-cmd-dollar" aria-hidden="true">$</span>
           <code>{p.cmd}</code>
         </div>
-
-        <a
-          href={p.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="brutal-btn gi-dl-btn"
-        >
-          <span>{p.cta}</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7" />
-            <path d="M7 7h10v10" />
-          </svg>
-        </a>
       </article>
     ))}
   </div>
