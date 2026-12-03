@@ -109,14 +109,18 @@ export default function NavbarAppShell({
           <Command size={18} strokeWidth={2.3} />
           <span>Commands</span>
         </a>
-        <a href="/notes" className={`ga-mbn-item ${isNotes ? 'is-active' : ''}`}>
-          <StickyNote size={18} strokeWidth={2.3} />
-          <span>Notes</span>
-        </a>
-        <a href={profileHref} className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
-          <User size={18} strokeWidth={2.3} />
-          <span>Profile</span>
-        </a>
+        {auth.authenticated && auth.user && (
+          <>
+            <a href="/notes" className={`ga-mbn-item ${isNotes ? 'is-active' : ''}`}>
+              <StickyNote size={18} strokeWidth={2.3} />
+              <span>Notes</span>
+            </a>
+            <a href={profileHref} className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
+              <User size={18} strokeWidth={2.3} />
+              <span>Profile</span>
+            </a>
+          </>
+        )}
       </nav>
 
       <KeepNotesDrawer topics={topics} challenges={challenges} />
