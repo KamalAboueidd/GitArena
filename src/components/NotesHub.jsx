@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import TopicDropdown from './TopicDropdown';
+import NoteEditorTextarea from './NoteEditorTextarea';
+import NoteRichContent from './NoteRichContent';
 import {
   compressNoteImage,
   createNote,
@@ -33,26 +35,6 @@ const NOTE_COLORS = [
   { id: 'mint', label: 'Mint' },
   { id: 'coral', label: 'Coral' },
 ];
-
-function renderFormattedText(text) {
-  if (!text) return null;
-  return text.split('\n').map((line, lineIdx) => {
-    const parts = line.split(/(`[^`]+`)/g);
-    return (
-      <div key={lineIdx} className="kn-note-line">
-        {parts.map((part, idx) =>
-          part.startsWith('`') && part.endsWith('`') && part.length > 2 ? (
-            <code key={idx} className="kn-inline-code">
-              {part.slice(1, -1)}
-            </code>
-          ) : (
-            <span key={idx}>{part}</span>
-          )
-        )}
-      </div>
-    );
-  });
-}
 
 export default function NotesHub({ topics = [], challenges = [] }) {
   const [notes, setNotes] = useState([]);
@@ -344,11 +326,11 @@ export default function NotesHub({ topics = [], challenges = [] }) {
             className="kn-editor-title"
             autoFocus
           />
-          <textarea
+          <NoteEditorTextarea
             rows={5}
             value={draftContent}
-            onChange={(e) => {
-              setDraftContent(e.target.value);
+            onChange={(val) => {
+              setDraftContent(val);
               if (draftError) setDraftError('');
             }}
             onPaste={(e) => {
@@ -360,8 +342,6 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                 if (f) handleImageFile(f);
               }
             }}
-            placeholder="Write your note, wrap commands in `backticks`, or paste/attach a screenshot..."
-            className="kn-editor-textarea"
           />
 
           {draftImage && (
@@ -506,7 +486,11 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                 </button>
               )}
 
-              {note.content && <div className="kn-note-content">{renderFormattedText(note.content)}</div>}
+              {note.content && (
+                <div className="kn-note-content">
+                  <NoteRichContent content={note.content} />
+                </div>
+              )}
 
               <div className="kn-note-foot">
                 {note.topicSlug === 'general' ? (

@@ -2510,3 +2510,141 @@ code, pre, kbd {
   border: 1.5px solid rgba(17, 17, 17, 0.14);
   border-radius: 3px;
 }
+
+/* Rich Notes: Smart Command Fields & Selection Formatting Toolbar */
+
+.kn-editor-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.kn-selection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.4rem;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0px var(--color-border);
+}
+
+.kn-sel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.48rem;
+  border: 1.5px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kn-sel-btn:hover {
+  background-color: var(--color-surface-alt);
+  border-color: var(--color-border);
+}
+
+.kn-sel-btn.is-cmd {
+  background-color: var(--color-accent-secondary);
+  border-color: var(--color-border);
+}
+
+.kn-cmd-detect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.18rem 0.5rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.kn-rich-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kn-cmd-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-background);
+  box-shadow: 2px 2px 0px var(--color-border);
+  overflow-x: auto;
+}
+
+.kn-cmd-prompt {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-accent-primary);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.kn-cmd-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.kn-cmd-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.kn-cmd-copy-btn:hover {
+  background-color: var(--color-accent-secondary);
+}
+
+.kn-highlight {
+  background-color: #fde68a;
+  color: var(--color-foreground);
+  padding: 0.04rem 0.24rem;
+  border-radius: 2px;
+}
+
+.kn-note-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.kn-bullet-dot {
+  color: var(--color-accent-primary);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.kn-note-spacer {
+  height: 0.35rem;
+}
