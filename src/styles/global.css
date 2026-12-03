@@ -1429,21 +1429,29 @@ code, pre, kbd {
 
 /* Navbar User Pill */
 
+.kn-nav-trigger {
+  border-width: 1.5px !important;
+  box-shadow: 1.5px 1.5px 0px var(--color-border) !important;
+  padding: 0.34rem 0.5rem !important;
+}
+
 .ga-nav-user-pill {
-  gap: 0.45rem;
-  padding: 0.34rem 0.6rem 0.34rem 0.38rem !important;
+  gap: 0.4rem;
+  padding: 0.26rem 0.52rem 0.26rem 0.3rem !important;
+  border-width: 1.5px !important;
+  box-shadow: 1.5px 1.5px 0px var(--color-border) !important;
   background-color: var(--color-surface);
 }
 
 .ga-nav-avatar {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 3px;
   border: 1.5px solid var(--color-border);
   background-color: var(--color-accent-primary);
   color: #ffffff;
   font-family: var(--font-heading);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;

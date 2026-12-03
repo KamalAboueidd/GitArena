@@ -31,7 +31,7 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
 
   return (
     <>
-      {!hideNotesButton && (
+      {!hideNotesButton && auth.authenticated && auth.user && (
         <button
           type="button"
           className="brutal-btn github-nav-btn kn-nav-trigger"
@@ -39,7 +39,7 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
           aria-label="Open Keep Notes"
           title="Keep Notes"
         >
-          <StickyNote size={17} strokeWidth={2.4} />
+          <StickyNote size={16} strokeWidth={2.3} />
           {noteCount > 0 && <span className="kn-nav-dot" aria-hidden="true" />}
         </button>
       )}

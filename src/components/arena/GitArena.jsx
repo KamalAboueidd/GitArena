@@ -120,15 +120,22 @@ export default function GitArena({ challenges, levels }) {
   }, []);
 
   const activeChallenge = useMemo(
-    () => challenges.find((c) => c.id === arenaState.activeId) || challenges[0],
+    () => (arenaState.activeId ? challenges.find((c) => c.id === arenaState.activeId) || null : null),
     [challenges, arenaState.activeId]
   );
 
-  const challengeProgress = arenaState.challenges[activeChallenge.id] || {
-    completedSteps: 0,
-    solved: false,
-    commands: [],
-  };
+  const nextUnsolvedChallenge = useMemo(
+    () => challenges.find((c) => !arenaState.challenges[c.id]?.solved) || challenges[0],
+    [challenges, arenaState.challenges]
+  );
+
+  const challengeProgress = activeChallenge
+    ? arenaState.challenges[activeChallenge.id] || {
+        completedSteps: 0,
+        solved: false,
+        commands: [],
+      }
+    : { completedSteps: 0, solved: false, commands: [] };
 
   const solvedCount = useMemo(
     () => challenges.filter((c) => arenaState.challenges[c.id]?.solved).length,
@@ -160,7 +167,7 @@ export default function GitArena({ challenges, levels }) {
   };
 
   const currentStepIndex = challengeProgress.completedSteps;
-  const activeStep = activeChallenge.steps[currentStepIndex];
+  const activeStep = activeChallenge ? activeChallenge.steps[currentStepIndex] : null;
 
   const handleStepSubmit = (e) => {
     e.preventDefault();
@@ -221,7 +228,9 @@ export default function GitArena({ challenges, levels }) {
     setConfirmReset(null);
   };
 
-  const activeIndexInList = challenges.findIndex((c) => c.id === activeChallenge.id);
+  const activeIndexInList = activeChallenge
+    ? challenges.findIndex((c) => c.id === activeChallenge.id)
+    : -1;
   const nextChallenge =
     activeIndexInList >= 0 && activeIndexInList < challenges.length - 1
       ? challenges[activeIndexInList + 1]
@@ -287,7 +296,7 @@ export default function GitArena({ challenges, levels }) {
           <div className="ga-list-scroll">
             {filteredChallenges.map((c) => {
               const isSolved = Boolean(arenaState.challenges[c.id]?.solved);
-              const isActive = c.id === activeChallenge.id;
+              const isActive = activeChallenge ? c.id === activeChallenge.id : false;
               return (
                 <button
                   key={c.id}
@@ -312,12 +321,93 @@ export default function GitArena({ challenges, levels }) {
           </div>
         </aside>
 
-        {/* RIGHT: Active Challenge Arena */}
+        {/* RIGHT: Welcome Hub OR Active Challenge Arena */}
         <section className="brutal-card ga-workspace" aria-label="Challenge Workspace">
-          <div className="ga-ws-header">
-            <div className="ga-ws-badges">
-              <span className="brutal-badge">CHALLENGE {activeChallenge.code}</span>
-              <span className="brutal-badge">LEVEL {activeChallenge.level}</span>
+          {!activeChallenge ? (
+            <div className="ga-hub-empty">
+              <div className="ga-hub-badge-row">
+                <span className="brutal-badge" style={{ backgroundColor: 'var(--color-accent-secondary)' }}>
+                  GITLABS ARENA · {challenges.length} CHALLENGES
+                </span>
+              </div>
+
+              <div className="ga-hub-icon-box" aria-hidden="true">
+                <Terminal size={38} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+              </div>
+
+              <h2 className="ga-hub-title rtl-text">
+                {solvedCount > 0
+                  ? `عاش! حليت ${solvedCount} من ${challenges.length} تحدي لحد دلوقتي`
+                  : 'جاهز تبدأ تحديات GitLabs؟'}
+              </h2>
+
+              <p className="ga-hub-desc rtl-text">
+                {solvedCount > 0
+                  ? `كمّل من التحدي اللي عليه الدور (#${nextUnsolvedChallenge.code} — ${nextUnsolvedChallenge.title}) أو اختار أي مسألة من القائمة على الشمال.`
+                  : 'مواقف شغل حقيقية بين فريق التطوير — اختار مستوى أو ابدأ بالترتيب من التحدي رقم 01 واكتب الأوامر بإيدك.'}
+              </p>
+
+              <div className="ga-hub-cta-row">
+                <button
+                  type="button"
+                  className="brutal-btn brutal-btn-primary"
+                  onClick={() => selectChallenge(nextUnsolvedChallenge.id)}
+                >
+                  <span>
+                    {solvedCount > 0
+                      ? `Continue #${nextUnsolvedChallenge.code} · ${nextUnsolvedChallenge.title}`
+                      : `Start Challenge #01 · ${challenges[0]?.title}`}
+                  </span>
+                  <ArrowRight size={16} strokeWidth={2.5} />
+                </button>
+              </div>
+
+              <div className="ga-hub-levels">
+                {levels.map((lvl) => {
+                  const lvlChallenges = challenges.filter((c) => c.level === lvl.id);
+                  const lvlSolved = lvlChallenges.filter((c) => arenaState.challenges[c.id]?.solved).length;
+                  const firstUnsolved =
+                    lvlChallenges.find((c) => !arenaState.challenges[c.id]?.solved) || lvlChallenges[0];
+                  return (
+                    <button
+                      key={lvl.id}
+                      type="button"
+                      className="ga-hub-level-btn"
+                      onClick={() => {
+                        setLevelFilter(String(lvl.id));
+                        if (firstUnsolved) selectChallenge(firstUnsolved.id);
+                      }}
+                    >
+                      <div className="ga-hub-lvl-top">
+                        <strong>{lvl.title}</strong>
+                        <span className="ga-hub-lvl-count">
+                          {lvlSolved}/{lvlChallenges.length}
+                        </span>
+                      </div>
+                      <span className="ga-hub-lvl-meta">Challenges {lvl.range} · {lvl.lessons}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="ga-ws-header">
+                <div className="ga-ws-badges">
+                  <button
+                    type="button"
+                    className="brutal-badge ga-hub-back-btn"
+                    onClick={() => {
+                      const next = { ...arenaState, activeId: null };
+                      setArenaState(next);
+                      saveArenaState(next);
+                    }}
+                    title="Back to GitLabs Hub"
+                  >
+                    ← Hub
+                  </button>
+                  <span className="brutal-badge">CHALLENGE {activeChallenge.code}</span>
+                  <span className="brutal-badge">LEVEL {activeChallenge.level}</span>
               {activeChallenge.lessonRef && (
                 <a
                   href={`/topics/${activeChallenge.lessonRef.slug}`}
@@ -556,6 +646,8 @@ export default function GitArena({ challenges, levels }) {
               )}
             </div>
           </div>
+            </>
+          )}
         </section>
       </div>
     </div>

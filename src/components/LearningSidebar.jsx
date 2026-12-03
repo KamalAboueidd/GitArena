@@ -166,7 +166,7 @@ export default function LearningSidebar({ categories, topics, currentSlug }) {
               className="brutal-btn brutal-btn-secondary"
               style={{ width: '100%', fontSize: '0.8rem', padding: '0.45rem 0.7rem' }}
             >
-              GitLabs (36 Challenges) →
+              GitLabs (60 Challenges) →
             </a>
             <div className="ls-keep-coding">
               <span className="ls-keep-icon">

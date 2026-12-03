@@ -5,7 +5,7 @@ const ARENA_SYNC_EVENT = 'gitarena-arena-changed';
 function createEmptyArena() {
   return {
     version: ARENA_SCHEMA_VERSION,
-    activeId: 'arena-01',
+    activeId: null,
     challenges: {},
   };
 }
@@ -19,7 +19,7 @@ export function loadArenaState() {
     if (!parsed || parsed.version !== ARENA_SCHEMA_VERSION) return createEmptyArena();
     return {
       version: ARENA_SCHEMA_VERSION,
-      activeId: parsed.activeId || 'arena-01',
+      activeId: parsed.activeId || null,
       challenges: parsed.challenges && typeof parsed.challenges === 'object' ? parsed.challenges : {},
     };
   } catch {

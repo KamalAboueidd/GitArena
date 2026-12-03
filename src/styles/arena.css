@@ -514,3 +514,114 @@
 .ga-next-btn {
   color: var(--color-surface);
 }
+
+/* GitLabs Welcome Hub */
+
+.ga-hub-back-btn {
+  cursor: pointer;
+  background-color: var(--color-background);
+}
+
+.ga-hub-back-btn:hover {
+  background-color: var(--color-surface-alt);
+}
+
+.ga-hub-empty {
+  padding: 2.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.ga-hub-icon-box {
+  width: 74px;
+  height: 74px;
+  border: 2.5px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-background);
+  box-shadow: 4px 4px 0px var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ga-hub-title {
+  font-family: var(--font-heading), var(--font-arabic);
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-weight: 800;
+  color: var(--color-foreground);
+}
+
+.ga-hub-desc {
+  max-width: 520px;
+  font-size: 0.95rem;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.ga-hub-cta-row {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.ga-hub-levels {
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .ga-hub-levels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.ga-hub-level-btn {
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  box-shadow: 2.5px 2.5px 0px var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-foreground);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.ga-hub-level-btn:hover {
+  background-color: var(--color-surface);
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0px var(--color-border);
+}
+
+.ga-hub-lvl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.ga-hub-lvl-count {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.1rem 0.4rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-accent-secondary);
+}
+
+.ga-hub-lvl-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
