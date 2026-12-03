@@ -1,52 +1,86 @@
 import { useState } from 'react';
-import { Check, Copy, Terminal } from 'lucide-react';
+import { Check, Copy, GripVertical } from 'lucide-react';
+import { getAllCommands } from '../data/topics';
 
-const COMMAND_PREFIXES = [
-  'git ',
-  'gh ',
-  'npm ',
-  'npx ',
-  'yarn ',
-  'pnpm ',
-  'bun ',
-  'node ',
-  'cd ',
-  'mkdir ',
-  'rmdir ',
-  'ls',
-  'dir',
-  'pwd',
-  'rm ',
-  'cp ',
-  'mv ',
-  'touch ',
-  'cat ',
-  'echo ',
-  'grep ',
-  'rg ',
-  'curl ',
-  'ssh ',
-  'scp ',
-  'docker ',
-  'kubectl ',
-  'wrangler ',
+const IMAGE_MARKER = '[[IMAGE]]';
+const ARABIC_RE = /[\u0600-\u06FF]/;
+
+const STANDARD_GIT_SUBCOMMANDS = [
+  'init', 'clone', 'status', 'add', 'commit', 'push', 'pull', 'fetch',
+  'branch', 'checkout', 'switch', 'merge', 'rebase', 'stash', 'tag', 'log',
+  'diff', 'reset', 'revert', 'restore', 'remote', 'config', 'show', 'blame',
+  'cherry-pick', 'bisect', 'rm', 'mv', 'clean', 'reflog', 'submodule',
+  'worktree', 'shortlog', 'describe', 'archive', 'help', 'version',
+  '--version', '-v', 'grep', 'rev-parse', 'ls-files', 'gc', 'fsck',
 ];
 
-const ARABIC_RE = /[\u0600-\u06FF]/;
+const KNOWN_GH_SUBCOMMANDS = new Set([
+  'pr', 'issue', 'repo', 'auth', 'clone', 'gist', 'release', 'run',
+  'workflow', 'status', 'browse', 'api', '--version', 'version',
+]);
+
+const KNOWN_NPM_TOOLS = new Set(['npm', 'npx', 'yarn', 'pnpm', 'bun']);
+
+const KNOWN_SHELL_COMMANDS = new Set([
+  'cd', 'mkdir', 'rmdir', 'ls', 'dir', 'pwd', 'rm', 'cp', 'mv',
+  'touch', 'cat', 'echo', 'grep', 'rg', 'curl', 'ssh', 'ssh-keygen',
+  'scp', 'wrangler', 'node', 'clear',
+]);
+
+const KNOWN_GIT_SUBCOMMANDS = (() => {
+  const set = new Set(STANDARD_GIT_SUBCOMMANDS);
+  try {
+    for (const entry of getAllCommands()) {
+      const cmd = String(entry?.command || '').trim();
+      const parts = cmd.split(/\s+/);
+      if (parts[0]?.toLowerCase() === 'git' && parts[1]) {
+        set.add(parts[1].toLowerCase());
+      }
+    }
+  } catch {
+    // Fallback to STANDARD_GIT_SUBCOMMANDS
+  }
+  return set;
+})();
 
 export function isCommandLine(rawLine) {
   const trimmed = String(rawLine || '').trim();
-  if (!trimmed) return false;
+  if (!trimmed || trimmed === IMAGE_MARKER) return false;
+
+  // Explicit command prompt `$ ...`
   if (trimmed.startsWith('$ ') && trimmed.length > 2) return true;
-  if (trimmed.startsWith('`') && trimmed.endsWith('`') && trimmed.length > 2 && !trimmed.slice(1, -1).includes('`')) {
+
+  // Explicit inline-code line `` `...` ``
+  if (
+    trimmed.startsWith('`') &&
+    trimmed.endsWith('`') &&
+    trimmed.length > 2 &&
+    !trimmed.slice(1, -1).includes('`')
+  ) {
     const inner = trimmed.slice(1, -1).trim();
-    if (!ARABIC_RE.test(inner) && inner.length <= 120) return true;
+    if (!ARABIC_RE.test(inner) && inner.length <= 140) return true;
   }
+
   if (ARABIC_RE.test(trimmed)) return false;
 
-  const lower = trimmed.toLowerCase();
-  if (lower === 'ls' || lower === 'pwd' || lower === 'dir') return true;
-  return COMMAND_PREFIXES.some((prefix) => lower.startsWith(prefix));
+  const tokens = trimmed.split(/\s+/);
+  const head = (tokens[0] || '').toLowerCase();
+  const sub = (tokens[1] || '').toLowerCase();
+
+  if (head === 'git') {
+    return Boolean(sub && KNOWN_GIT_SUBCOMMANDS.has(sub));
+  }
+  if (head === 'gh') {
+    return Boolean(sub && KNOWN_GH_SUBCOMMANDS.has(sub));
+  }
+  if (KNOWN_NPM_TOOLS.has(head)) {
+    return tokens.length >= 2;
+  }
+  if (KNOWN_SHELL_COMMANDS.has(head)) {
+    return true;
+  }
+
+  return false;
 }
 
 export function stripCommandPrefix(rawLine) {
@@ -63,7 +97,8 @@ export function stripCommandPrefix(rawLine) {
 function CommandField({ command }) {
   const [copied, setCopied] = useState(false);
 
-  function handleCopy() {
+  function handleCopy(e) {
+    e.stopPropagation();
     if (!command || typeof navigator === 'undefined') return;
     navigator.clipboard?.writeText(command).then(() => {
       setCopied(true);
@@ -129,23 +164,35 @@ export function detectCommandsInText(text) {
     .map((line) => stripCommandPrefix(line));
 }
 
-export default function NoteRichContent({ content }) {
-  if (!content) return null;
-
-  const lines = String(content).split('\n');
+function parseBlocks(content, hasImage) {
+  const lines = String(content || '').split('\n');
   const blocks = [];
   let inFence = false;
   let fenceLines = [];
+  let sawImageMarker = false;
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     const trimmed = line.trim();
 
+    if (trimmed === IMAGE_MARKER) {
+      if (hasImage && !sawImageMarker) {
+        blocks.push({ type: 'image', raw: IMAGE_MARKER, key: `img-${i}` });
+        sawImageMarker = true;
+      }
+      continue;
+    }
+
     if (trimmed.startsWith('```')) {
       if (inFence) {
         const cmdText = fenceLines.join('\n').trim();
         if (cmdText) {
-          blocks.push({ type: 'command', value: cmdText, key: `fence-${i}` });
+          blocks.push({
+            type: 'command',
+            value: cmdText,
+            raw: `\`\`\`\n${cmdText}\n\`\`\``,
+            key: `fence-${i}`,
+          });
         }
         inFence = false;
         fenceLines = [];
@@ -162,40 +209,145 @@ export default function NoteRichContent({ content }) {
     }
 
     if (isCommandLine(line)) {
-      blocks.push({ type: 'command', value: stripCommandPrefix(line), key: `cmd-${i}` });
+      blocks.push({
+        type: 'command',
+        value: stripCommandPrefix(line),
+        raw: line,
+        key: `cmd-${i}`,
+      });
     } else if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
-      blocks.push({ type: 'bullet', value: trimmed.slice(2), key: `bul-${i}` });
-    } else {
-      blocks.push({ type: 'line', value: line, key: `line-${i}` });
+      blocks.push({
+        type: 'bullet',
+        value: trimmed.slice(2),
+        raw: line,
+        key: `bul-${i}`,
+      });
+    } else if (trimmed) {
+      blocks.push({
+        type: 'line',
+        value: line,
+        raw: line,
+        key: `line-${i}`,
+      });
     }
   }
 
   if (inFence && fenceLines.length > 0) {
-    blocks.push({ type: 'command', value: fenceLines.join('\n').trim(), key: 'fence-end' });
+    const cmdText = fenceLines.join('\n').trim();
+    blocks.push({
+      type: 'command',
+      value: cmdText,
+      raw: `\`\`\`\n${cmdText}\n\`\`\``,
+      key: 'fence-end',
+    });
+  }
+
+  if (hasImage && !sawImageMarker) {
+    blocks.unshift({ type: 'image', raw: IMAGE_MARKER, key: 'img-top' });
+  }
+
+  return blocks;
+}
+
+export default function NoteRichContent({
+  content = '',
+  imageData = '',
+  imageAlt = 'Note image',
+  onImageClick,
+  onReorder,
+}) {
+  const [dragIdx, setDragIdx] = useState(null);
+  const [overIdx, setOverIdx] = useState(null);
+
+  const hasImage = Boolean(imageData);
+  const blocks = parseBlocks(content, hasImage);
+
+  if (blocks.length === 0) return null;
+
+  const canReorder = typeof onReorder === 'function' && blocks.length > 1;
+
+  function handleDrop(targetIdx) {
+    if (!canReorder || dragIdx === null || dragIdx === targetIdx) {
+      setDragIdx(null);
+      setOverIdx(null);
+      return;
+    }
+    const next = [...blocks];
+    const [moved] = next.splice(dragIdx, 1);
+    next.splice(targetIdx, 0, moved);
+    const nextContent = next.map((b) => b.raw).join('\n');
+    setDragIdx(null);
+    setOverIdx(null);
+    onReorder(nextContent);
   }
 
   return (
     <div className="kn-rich-content">
-      {blocks.map((block) => {
-        if (block.type === 'command') {
-          return <CommandField key={block.key} command={block.value} />;
-        }
-        if (block.type === 'bullet') {
-          return (
-            <div key={block.key} className="kn-note-bullet">
-              <span className="kn-bullet-dot" aria-hidden="true">
-                •
-              </span>
-              <span>{renderInlineRich(block.value)}</span>
-            </div>
-          );
-        }
-        if (!block.value.trim()) {
-          return <div key={block.key} className="kn-note-spacer" />;
-        }
+      {blocks.map((block, idx) => {
+        const isDragging = dragIdx === idx;
+        const isOver = overIdx === idx && dragIdx !== null && dragIdx !== idx;
+
         return (
-          <div key={block.key} className="kn-note-line">
-            {renderInlineRich(block.value)}
+          <div
+            key={block.key}
+            draggable={canReorder}
+            onDragStart={(e) => {
+              if (!canReorder) return;
+              setDragIdx(idx);
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(idx));
+            }}
+            onDragOver={(e) => {
+              if (!canReorder || dragIdx === null) return;
+              e.preventDefault();
+              if (overIdx !== idx) setOverIdx(idx);
+            }}
+            onDrop={(e) => {
+              if (!canReorder) return;
+              e.preventDefault();
+              handleDrop(idx);
+            }}
+            onDragEnd={() => {
+              setDragIdx(null);
+              setOverIdx(null);
+            }}
+            className={`kn-draggable-block ${canReorder ? 'is-movable' : ''} ${
+              isDragging ? 'is-dragging' : ''
+            } ${isOver ? 'is-drag-over' : ''}`}
+          >
+            {canReorder && (
+              <span
+                className="kn-drag-handle"
+                title="Drag to reorder"
+                aria-hidden="true"
+              >
+                <GripVertical size={13} strokeWidth={2.3} />
+              </span>
+            )}
+
+            <div className="kn-block-inner">
+              {block.type === 'image' ? (
+                <button
+                  type="button"
+                  className="kn-note-media-frame kn-media-btn"
+                  onClick={() => onImageClick?.()}
+                  title="Click to enlarge or drag to move"
+                >
+                  <img src={imageData} alt={imageAlt} className="kn-note-media-img" />
+                </button>
+              ) : block.type === 'command' ? (
+                <CommandField command={block.value} />
+              ) : block.type === 'bullet' ? (
+                <div className="kn-note-bullet">
+                  <span className="kn-bullet-dot" aria-hidden="true">
+                    •
+                  </span>
+                  <span>{renderInlineRich(block.value)}</span>
+                </div>
+              ) : (
+                <div className="kn-note-line">{renderInlineRich(block.value)}</div>
+              )}
+            </div>
           </div>
         );
       })}

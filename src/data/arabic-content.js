@@ -5,7 +5,7 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'لأنه بيحافظ على شغلك من الضياع، وبيساعدك تراجع أي تغيير عملته لو حصل خطأ، وكمان بيخلي الشغل مع فريق أسهل من غير ما حد يمسح شغل التاني.',
     conceptAr:
-      'تخيل إنك بتكتب كود في مشروع كبير، ومع الوقت بتعمل تعديلات كتير. لو مفيش Version Control هتضطر تعمل فولدرات زي project_final و project_final2 وتوه في النص! مع Git، كل تعديل بتعمله بيتسجل كـ Commit (نقطة حفظ) جوا فولدر المشروع نفسه. النسخة اللي على جهازك اسمها Local Repository وبتشتغل 100% Offline من غير نت، أما GitHub فهو الموقع السحابي اللي بترفع عليه الـ Remote Repository عشان تحفظه وتشاركه مع فريقك من غير ما حد يمسح شغل التاني.',
+      'تخيل إنك بتكتب كود في مشروع كبير، ومع الوقت بتعمل تعديلات كتير. لو مفيش Version Control هتضطر تعمل فولدرات زي project_final و project_final2 وتوه في النص! نظام الـ Version Control بيحل ده إنه بيحفظ تاريخ المشروع كله في مكان واحد: كل تعديل بتعمله بيتسجل كـ Commit (نقطة حفظ بتاريخها واسمك)، وتقدر ترجع لأي نقطة في ثانية. النسخة اللي على جهازك اسمها Local Repository وبتشتغل 100% Offline، أما GitHub فهو الموقع السحابي اللي بترفع عليه الـ Remote Repository عشان تحفظه وتشاركه مع فريقك بأمان.',
     practicalAr:
       'دورة عمل التعديلات في Git قبل الرفع بتمشي بالترتيب ده: Working Directory (تعديل الملفات) -> Staging Area (تجهيزها بـ git add) -> Repository (حفظها كـ Commit بـ git commit). وعشان تتأكد إن Git متثبت على جهازك، بتستخدم أمر git --version.',
     practicalStepsAr: [
@@ -33,20 +33,20 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'عشان من غير ما تضبط الـ user.name والـ user.email، Git مش هيرضى يسجل أي Commit، وكمان ربط الإيميل بنفس إيميل GitHub بيخلي شغلك يظهر في البروفايل بتاعك.',
     conceptAr:
-      'لما بتثبت Git لأول مرة على Windows أو macOS أو Linux، بتعمل إعدادات Global مرة واحدة بس في الجهاز. أهم 3 إعدادات هما: اسمك، إيميلك، واسم الـ Default Branch اللي يفضل تخليه main عشان يطابق GitHub.',
+      'لما بتثبت Git لأول مرة على Windows أو macOS أو Linux، بتعمل إعدادات Global مرة واحدة بس في الجهاز. أهم 3 إعدادات هما: اسمك، إيميلك، واسم الـ Default Branch (مسار العمل الرئيسي في مشروعك — وهنتعرف على الفروع بالتفصيل في درس 05) اللي يفضل تخليه main عشان يطابق GitHub.',
     practicalAr:
       'افتح الـ Terminal أو Git Bash ونفذ أوامر الـ config بالترتيب، وبعدها تأكد إن كل حاجة اتسجلت صح بأمر git config --list.',
     practicalStepsAr: [
       'ثبت Git حسب نظام التشغيل بتاعك وتأكد بأمر git --version.',
       'سجل اسمك بـ git config --global user.name.',
       'سجل إيميلك (نفس إيميل GitHub) بـ git config --global user.email.',
-      'خلي البرانش الأساسي main بأمر git config --global init.defaultBranch main.',
+      'خلي مسار العمل الرئيسي (Default Branch) اسمه main بأمر git config --global init.defaultBranch main (هنفهم الفروع بالتفصيل قدام).',
     ],
     commandDescriptionsAr: {
       'git --version': 'يعرض رقم نسخة Git المتثبتة على جهازك.',
       'git config --global user.name "Your Name"': 'بيحدد اسمك اللي هيظهر على كل الـ Commits.',
       'git config --global user.email "your@email.com"': 'بيحدد إيميلك المرتبط بحساب GitHub.',
-      'git config --global init.defaultBranch main': 'بيخلي اسم البرانش الافتراضي main بدل master.',
+      'git config --global init.defaultBranch main': 'بيخلي اسم المسار الرئيسي الافتراضي (Default Branch) هو main بدل master.',
       'git config --list': 'بيعرض كل إعدادات Git المحفوظة حالياً.',
     },
     mistakesAr: [
@@ -166,7 +166,7 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'عشان الكود اللي في main يفضل دايماً شغال ومستقر، وأي تجربة أو ميزة نص خلصانة تفضل معزولة في Branch لوحدها.',
     conceptAr:
-      'تخيل إن main هو الطريق السريع، ولما بتحب تجرب حاجة جديدة بتفتح حارة جانبية (Branch) تشتغل فيها براحتك. لما تخلص وتختبر شغلك، بتدمجه (Merge) تاني في main وتمسح الحارة الجانبية.',
+      'تخيل إن main هو الطريق السريع الأساسي اللي عليه النسخة الشغالة من الموقع. لما تحب تضيف ميزة جديدة (مثلاً صفحة Login) أو تجرب فكرة، بدل ما تعدل على الطريق الرئيسي وتعرضه للعطل، بتفتح حارة جانبية مستقلة (Branch) تاخد نسخة من الكود وتشتغل فيها براحتك. لو غلطت، main سليم 100%! ولما تخلص وتختبر شغلك، بتدمجه (Merge) تاني في main وتمسح الحارة الجانبية. الميزة في Git إن الـ Branch خفيف جداً وبيتعمل في جزء من الثانية لأنه مجرد مؤشر (Pointer) بيشاور على آخر Commit.',
     practicalAr:
       'استخدم git switch -c عشان تعمل Branch جديد وتتنقل ليه في خطوة واحدة، ولما تخلص ارجع لـ main واعمل git merge.',
     practicalStepsAr: [

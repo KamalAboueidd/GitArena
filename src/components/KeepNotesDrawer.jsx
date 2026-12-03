@@ -448,20 +448,15 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                     </div>
                   </div>
 
-                  {note.imageData && (
-                    <button
-                      type="button"
-                      className="kn-note-media-frame kn-media-btn"
-                      onClick={() => setLightboxImg(note.imageData)}
-                      title="Click to enlarge image"
-                    >
-                      <img src={note.imageData} alt={note.title || 'Note image'} className="kn-note-media-img" />
-                    </button>
-                  )}
-
-                  {note.content && (
+                  {(note.imageData || note.content) && (
                     <div className="kn-note-content">
-                      <NoteRichContent content={note.content} />
+                      <NoteRichContent
+                        content={note.content}
+                        imageData={note.imageData}
+                        imageAlt={note.title || 'Note image'}
+                        onImageClick={() => setLightboxImg(note.imageData)}
+                        onReorder={(nextContent) => updateNote(note.id, { content: nextContent })}
+                      />
                     </div>
                   )}
 

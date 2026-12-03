@@ -474,15 +474,18 @@
 }
 
 .us-cmd-row {
-  padding: 0.45rem 0.65rem;
+  padding: 0.42rem 0.55rem;
   background-color: var(--color-code-bg);
   color: var(--color-code-fg);
   border: 1.5px solid var(--color-border);
   border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  overflow-x: auto;
-  white-space: nowrap;
+  font-size: 0.69rem;
+  line-height: 1.45;
+  overflow-x: hidden;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 
