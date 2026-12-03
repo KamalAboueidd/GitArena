@@ -1,11 +1,8 @@
 import {
-  buildSessionCookie,
-  generateRandomToken,
+  createUserSession,
   getDb,
-  isSecureRequest,
   isValidEmail,
   normalizeEmail,
-  SESSION_TTL_SECONDS,
   sha256Hex,
 } from '../../../lib/server/auth';
 
@@ -70,40 +67,14 @@ export async function POST({ request, locals }) {
 
     await db.prepare(`UPDATE otp_codes SET used = 1 WHERE id = ?1`).bind(otpRow.id).run();
 
-    let user = await db
-      .prepare(`SELECT id, email, created_at FROM users WHERE email = ?1 LIMIT 1`)
-      .bind(email)
-      .first();
-
-    if (!user) {
-      const userId = crypto.randomUUID ? crypto.randomUUID() : generateRandomToken().slice(0, 32);
-      await db
-        .prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?1, ?2, ?3, ?3)`)
-        .bind(userId, email, now)
-        .run();
-      user = { id: userId, email, created_at: now };
-    } else {
-      await db.prepare(`UPDATE users SET last_login_at = ?1 WHERE id = ?2`).bind(now, user.id).run();
-    }
-
-    const sessionToken = generateRandomToken();
-    const tokenHash = await sha256Hex(sessionToken);
-    const expiresAt = now + SESSION_TTL_SECONDS * 1000;
-
-    await db
-      .prepare(
-        `INSERT INTO sessions (token_hash, user_id, expires_at, created_at)
-         VALUES (?1, ?2, ?3, ?4)`
-      )
-      .bind(tokenHash, user.id, expiresAt, now)
-      .run();
-
-    const cookie = buildSessionCookie(sessionToken, isSecureRequest(request));
+    const { user, cookie } = await createUserSession(db, email, request, {
+      provider: 'email',
+    });
 
     return new Response(
       JSON.stringify({
         ok: true,
-        user: { id: user.id, email: user.email },
+        user,
       }),
       {
         status: 200,

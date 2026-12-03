@@ -276,29 +276,6 @@ export default function NotesHub({ topics = [], challenges = [] }) {
             <Plus size={16} strokeWidth={2.6} />
             <span>New Note</span>
           </button>
-          <button type="button" className="brutal-btn" onClick={handleExportMarkdown}>
-            <Download size={15} strokeWidth={2.4} />
-            <span>Export .md</span>
-          </button>
-          <button type="button" className="brutal-btn" onClick={handleExportJson}>
-            <FileJson size={15} strokeWidth={2.4} />
-            <span>JSON</span>
-          </button>
-          <button
-            type="button"
-            className="brutal-btn"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload size={15} strokeWidth={2.4} />
-            <span>Import</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            style={{ display: 'none' }}
-            onChange={handleImportJson}
-          />
         </div>
       </div>
 

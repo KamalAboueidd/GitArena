@@ -2153,3 +2153,205 @@ code, pre, kbd {
   border-radius: 3px;
   background-color: var(--color-accent-secondary);
 }
+
+/* Navbar Real Avatar */
+
+.ga-nav-avatar-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1.5px solid var(--color-border);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Clean Profile Hero with Avatar, Under-Avatar Rank & Provider Badges */
+
+.pf-hero-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .pf-hero-clean {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.65rem;
+  }
+}
+
+.pf-avatar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.pf-avatar-frame {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  padding: 3px;
+  background-color: #ffffff;
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0px var(--color-border);
+}
+
+.pf-avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.pf-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  font-family: var(--font-heading);
+  font-size: 2.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-avatar-edit-btn {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: 2px 2px 0px var(--color-border);
+  cursor: pointer;
+}
+
+.pf-avatar-edit-btn:hover {
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+}
+
+.pf-under-avatar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 150px;
+}
+
+.pf-provider-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.16rem 0.5rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-background);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pf-arena-rank-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-accent-secondary);
+}
+
+@media (min-width: 900px) {
+  .pf-stats-grid.is-public-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Avatar Crop & Zoom Modal */
+
+.pf-crop-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.pf-crop-stage {
+  width: 220px;
+  height: 220px;
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 4px 4px 0px var(--color-border);
+  background-color: var(--color-background);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.pf-crop-stage:active {
+  cursor: grabbing;
+}
+
+.pf-crop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+.pf-crop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pf-crop-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.pf-zoom-row {
+  width: 100%;
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pf-zoom-slider {
+  flex: 1;
+  accent-color: var(--color-accent-primary);
+  cursor: pointer;
+}
+
+.pf-crop-actions {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+}

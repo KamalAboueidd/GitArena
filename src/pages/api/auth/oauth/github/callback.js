@@ -77,15 +77,25 @@ export async function GET({ request, locals }) {
       });
     }
 
-    const emailsRes = await fetch('https://api.github.com/user/emails', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'GitArena-App',
-      },
-    });
+    const [emailsRes, userProfileRes] = await Promise.all([
+      fetch('https://api.github.com/user/emails', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'GitArena-App',
+        },
+      }),
+      fetch('https://api.github.com/user', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'GitArena-App',
+        },
+      }),
+    ]);
 
     const emails = await emailsRes.json().catch(() => []);
+    const ghProfile = await userProfileRes.json().catch(() => ({}));
     const primary = Array.isArray(emails)
       ? emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0]
       : null;
@@ -100,7 +110,10 @@ export async function GET({ request, locals }) {
       });
     }
 
-    const { cookie } = await createUserSession(db, primary.email, request);
+    const { cookie } = await createUserSession(db, primary.email, request, {
+      provider: 'github',
+      avatarUrl: typeof ghProfile?.avatar_url === 'string' ? ghProfile.avatar_url : '',
+    });
     const headers = new Headers();
     headers.set('Location', new URL(safeNext, request.url).toString());
     headers.append('Set-Cookie', clearStateCookie);

@@ -36,6 +36,11 @@ function setAuthState(patch) {
   }
 }
 
+export function updateAuthUser(userPatch) {
+  if (!currentAuthState.user) return;
+  setAuthState({ user: { ...currentAuthState.user, ...userPatch } });
+}
+
 export function openAuthModal(reason = '') {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(AUTH_OPEN_EVENT, { detail: { reason } }));

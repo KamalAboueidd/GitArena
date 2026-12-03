@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProfileDashboard from '../../components/ProfileDashboard';
+import { ALL_TOPICS } from '../../data/topics';
+import { getDb } from '../../lib/server/auth';
+import { getPublicProfileByUsername } from '../api/profile/public';
+
+export const prerender = false;
+
+const { username } = Astro.params;
+const db = getDb(Astro.locals);
+const publicData = db && username ? await getPublicProfileByUsername(db, username) : null;
+
+if (!publicData) {
+  return Astro.redirect('/404');
+}
+
+const topics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+}));
+---
+
+<BaseLayout
+  title={`${publicData.profile.username} · Profile`}
+  description={`GitArena public profile for ${publicData.profile.username} — course progress, GitLabs challenges, and rank.`}
+>
+  <ProfileDashboard client:load topics={topics} publicData={publicData} />
+</BaseLayout>

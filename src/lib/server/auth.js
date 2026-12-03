@@ -95,6 +95,26 @@ export function getEnv(_locals, key, fallback = '') {
   return env?.[key] ?? process.env?.[key] ?? fallback;
 }
 
+export function sanitizeUsernameBase(email) {
+  const local = normalizeEmail(email).split('@')[0] || 'dev';
+  const cleaned = local.replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return (cleaned || 'dev').slice(0, 28);
+}
+
+export async function ensureUniqueUsername(db, email) {
+  const base = sanitizeUsernameBase(email);
+  let candidate = base;
+  for (let i = 0; i < 20; i++) {
+    const existing = await db
+      .prepare(`SELECT id FROM users WHERE username = ?1 LIMIT 1`)
+      .bind(candidate)
+      .first();
+    if (!existing) return candidate;
+    candidate = `${base.slice(0, 22)}-${i + 2}`;
+  }
+  return `${base.slice(0, 20)}-${generateRandomToken().slice(0, 6)}`;
+}
+
 export async function getAuthenticatedUser(request, locals) {
   const db = getDb(locals);
   if (!db) return null;
@@ -108,7 +128,7 @@ export async function getAuthenticatedUser(request, locals) {
 
   const row = await db
     .prepare(
-      `SELECT u.id, u.email, u.created_at, s.expires_at
+      `SELECT u.id, u.email, u.username, u.avatar_url, u.auth_provider, u.created_at, s.expires_at
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ?1 AND s.expires_at > ?2
@@ -118,9 +138,19 @@ export async function getAuthenticatedUser(request, locals) {
     .first();
 
   if (!row) return null;
+
+  let username = row.username;
+  if (!username) {
+    username = await ensureUniqueUsername(db, row.email);
+    await db.prepare(`UPDATE users SET username = ?1 WHERE id = ?2`).bind(username, row.id).run();
+  }
+
   return {
     id: row.id,
     email: row.email,
+    username,
+    avatarUrl: row.avatar_url || '',
+    authProvider: row.auth_provider || 'email',
     createdAt: row.created_at,
   };
 }
@@ -178,24 +208,58 @@ export function buildOtpEmailHtml({ code }) {
 </html>`;
 }
 
-export async function createUserSession(db, email, request) {
+export async function createUserSession(
+  db,
+  email,
+  request,
+  { provider = 'email', avatarUrl = '' } = {}
+) {
   const normalized = normalizeEmail(email);
   const now = Date.now();
 
   let user = await db
-    .prepare(`SELECT id, email, created_at FROM users WHERE email = ?1 LIMIT 1`)
+    .prepare(`SELECT id, email, username, avatar_url, auth_provider, created_at FROM users WHERE email = ?1 LIMIT 1`)
     .bind(normalized)
     .first();
 
   if (!user) {
     const userId = crypto.randomUUID ? crypto.randomUUID() : generateRandomToken().slice(0, 32);
+    const username = await ensureUniqueUsername(db, normalized);
     await db
-      .prepare(`INSERT INTO users (id, email, created_at, last_login_at) VALUES (?1, ?2, ?3, ?3)`)
-      .bind(userId, normalized, now)
+      .prepare(
+        `INSERT INTO users (id, email, username, avatar_url, auth_provider, created_at, last_login_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)`
+      )
+      .bind(userId, normalized, username, avatarUrl || '', provider, now)
       .run();
-    user = { id: userId, email: normalized, created_at: now };
+    user = {
+      id: userId,
+      email: normalized,
+      username,
+      avatar_url: avatarUrl || '',
+      auth_provider: provider,
+      created_at: now,
+    };
   } else {
-    await db.prepare(`UPDATE users SET last_login_at = ?1 WHERE id = ?2`).bind(now, user.id).run();
+    const nextUsername = user.username || (await ensureUniqueUsername(db, normalized));
+    const nextAvatar = user.avatar_url || avatarUrl || '';
+    await db
+      .prepare(
+        `UPDATE users
+         SET last_login_at = ?1,
+             username = ?2,
+             avatar_url = ?3,
+             auth_provider = ?4
+         WHERE id = ?5`
+      )
+      .bind(now, nextUsername, nextAvatar, provider, user.id)
+      .run();
+    user = {
+      ...user,
+      username: nextUsername,
+      avatar_url: nextAvatar,
+      auth_provider: provider,
+    };
   }
 
   const sessionToken = generateRandomToken();
@@ -211,7 +275,16 @@ export async function createUserSession(db, email, request) {
     .run();
 
   const cookie = buildSessionCookie(sessionToken, isSecureRequest(request));
-  return { user: { id: user.id, email: user.email }, cookie };
+  return {
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      avatarUrl: user.avatar_url || '',
+      authProvider: user.auth_provider || provider,
+    },
+    cookie,
+  };
 }
 
 export async function sendBrevoOtpEmail({ apiKey, senderEmail, senderName = 'GitArena', toEmail, code }) {

@@ -5,6 +5,9 @@
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
+  username TEXT UNIQUE,
+  avatar_url TEXT NOT NULL DEFAULT '',
+  auth_provider TEXT NOT NULL DEFAULT 'email',
   created_at INTEGER NOT NULL,
   last_login_at INTEGER NOT NULL
 );

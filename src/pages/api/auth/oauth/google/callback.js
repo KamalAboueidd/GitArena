@@ -90,7 +90,10 @@ export async function GET({ request, locals }) {
       });
     }
 
-    const { cookie } = await createUserSession(db, profile.email, request);
+    const { cookie } = await createUserSession(db, profile.email, request, {
+      provider: 'google',
+      avatarUrl: typeof profile.picture === 'string' ? profile.picture : '',
+    });
     const headers = new Headers();
     headers.set('Location', new URL(safeNext, request.url).toString());
     headers.append('Set-Cookie', clearStateCookie);

@@ -531,34 +531,18 @@ export default function GitArena({ challenges, levels }) {
                         <span>تحقق من الخطوة</span>
                       </button>
 
-                      {!revealedStep && (
-                        <button
-                          type="button"
-                          onClick={() => setShowHint((p) => !p)}
-                          className="brutal-btn pl-helper-btn rtl-text"
-                        >
-                          <HelpCircle size={14} strokeWidth={2.5} />
-                          <span>{showHint ? 'إخفاء التلميح' : 'تلميح'}</span>
-                        </button>
-                      )}
-
-                      {stepFeedback && !stepFeedback.isCorrect && !revealedStep && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRevealedStep(true);
-                            setShowHint(false);
-                          }}
-                          className="brutal-btn pl-helper-btn rtl-text"
-                        >
-                          <Eye size={14} strokeWidth={2.5} />
-                          <span>اعرض الحل</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((p) => !p)}
+                        className="brutal-btn pl-helper-btn rtl-text"
+                      >
+                        <HelpCircle size={14} strokeWidth={2.5} />
+                        <span>{showHint ? 'إخفاء التلميح' : 'تلميح'}</span>
+                      </button>
                     </div>
                   </form>
 
-                  {showHint && !revealedStep && activeStep.hintAr && (
+                  {showHint && activeStep.hintAr && (
                     <div className="pl-hint-box rtl-text">
                       <strong>تلميح:</strong> {activeStep.hintAr}
                     </div>

@@ -28,8 +28,10 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
   }, []);
 
   const email = auth.user?.email || '';
-  const handle = email ? email.split('@')[0] : '';
-  const initial = handle ? handle[0].toUpperCase() : 'U';
+  const username = auth.user?.username || (email ? email.split('@')[0] : '');
+  const avatarUrl = auth.user?.avatarUrl || '';
+  const initial = username ? username[0].toUpperCase() : 'U';
+  const profileHref = username ? `/profile/${username}` : '/profile';
 
   const isHome = pathname === '/';
   const isTopics = pathname.startsWith('/topics');
@@ -43,15 +45,19 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
     <>
       {auth.authenticated && auth.user ? (
         <a
-          href="/profile"
+          href={profileHref}
           className="brutal-btn github-nav-btn ga-nav-user-pill"
-          aria-label={`Open profile for ${email}`}
-          title={`Profile · ${email}`}
+          aria-label={`Open profile for ${username}`}
+          title={`Profile · ${username}`}
         >
-          <span className="ga-nav-avatar" aria-hidden="true">
-            {initial}
-          </span>
-          <span className="ga-nav-user-handle">{handle}</span>
+          {avatarUrl ? (
+            <img src={avatarUrl} alt={username} className="ga-nav-avatar-img" />
+          ) : (
+            <span className="ga-nav-avatar" aria-hidden="true">
+              {initial}
+            </span>
+          )}
+          <span className="ga-nav-user-handle">{username}</span>
         </a>
       ) : (
         <button
@@ -104,7 +110,7 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
               <StickyNote size={18} strokeWidth={2.3} />
               <span>Notes</span>
             </a>
-            <a href="/profile" className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
+            <a href={profileHref} className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
               <User size={18} strokeWidth={2.3} />
               <span>Profile</span>
             </a>

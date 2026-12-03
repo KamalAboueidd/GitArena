@@ -3,18 +3,22 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Cloud,
-  Flame,
   LogOut,
+  Mail,
   RefreshCw,
+  Share2,
   StickyNote,
   Terminal,
   Trophy,
 } from 'lucide-react';
+import AvatarCropModal from './AvatarCropModal';
 import { ARENA_CHALLENGES, ARENA_LEVELS, getArenaRank } from '../data/arena-challenges';
 import { loadArenaState } from '../utils/arena-storage';
 import { loadNotes, NOTES_EVENT } from '../utils/notes-storage';
@@ -31,61 +35,96 @@ import {
 } from '../utils/sync-client';
 
 const RANK_TIERS = [
-  { name: 'Newbie', minXp: 0, color: '#6B7280', bg: '#F3F4F6', tag: 'git init' },
-  { name: 'Pupil', minXp: 300, color: '#15803D', bg: '#DCFCE7', tag: 'git commit' },
-  { name: 'Specialist', minXp: 800, color: '#0369A1', bg: '#E0F2FE', tag: 'git branch' },
-  { name: 'Expert', minXp: 1600, color: '#4338CA', bg: '#E0E7FF', tag: 'git rebase' },
-  { name: 'Candidate Master', minXp: 2800, color: '#7E22CE', bg: '#F3E8FF', tag: 'git cherry-pick' },
-  { name: 'Grandmaster', minXp: 4200, color: '#FF5A36', bg: '#FFEDD5', tag: 'Git Architect' },
+  { name: 'Newbie', minXp: 0, color: '#6B7280', bg: '#F3F4F6' },
+  { name: 'Pupil', minXp: 300, color: '#15803D', bg: '#DCFCE7' },
+  { name: 'Specialist', minXp: 800, color: '#0369A1', bg: '#E0F2FE' },
+  { name: 'Expert', minXp: 1600, color: '#4338CA', bg: '#E0E7FF' },
+  { name: 'Candidate Master', minXp: 2800, color: '#7E22CE', bg: '#F3E8FF' },
+  { name: 'Grandmaster', minXp: 4200, color: '#FF5A36', bg: '#FFEDD5' },
 ];
 
 function computeRank(xp) {
-  let currentIdx = 0;
-  for (let i = 0; i < RANK_TIERS.length; i++) {
-    if (xp >= RANK_TIERS[i].minXp) currentIdx = i;
+  let current = RANK_TIERS[0];
+  for (const tier of RANK_TIERS) {
+    if (xp >= tier.minXp) current = tier;
   }
-  const current = RANK_TIERS[currentIdx];
-  const next = RANK_TIERS[currentIdx + 1] || null;
-  const pct = next
-    ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
-    : 100;
-  return { current, next, pct };
+  return current;
 }
 
-export default function ProfileDashboard({ topics = [] }) {
+function ProviderBadge({ provider }) {
+  if (provider === 'google') {
+    return (
+      <span className="pf-provider-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+        </svg>
+        <span>Google</span>
+      </span>
+    );
+  }
+  if (provider === 'github') {
+    return (
+      <span className="pf-provider-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+        </svg>
+        <span>GitHub</span>
+      </span>
+    );
+  }
+  return (
+    <span className="pf-provider-pill">
+      <Mail size={12} strokeWidth={2.4} />
+      <span>Email OTP</span>
+    </span>
+  );
+}
+
+export default function ProfileDashboard({ topics = [], publicData = null }) {
   const [auth, setAuth] = useState(getAuthState);
-  const [completedSlugs, setCompletedSlugs] = useState([]);
-  const [practiceByLesson, setPracticeByLesson] = useState({});
-  const [arenaState, setArenaState] = useState({ challenges: {} });
+  const [completedSlugs, setCompletedSlugs] = useState(publicData?.completedTopics || []);
+  const [practiceByLesson, setPracticeByLesson] = useState(publicData?.practiceByLesson || {});
+  const [arenaState, setArenaState] = useState(publicData?.arenaState || { challenges: {} });
   const [noteCount, setNoteCount] = useState(0);
   const [activeTab, setActiveTab] = useState('progress'); // 'progress' | 'solutions'
   const [expandedSol, setExpandedSol] = useState(null);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const isPublicRoute = Boolean(publicData?.profile?.username);
+  const isOwner = !isPublicRoute || (auth.authenticated && auth.user?.username === publicData?.profile?.username);
 
   useEffect(() => {
-    const refreshAll = () => {
-      setCompletedSlugs(getCompletedSlugs());
-      setPracticeByLesson(loadAllPracticeData().byLesson || {});
-      setArenaState(loadArenaState());
-      setNoteCount(loadNotes().length);
-    };
-
     setAuth(getAuthState());
-    refreshAll();
-
     const onAuth = (e) => setAuth(e.detail || getAuthState());
     window.addEventListener(AUTH_EVENT, onAuth);
-    window.addEventListener(PROGRESS_EVENT, refreshAll);
-    window.addEventListener(PRACTICE_SYNC_EVENT, refreshAll);
-    window.addEventListener(ARENA_SYNC_EVENT, refreshAll);
-    window.addEventListener(NOTES_EVENT, refreshAll);
-    return () => {
-      window.removeEventListener(AUTH_EVENT, onAuth);
-      window.removeEventListener(PROGRESS_EVENT, refreshAll);
-      window.removeEventListener(PRACTICE_SYNC_EVENT, refreshAll);
-      window.removeEventListener(ARENA_SYNC_EVENT, refreshAll);
-      window.removeEventListener(NOTES_EVENT, refreshAll);
-    };
-  }, []);
+
+    if (isOwner) {
+      const refreshAll = () => {
+        setCompletedSlugs(getCompletedSlugs());
+        setPracticeByLesson(loadAllPracticeData().byLesson || {});
+        setArenaState(loadArenaState());
+        setNoteCount(loadNotes().length);
+      };
+      refreshAll();
+      window.addEventListener(PROGRESS_EVENT, refreshAll);
+      window.addEventListener(PRACTICE_SYNC_EVENT, refreshAll);
+      window.addEventListener(ARENA_SYNC_EVENT, refreshAll);
+      window.addEventListener(NOTES_EVENT, refreshAll);
+      return () => {
+        window.removeEventListener(AUTH_EVENT, onAuth);
+        window.removeEventListener(PROGRESS_EVENT, refreshAll);
+        window.removeEventListener(PRACTICE_SYNC_EVENT, refreshAll);
+        window.removeEventListener(ARENA_SYNC_EVENT, refreshAll);
+        window.removeEventListener(NOTES_EVENT, refreshAll);
+      };
+    }
+
+    return () => window.removeEventListener(AUTH_EVENT, onAuth);
+  }, [isOwner]);
 
   const stats = useMemo(() => {
     let totalQuizCorrect = 0;
@@ -114,7 +153,7 @@ export default function ProfileDashboard({ topics = [] }) {
       completedQuizzes * 50 +
       solvedArenaCount * 50;
 
-    const rankInfo = computeRank(xp);
+    const rankTier = computeRank(xp);
     const arenaRank = getArenaRank(solvedArenaCount);
 
     const levelBreakdown = ARENA_LEVELS.map((lvl) => {
@@ -174,7 +213,7 @@ export default function ProfileDashboard({ topics = [] }) {
 
     return {
       xp,
-      rankInfo,
+      rankTier,
       arenaRank,
       totalQuizCorrect,
       totalQuizAnswered,
@@ -186,114 +225,130 @@ export default function ProfileDashboard({ topics = [] }) {
     };
   }, [completedSlugs, practiceByLesson, arenaState, topics]);
 
-  const email = auth.user?.email || '';
-  const handle = email ? email.split('@')[0] : 'Guest Learner';
-  const initial = email ? handle[0].toUpperCase() : 'G';
+  const username = publicData?.profile?.username || auth.user?.username || '';
+  const email = isOwner ? auth.user?.email || '' : '';
+  const displayHandle = username || (email ? email.split('@')[0] : 'Guest Learner');
+  const avatarUrl =
+    (isOwner && auth.user?.avatarUrl) || publicData?.profile?.avatarUrl || '';
+  const authProvider =
+    (isOwner && auth.user?.authProvider) || publicData?.profile?.authProvider || 'email';
+  const initial = displayHandle ? displayHandle[0].toUpperCase() : 'G';
   const coursePct = topics.length > 0 ? Math.round((completedSlugs.length / topics.length) * 100) : 0;
+
+  function handleShareProfile() {
+    if (!username || typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/profile/${username}`;
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 1800);
+    });
+  }
 
   return (
     <div className="container pf-wrap">
-      {/* 1. Profile Identity & Rank Hero Card */}
-      <section className="brutal-card pf-hero-card">
-        <div className="pf-hero-left">
-          <div
-            className="pf-avatar"
-            style={{
-              backgroundColor: stats.rankInfo.current.bg,
-              color: stats.rankInfo.current.color,
-              borderColor: 'var(--color-border)',
-            }}
-          >
-            {initial}
+      {/* 1. Profile Identity Card (Clean, No XP Box, Avatar + Rank & Provider Under Avatar) */}
+      <section className="brutal-card pf-hero-card pf-hero-clean">
+        <div className="pf-avatar-col">
+          <div className="pf-avatar-frame">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={displayHandle} className="pf-avatar-img" />
+            ) : (
+              <div
+                className="pf-avatar-fallback"
+                style={{ backgroundColor: stats.rankTier.bg, color: stats.rankTier.color }}
+              >
+                {initial}
+              </div>
+            )}
+
+            {isOwner && auth.authenticated && (
+              <button
+                type="button"
+                className="pf-avatar-edit-btn"
+                onClick={() => setCropOpen(true)}
+                title="Change & zoom photo"
+                aria-label="Edit profile photo"
+              >
+                <Camera size={13} strokeWidth={2.5} />
+              </button>
+            )}
           </div>
 
-          <div className="pf-identity">
-            <div className="pf-name-row">
-              <h1 className="pf-handle">{handle}</h1>
-              <span
-                className="pf-rank-pill"
-                style={{
-                  backgroundColor: stats.rankInfo.current.bg,
-                  color: stats.rankInfo.current.color,
-                }}
-              >
-                <Award size={14} strokeWidth={2.6} />
-                <span>{stats.rankInfo.current.name}</span>
-              </span>
-            </div>
-
-            <p className="pf-email-line">
-              {auth.authenticated && email
-                ? `${email} · Cloud Sync Active`
-                : 'Local session — Sign in to save your rank, scores, and Keep Notes.'}
-            </p>
-
-            <div className="pf-identity-actions">
-              {auth.authenticated ? (
-                <>
-                  <button
-                    type="button"
-                    className="brutal-btn brutal-btn-secondary pf-sm-btn"
-                    onClick={() => syncWithCloud('merge')}
-                    disabled={auth.syncing}
-                  >
-                    <RefreshCw size={14} strokeWidth={2.4} />
-                    <span>{auth.syncing ? 'Syncing...' : 'Sync Now'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="brutal-btn pf-sm-btn"
-                    onClick={() => logoutAccount()}
-                  >
-                    <LogOut size={14} strokeWidth={2.4} />
-                    <span>Sign Out</span>
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="brutal-btn brutal-btn-primary pf-sm-btn"
-                  onClick={() =>
-                    openAuthModal('Sign in to sync your GitArena rank, quiz scores, and Keep Notes.')
-                  }
-                >
-                  <Cloud size={14} strokeWidth={2.5} />
-                  <span>Sign in to Sync</span>
-                </button>
-              )}
-            </div>
+          <div className="pf-under-avatar">
+            <span
+              className="pf-rank-pill"
+              style={{
+                backgroundColor: stats.rankTier.bg,
+                color: stats.rankTier.color,
+              }}
+            >
+              <Award size={13} strokeWidth={2.6} />
+              <span>{stats.rankTier.name}</span>
+            </span>
+            {(auth.authenticated || isPublicRoute) && <ProviderBadge provider={authProvider} />}
           </div>
         </div>
 
-        <div className="pf-rank-box">
-          <div className="pf-rank-top">
-            <div className="pf-xp-value">
-              <Flame size={18} strokeWidth={2.5} style={{ color: stats.rankInfo.current.color }} />
-              <span>{stats.xp.toLocaleString()} XP</span>
-            </div>
-            <span className="pf-rank-tag">{stats.rankInfo.current.tag}</span>
+        <div className="pf-identity">
+          <div className="pf-name-row">
+            <h1 className="pf-handle">{displayHandle}</h1>
+            <span className="pf-arena-rank-chip">GitLabs: {stats.arenaRank}</span>
           </div>
 
-          <div className="pf-progress-track">
-            <div
-              className="pf-progress-fill"
-              style={{
-                width: `${stats.rankInfo.pct}%`,
-                backgroundColor: stats.rankInfo.current.color,
-              }}
-            />
-          </div>
+          <p className="pf-email-line">
+            {isOwner
+              ? auth.authenticated && email
+                ? `${email} · /profile/${username}`
+                : 'Local session — Sign in to get your shareable profile link and sync progress.'
+              : `Public GitArena Profile · /profile/${username}`}
+          </p>
 
-          <div className="pf-rank-foot">
-            {stats.rankInfo.next ? (
-              <span>
-                {stats.rankInfo.next.minXp - stats.xp} XP to{' '}
-                <strong>{stats.rankInfo.next.name}</strong>
-              </span>
-            ) : (
-              <span>Max Rank Reached</span>
+          <div className="pf-identity-actions">
+            {username && (
+              <button
+                type="button"
+                className="brutal-btn brutal-btn-secondary pf-sm-btn"
+                onClick={handleShareProfile}
+              >
+                {copiedShare ? <Check size={14} strokeWidth={2.6} /> : <Share2 size={14} strokeWidth={2.4} />}
+                <span>{copiedShare ? 'Link Copied!' : 'Share Profile'}</span>
+              </button>
             )}
-            <span>GitLabs: {stats.arenaRank}</span>
+
+            {isOwner && auth.authenticated && (
+              <>
+                <button
+                  type="button"
+                  className="brutal-btn pf-sm-btn"
+                  onClick={() => syncWithCloud('merge')}
+                  disabled={auth.syncing}
+                >
+                  <RefreshCw size={14} strokeWidth={2.4} />
+                  <span>{auth.syncing ? 'Syncing...' : 'Sync Now'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="brutal-btn pf-sm-btn"
+                  onClick={() => logoutAccount()}
+                >
+                  <LogOut size={14} strokeWidth={2.4} />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            )}
+
+            {isOwner && !auth.authenticated && (
+              <button
+                type="button"
+                className="brutal-btn brutal-btn-primary pf-sm-btn"
+                onClick={() =>
+                  openAuthModal('Sign in to save your progress and get your shareable profile link.')
+                }
+              >
+                <Cloud size={14} strokeWidth={2.5} />
+                <span>Sign in to Sync</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -326,260 +381,263 @@ export default function ProfileDashboard({ topics = [] }) {
 
       {activeTab === 'progress' && (
         <>
-      {/* 2. Summary Stats Row */}
-      <section className="pf-stats-grid">
-        <div className="brutal-card pf-stat-card">
-          <div className="pf-stat-head">
-            <BookOpen size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
-            <span>Course Progress</span>
-          </div>
-          <div className="pf-stat-num">
-            {completedSlugs.length} <span className="pf-stat-den">/ {topics.length}</span>
-          </div>
-          <div className="pf-stat-sub">{coursePct}% topics completed</div>
-        </div>
-
-        <div className="brutal-card pf-stat-card">
-          <div className="pf-stat-head">
-            <Terminal size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
-            <span>Git Labs Score</span>
-          </div>
-          <div className="pf-stat-num">
-            {stats.totalQuizCorrect}{' '}
-            <span className="pf-stat-den">/ {stats.totalQuizAnswered || 144}</span>
-          </div>
-          <div className="pf-stat-sub">Correct quiz answers</div>
-        </div>
-
-        <div className="brutal-card pf-stat-card">
-          <div className="pf-stat-head">
-            <Trophy size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
-            <span>GitLabs Challenges</span>
-          </div>
-          <div className="pf-stat-num">
-            {stats.solvedArenaCount} <span className="pf-stat-den">/ {ARENA_CHALLENGES.length}</span>
-          </div>
-          <div className="pf-stat-sub">Rank: {stats.arenaRank}</div>
-        </div>
-
-        <a href="/notes" className="brutal-card pf-stat-card pf-stat-link">
-          <div className="pf-stat-head">
-            <StickyNote size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
-            <span>Keep Notes</span>
-          </div>
-          <div className="pf-stat-num">{noteCount}</div>
-          <div className="pf-stat-sub">Open notebook →</div>
-        </a>
-      </section>
-
-      {/* 3. GitLabs 4-Level Breakdown */}
-      <section className="brutal-card pf-section-card">
-        <div className="pf-section-head">
-          <div>
-            <h2>GitLabs Skill Levels</h2>
-            <p>Track your hands-on team simulation progress across all 4 tiers.</p>
-          </div>
-          <a href="/arena" className="brutal-btn brutal-btn-secondary pf-sm-btn">
-            <span>Open GitLabs</span>
-            <ArrowRight size={14} strokeWidth={2.5} />
-          </a>
-        </div>
-
-        <div className="pf-levels-grid">
-          {stats.levelBreakdown.map((lvl) => (
-            <div key={lvl.id} className="pf-level-item">
-              <div className="pf-level-top">
-                <span className="pf-level-title">{lvl.title}</span>
-                <span className="pf-level-count">
-                  {lvl.solved}/{lvl.total}
-                </span>
+          {/* 2. Summary Stats Row */}
+          <section className={`pf-stats-grid ${!isOwner ? 'is-public-stats' : ''}`}>
+            <div className="brutal-card pf-stat-card">
+              <div className="pf-stat-head">
+                <BookOpen size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+                <span>Course Progress</span>
               </div>
-              <div className="pf-progress-track">
-                <div className="pf-progress-fill" style={{ width: `${lvl.pct}%` }} />
+              <div className="pf-stat-num">
+                {completedSlugs.length} <span className="pf-stat-den">/ {topics.length}</span>
               </div>
+              <div className="pf-stat-sub">{coursePct}% topics completed</div>
             </div>
-          ))}
-        </div>
 
-        {stats.solvedList.length > 0 && (
-          <div className="pf-solved-wrap">
-            <div className="pf-solved-label">Solved GitLabs Challenges ({stats.solvedList.length})</div>
-            <div className="pf-solved-pills">
-              {stats.solvedList.map((ch) => (
-                <a key={ch.id} href="/arena" className="pf-solved-pill">
-                  <CheckCircle2 size={13} strokeWidth={2.5} style={{ color: '#16a34a' }} />
-                  <span>
-                    {ch.code} · {ch.title}
-                  </span>
-                </a>
+            <div className="brutal-card pf-stat-card">
+              <div className="pf-stat-head">
+                <Terminal size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+                <span>Git Labs Score</span>
+              </div>
+              <div className="pf-stat-num">
+                {stats.totalQuizCorrect}{' '}
+                <span className="pf-stat-den">/ {stats.totalQuizAnswered || 144}</span>
+              </div>
+              <div className="pf-stat-sub">Correct quiz answers</div>
+            </div>
+
+            <div className="brutal-card pf-stat-card">
+              <div className="pf-stat-head">
+                <Trophy size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+                <span>GitLabs Challenges</span>
+              </div>
+              <div className="pf-stat-num">
+                {stats.solvedArenaCount} <span className="pf-stat-den">/ {ARENA_CHALLENGES.length}</span>
+              </div>
+              <div className="pf-stat-sub">Rank: {stats.arenaRank}</div>
+            </div>
+
+            {isOwner && (
+              <a href="/notes" className="brutal-card pf-stat-card pf-stat-link">
+                <div className="pf-stat-head">
+                  <StickyNote size={17} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+                  <span>Keep Notes</span>
+                </div>
+                <div className="pf-stat-num">{noteCount}</div>
+                <div className="pf-stat-sub">Open notebook →</div>
+              </a>
+            )}
+          </section>
+
+          {/* 3. GitLabs 4-Level Breakdown */}
+          <section className="brutal-card pf-section-card">
+            <div className="pf-section-head">
+              <div>
+                <h2>GitLabs Skill Levels</h2>
+                <p>Hands-on team simulation progress across all 4 tiers.</p>
+              </div>
+              <a href="/arena" className="brutal-btn brutal-btn-secondary pf-sm-btn">
+                <span>Open GitLabs</span>
+                <ArrowRight size={14} strokeWidth={2.5} />
+              </a>
+            </div>
+
+            <div className="pf-levels-grid">
+              {stats.levelBreakdown.map((lvl) => (
+                <div key={lvl.id} className="pf-level-item">
+                  <div className="pf-level-top">
+                    <span className="pf-level-title">{lvl.title}</span>
+                    <span className="pf-level-count">
+                      {lvl.solved}/{lvl.total}
+                    </span>
+                  </div>
+                  <div className="pf-progress-track">
+                    <div className="pf-progress-fill" style={{ width: `${lvl.pct}%` }} />
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-        )}
-      </section>
+
+            {stats.solvedList.length > 0 && (
+              <div className="pf-solved-wrap">
+                <div className="pf-solved-label">Solved GitLabs Challenges ({stats.solvedList.length})</div>
+                <div className="pf-solved-pills">
+                  {stats.solvedList.map((ch) => (
+                    <a key={ch.id} href="/arena" className="pf-solved-pill">
+                      <CheckCircle2 size={13} strokeWidth={2.5} style={{ color: '#16a34a' }} />
+                      <span>
+                        {ch.code} · {ch.title}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 4. Course Topics & Lesson Quiz Scores */}
+          <section className="brutal-card pf-section-card">
+            <div className="pf-section-head">
+              <div>
+                <h2>Git &amp; GitHub Course Roadmap</h2>
+                <p>Studied lessons and Git Labs quiz scores.</p>
+              </div>
+            </div>
+
+            <div className="pf-topics-grid">
+              {topics.map((topic) => {
+                const isStudied = completedSlugs.includes(topic.slug);
+                const lessonData = practiceByLesson[topic.slug];
+                const answers = Object.values(lessonData?.answers || {});
+                const correct = answers.filter((a) => a && a.isCorrect).length;
+                const totalAttempted = answers.length;
+
+                return (
+                  <a
+                    key={topic.slug}
+                    href={`/topics/${topic.slug}`}
+                    className={`pf-topic-row ${isStudied ? 'is-studied' : ''}`}
+                  >
+                    <div className="pf-topic-left">
+                      <span className="pf-topic-num">{String(topic.number).padStart(2, '0')}</span>
+                      <span className="pf-topic-title">{topic.title}</span>
+                    </div>
+
+                    <div className="pf-topic-badges">
+                      {totalAttempted > 0 && <span className="pf-score-badge">{correct}/8</span>}
+                      {isStudied ? (
+                        <span className="pf-status-badge is-done">
+                          <CheckCircle2 size={13} strokeWidth={2.6} />
+                          <span>Studied</span>
+                        </span>
+                      ) : (
+                        <span className="pf-status-badge">Pending</span>
+                      )}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
         </>
       )}
 
       {activeTab === 'solutions' && (
-      <section className="brutal-card pf-section-card">
-        <div className="pf-section-head">
-          <div>
-            <h2>Last Solutions</h2>
-            <p>Your recent GitLabs challenge submissions, exact commands, and quiz results.</p>
+        <section className="brutal-card pf-section-card">
+          <div className="pf-section-head">
+            <div>
+              <h2>Last Solutions</h2>
+              <p>Recent GitLabs challenge submissions, submitted commands, and quiz results.</p>
+            </div>
           </div>
-        </div>
 
-        {stats.recentSolutions.length === 0 && stats.recentQuizzes.length === 0 ? (
-          <div className="pf-empty-solutions">
-            <p>No submissions yet. Solve a GitLabs challenge or lesson quiz to see your history here.</p>
-            <a href="/arena" className="brutal-btn brutal-btn-primary pf-sm-btn">
-              <span>Start Challenge #01</span>
-              <ArrowRight size={14} strokeWidth={2.5} />
-            </a>
-          </div>
-        ) : (
-          <div className="pf-solutions-list">
-            {stats.recentSolutions.map((sol) => {
-              const isOpen = expandedSol === sol.id;
-              return (
-                <div key={sol.id} className="pf-solution-card">
-                  <button
-                    type="button"
-                    className="pf-solution-header"
-                    onClick={() => setExpandedSol(isOpen ? null : sol.id)}
-                  >
-                    <div className="pf-solution-title-wrap">
-                      <span className="pf-topic-num">{sol.code}</span>
-                      <span className="pf-solution-title">{sol.title}</span>
-                      <span className="pf-solution-lvl">Level {sol.level}</span>
-                    </div>
+          {stats.recentSolutions.length === 0 && stats.recentQuizzes.length === 0 ? (
+            <div className="pf-empty-solutions">
+              <p>No submissions yet.</p>
+              <a href="/arena" className="brutal-btn brutal-btn-primary pf-sm-btn">
+                <span>Start Challenge #01</span>
+                <ArrowRight size={14} strokeWidth={2.5} />
+              </a>
+            </div>
+          ) : (
+            <div className="pf-solutions-list">
+              {stats.recentSolutions.map((sol) => {
+                const isOpen = expandedSol === sol.id;
+                return (
+                  <div key={sol.id} className="pf-solution-card">
+                    <button
+                      type="button"
+                      className="pf-solution-header"
+                      onClick={() => setExpandedSol(isOpen ? null : sol.id)}
+                    >
+                      <div className="pf-solution-title-wrap">
+                        <span className="pf-topic-num">{sol.code}</span>
+                        <span className="pf-solution-title">{sol.title}</span>
+                        <span className="pf-solution-lvl">Level {sol.level}</span>
+                      </div>
 
-                    <div className="pf-solution-meta">
-                      {sol.updatedAt > 0 && (
-                        <span className="pf-solution-time">
-                          <Clock size={12} strokeWidth={2.3} />
-                          <span>
-                            {new Date(sol.updatedAt).toLocaleDateString(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                            })}
+                      <div className="pf-solution-meta">
+                        {sol.updatedAt > 0 && (
+                          <span className="pf-solution-time">
+                            <Clock size={12} strokeWidth={2.3} />
+                            <span>
+                              {new Date(sol.updatedAt).toLocaleDateString(undefined, {
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </span>
                           </span>
+                        )}
+                        <span className={`pf-verdict-badge ${sol.solved ? 'is-accepted' : 'is-partial'}`}>
+                          {sol.solved ? 'Accepted' : `${sol.completedSteps}/${sol.totalSteps} steps`}
                         </span>
-                      )}
-                      <span className={`pf-verdict-badge ${sol.solved ? 'is-accepted' : 'is-partial'}`}>
-                        {sol.solved
-                          ? 'Accepted'
-                          : `${sol.completedSteps}/${sol.totalSteps} steps`}
-                      </span>
-                      {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </div>
-                  </button>
+                        {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      </div>
+                    </button>
 
-                  {isOpen && sol.commands.length > 0 && (
+                    {isOpen && sol.commands.length > 0 && (
+                      <div className="pf-solution-body">
+                        <div className="pf-solution-terminal">
+                          {sol.commands.map((entry, cIdx) => (
+                            <div key={cIdx} className="pf-sol-cmd-row">
+                              <code className="pf-sol-cmd">
+                                <span className="pf-sol-prompt">$</span> {entry.command}
+                              </code>
+                              {entry.explanationAr && (
+                                <span className="pf-sol-note rtl-text">{entry.explanationAr}</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {stats.recentQuizzes.map((qz) => (
+                <div key={`qz-${qz.slug}`} className="pf-solution-card">
+                  <a href={`/topics/${qz.slug}`} className="pf-solution-header pf-quiz-link-row">
+                    <div className="pf-solution-title-wrap">
+                      <span className="pf-topic-num">{String(qz.number).padStart(2, '0')}</span>
+                      <span className="pf-solution-title">{qz.title} · Git Labs</span>
+                    </div>
+                    <div className="pf-solution-meta">
+                      <span className={`pf-verdict-badge ${qz.completed ? 'is-accepted' : 'is-partial'}`}>
+                        Score {qz.correct}/8
+                      </span>
+                      <ArrowRight size={14} strokeWidth={2.4} />
+                    </div>
+                  </a>
+                  {qz.commandAnswers.length > 0 && (
                     <div className="pf-solution-body">
                       <div className="pf-solution-terminal">
-                        {sol.commands.map((entry, cIdx) => (
-                          <div key={cIdx} className="pf-sol-cmd-row">
+                        {qz.commandAnswers.map((ca, i) => (
+                          <div key={i} className="pf-sol-cmd-row">
                             <code className="pf-sol-cmd">
-                              <span className="pf-sol-prompt">$</span> {entry.command}
+                              <span className="pf-sol-prompt">$</span> {ca.cmd}
                             </code>
-                            {entry.explanationAr && (
-                              <span className="pf-sol-note rtl-text">{entry.explanationAr}</span>
-                            )}
+                            <span className={`pf-sol-mini-verdict ${ca.isCorrect ? 'is-ok' : 'is-err'}`}>
+                              {ca.isCorrect ? '✓ Correct' : '✗ Wrong'}
+                            </span>
                           </div>
                         ))}
                       </div>
                     </div>
                   )}
                 </div>
-              );
-            })}
-
-            {stats.recentQuizzes.map((qz) => (
-              <div key={`qz-${qz.slug}`} className="pf-solution-card">
-                <a href={`/topics/${qz.slug}`} className="pf-solution-header pf-quiz-link-row">
-                  <div className="pf-solution-title-wrap">
-                    <span className="pf-topic-num">{String(qz.number).padStart(2, '0')}</span>
-                    <span className="pf-solution-title">{qz.title} · Git Labs</span>
-                  </div>
-                  <div className="pf-solution-meta">
-                    <span className={`pf-verdict-badge ${qz.completed ? 'is-accepted' : 'is-partial'}`}>
-                      Score {qz.correct}/8
-                    </span>
-                    <ArrowRight size={14} strokeWidth={2.4} />
-                  </div>
-                </a>
-                {qz.commandAnswers.length > 0 && (
-                  <div className="pf-solution-body">
-                    <div className="pf-solution-terminal">
-                      {qz.commandAnswers.map((ca, i) => (
-                        <div key={i} className="pf-sol-cmd-row">
-                          <code className="pf-sol-cmd">
-                            <span className="pf-sol-prompt">$</span> {ca.cmd}
-                          </code>
-                          <span className={`pf-sol-mini-verdict ${ca.isCorrect ? 'is-ok' : 'is-err'}`}>
-                            {ca.isCorrect ? '✓ Correct' : '✗ Wrong'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
-      {activeTab === 'progress' && (
-      <section className="brutal-card pf-section-card">
-        <div className="pf-section-head">
-          <div>
-            <h2>Git &amp; GitHub Course Roadmap</h2>
-            <p>Every lesson you have studied along with your Git Labs quiz score.</p>
-          </div>
-        </div>
-
-        <div className="pf-topics-grid">
-          {topics.map((topic) => {
-            const isStudied = completedSlugs.includes(topic.slug);
-            const lessonData = practiceByLesson[topic.slug];
-            const answers = Object.values(lessonData?.answers || {});
-            const correct = answers.filter((a) => a && a.isCorrect).length;
-            const totalAttempted = answers.length;
-
-            return (
-              <a
-                key={topic.slug}
-                href={`/topics/${topic.slug}`}
-                className={`pf-topic-row ${isStudied ? 'is-studied' : ''}`}
-              >
-                <div className="pf-topic-left">
-                  <span className="pf-topic-num">{String(topic.number).padStart(2, '0')}</span>
-                  <span className="pf-topic-title">{topic.title}</span>
-                </div>
-
-                <div className="pf-topic-badges">
-                  {totalAttempted > 0 && (
-                    <span className="pf-score-badge">
-                      {correct}/8
-                    </span>
-                  )}
-                  {isStudied ? (
-                    <span className="pf-status-badge is-done">
-                      <CheckCircle2 size={13} strokeWidth={2.6} />
-                      <span>Studied</span>
-                    </span>
-                  ) : (
-                    <span className="pf-status-badge">Pending</span>
-                  )}
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </section>
+      {isOwner && (
+        <AvatarCropModal
+          open={cropOpen}
+          onClose={() => setCropOpen(false)}
+          initialImage={avatarUrl}
+        />
       )}
     </div>
   );
