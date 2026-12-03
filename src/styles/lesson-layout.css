@@ -20,8 +20,8 @@
 
 @media (min-width: 1120px) {
   .lesson-shell {
-    grid-template-columns: 246px minmax(0, 1fr) 252px;
-    gap: 1.5rem;
+    grid-template-columns: 238px minmax(0, 1fr) 242px;
+    gap: 1.35rem;
     padding: 1.25rem 1.5rem 3.5rem;
   }
 }
@@ -81,20 +81,29 @@
 @media (min-width: 1120px) {
   .ls-aside {
     position: sticky;
-    top: calc(var(--nav-height) + 1rem);
+    top: calc(var(--nav-height) + 1.25rem);
     bottom: auto;
     width: 100%;
     padding: 0;
     background-color: transparent;
     transform: none;
-    max-height: calc(100vh - var(--nav-height) - 2rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    max-height: none;
+    overflow-y: visible;
     z-index: 10;
   }
 
   .ls-backdrop {
     display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .ls-aside {
+    top: calc(var(--nav-height) + 1rem);
+    max-height: calc(100vh - var(--nav-height) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 4px 4px 0;
   }
 }
 
@@ -315,11 +324,17 @@
 @media (min-width: 1120px) {
   .us-aside {
     position: sticky;
+    top: calc(var(--nav-height) + 1.25rem);
+  }
+}
+
+@media (min-width: 1600px) {
+  .us-aside {
     top: calc(var(--nav-height) + 1rem);
     max-height: calc(100vh - var(--nav-height) - 2rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-bottom: 0.25rem;
+    padding: 0 4px 4px 0;
   }
 }
 
