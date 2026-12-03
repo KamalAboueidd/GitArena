@@ -5,6 +5,7 @@ import LearningSidebar from '../../components/LearningSidebar';
 import UtilitySidebar from '../../components/UtilitySidebar';
 import TopicIllustration from '../../components/TopicIllustration.astro';
 import VisualDiagram from '../../components/VisualDiagram.astro';
+import GitInstallGuide from '../../components/GitInstallGuide.astro';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
 import PracticeLab from '../../components/practice/PracticeLab';
@@ -99,6 +100,8 @@ const tables = topic.sections.filter((s) => s.table);
 
           <TopicIllustration number={topic.number} slug={topic.slug} />
         </header>
+
+        {topic.slug === 'git-installation-and-setup' && <GitInstallGuide />}
 
         <!-- Why Use It? Callout (ليه نستخدمه؟) -->
         {ar && (
