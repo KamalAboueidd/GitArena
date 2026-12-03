@@ -140,13 +140,6 @@ export default function UtilitySidebar({
             )}
           </button>
 
-          {nextTopic && (
-            <a href={`/topics/${nextTopic.slug}`} className="us-next-link">
-              <span>Next: {nextTopic.title}</span>
-              <ArrowRight size={14} strokeWidth={2.5} />
-            </a>
-          )}
-
           {!auth.authenticated && (
             <button
               type="button"
@@ -158,6 +151,13 @@ export default function UtilitySidebar({
               <Cloud size={13} strokeWidth={2.4} />
               <span>Sign in to save progress &amp; scores</span>
             </button>
+          )}
+
+          {nextTopic && (
+            <a href={`/topics/${nextTopic.slug}`} className="us-next-link">
+              <span>Next: {nextTopic.title}</span>
+              <ArrowRight size={14} strokeWidth={2.5} />
+            </a>
           )}
         </div>
       </div>

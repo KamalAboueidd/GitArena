@@ -1485,6 +1485,17 @@ code, pre, kbd {
   gap: 1.35rem;
 }
 
+.pf-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.pf-tab-btn {
+  padding: 0.48rem 0.95rem;
+  font-size: 0.85rem;
+}
+
 .pf-hero-card {
   padding: 1.5rem;
   display: grid;

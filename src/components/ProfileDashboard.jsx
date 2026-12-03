@@ -58,6 +58,7 @@ export default function ProfileDashboard({ topics = [] }) {
   const [practiceByLesson, setPracticeByLesson] = useState({});
   const [arenaState, setArenaState] = useState({ challenges: {} });
   const [noteCount, setNoteCount] = useState(0);
+  const [activeTab, setActiveTab] = useState('progress'); // 'progress' | 'solutions'
   const [expandedSol, setExpandedSol] = useState(null);
 
   useEffect(() => {
@@ -297,6 +298,34 @@ export default function ProfileDashboard({ topics = [] }) {
         </div>
       </section>
 
+      {/* 1.5 Profile View Switcher Tabs */}
+      <div className="pf-tabs-bar" role="tablist" aria-label="Profile sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'progress'}
+          className={`brutal-btn pf-tab-btn ${activeTab === 'progress' ? 'brutal-btn-primary' : ''}`}
+          onClick={() => setActiveTab('progress')}
+        >
+          <BookOpen size={15} strokeWidth={2.4} />
+          <span>Course Progress</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'solutions'}
+          className={`brutal-btn pf-tab-btn ${activeTab === 'solutions' ? 'brutal-btn-primary' : ''}`}
+          onClick={() => setActiveTab('solutions')}
+        >
+          <Terminal size={15} strokeWidth={2.4} />
+          <span>
+            Last Solutions ({stats.recentSolutions.length + stats.recentQuizzes.length})
+          </span>
+        </button>
+      </div>
+
+      {activeTab === 'progress' && (
+        <>
       {/* 2. Summary Stats Row */}
       <section className="pf-stats-grid">
         <div className="brutal-card pf-stat-card">
@@ -388,8 +417,10 @@ export default function ProfileDashboard({ topics = [] }) {
           </div>
         )}
       </section>
+        </>
+      )}
 
-      {/* 3.5 Last Solutions (Codeforces / LeetCode style submission history) */}
+      {activeTab === 'solutions' && (
       <section className="brutal-card pf-section-card">
         <div className="pf-section-head">
           <div>
@@ -408,14 +439,14 @@ export default function ProfileDashboard({ topics = [] }) {
           </div>
         ) : (
           <div className="pf-solutions-list">
-            {stats.recentSolutions.map((sol, idx) => {
-              const isOpen = expandedSol === sol.id || (expandedSol === null && idx === 0);
+            {stats.recentSolutions.map((sol) => {
+              const isOpen = expandedSol === sol.id;
               return (
                 <div key={sol.id} className="pf-solution-card">
                   <button
                     type="button"
                     className="pf-solution-header"
-                    onClick={() => setExpandedSol(isOpen ? '__none__' : sol.id)}
+                    onClick={() => setExpandedSol(isOpen ? null : sol.id)}
                   >
                     <div className="pf-solution-title-wrap">
                       <span className="pf-topic-num">{sol.code}</span>
@@ -499,8 +530,9 @@ export default function ProfileDashboard({ topics = [] }) {
           </div>
         )}
       </section>
+      )}
 
-      {/* 4. Course Topics & Lesson Quiz Scores */}
+      {activeTab === 'progress' && (
       <section className="brutal-card pf-section-card">
         <div className="pf-section-head">
           <div>
@@ -548,6 +580,7 @@ export default function ProfileDashboard({ topics = [] }) {
           })}
         </div>
       </section>
+      )}
     </div>
   );
 }

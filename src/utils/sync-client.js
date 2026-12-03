@@ -23,6 +23,7 @@ let currentAuthState = {
 let syncTimer = null;
 let listenersBound = false;
 let isApplyingSnapshot = false;
+let localMutationSeq = 0;
 
 export function getAuthState() {
   return currentAuthState;
@@ -84,6 +85,7 @@ function applyServerSnapshot(snapshot) {
 
 export async function syncWithCloud(syncMode = 'merge') {
   if (typeof window === 'undefined') return null;
+  const startSeq = localMutationSeq;
   setAuthState({ syncing: true });
   try {
     const payload = {
@@ -112,7 +114,12 @@ export async function syncWithCloud(syncMode = 'merge') {
 
     const data = await res.json();
     if (data?.ok) {
-      applyServerSnapshot(data);
+      if (localMutationSeq === startSeq) {
+        applyServerSnapshot(data);
+      } else {
+        // Local state mutated while request was in flight; push newer local state
+        setTimeout(() => syncWithCloud('replace'), 50);
+      }
       setAuthState({
         checked: true,
         authenticated: true,
@@ -131,7 +138,9 @@ export async function syncWithCloud(syncMode = 'merge') {
 }
 
 export function scheduleBackgroundSync(immediate = false) {
-  if (typeof window === 'undefined' || !currentAuthState.authenticated || isApplyingSnapshot) return;
+  if (typeof window === 'undefined' || isApplyingSnapshot) return;
+  localMutationSeq += 1;
+  if (!currentAuthState.authenticated) return;
   if (syncTimer) clearTimeout(syncTimer);
   if (immediate) {
     syncWithCloud('replace');
