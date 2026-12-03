@@ -67,6 +67,7 @@ export default function NotesHub({ topics = [] }) {
   const [draftImage, setDraftImage] = useState('');
   const [draftColor, setDraftColor] = useState('default');
   const [draftTopic, setDraftTopic] = useState('general');
+  const [draftError, setDraftError] = useState('');
   const [importError, setImportError] = useState('');
   const [lightboxImg, setLightboxImg] = useState('');
 
@@ -143,6 +144,7 @@ export default function NotesHub({ topics = [] }) {
     setDraftImage('');
     setDraftColor('default');
     setDraftTopic(topicFilter !== 'all' ? topicFilter : 'general');
+    setDraftError('');
     setIsComposing(true);
   }
 
@@ -153,6 +155,7 @@ export default function NotesHub({ topics = [] }) {
     setDraftImage(note.imageData || '');
     setDraftColor(note.color || 'default');
     setDraftTopic(note.topicSlug || 'general');
+    setDraftError('');
     setIsComposing(true);
   }
 
@@ -168,7 +171,11 @@ export default function NotesHub({ topics = [] }) {
 
   function handleSaveDraft(e) {
     e.preventDefault();
-    if (!draftTitle.trim() && !draftContent.trim() && !draftImage) return;
+    if (!draftTitle.trim() && !draftContent.trim() && !draftImage) {
+      setDraftError('Please write a title, a note, or attach an image before saving.');
+      return;
+    }
+    setDraftError('');
     if (editingId) {
       updateNote(editingId, {
         title: draftTitle.trim() || 'Untitled Note',
@@ -343,7 +350,10 @@ export default function NotesHub({ topics = [] }) {
           <input
             type="text"
             value={draftTitle}
-            onChange={(e) => setDraftTitle(e.target.value)}
+            onChange={(e) => {
+              setDraftTitle(e.target.value);
+              if (draftError) setDraftError('');
+            }}
             placeholder="Note title..."
             className="kn-editor-title"
             autoFocus
@@ -351,7 +361,10 @@ export default function NotesHub({ topics = [] }) {
           <textarea
             rows={5}
             value={draftContent}
-            onChange={(e) => setDraftContent(e.target.value)}
+            onChange={(e) => {
+              setDraftContent(e.target.value);
+              if (draftError) setDraftError('');
+            }}
             onPaste={(e) => {
               const item = Array.from(e.clipboardData?.items || []).find((i) =>
                 i.type.startsWith('image/')
@@ -389,6 +402,7 @@ export default function NotesHub({ topics = [] }) {
               options={editorTopicOptions}
               ariaLabel="Select topic"
               compact
+              dropUp
             />
 
             <div className="kn-editor-tools">
@@ -434,6 +448,7 @@ export default function NotesHub({ topics = [] }) {
               onClick={() => {
                 setIsComposing(false);
                 setEditingId(null);
+                setDraftError('');
               }}
             >
               Cancel
@@ -443,6 +458,7 @@ export default function NotesHub({ topics = [] }) {
               <span>Save Note</span>
             </button>
           </div>
+          {draftError && <p className="kn-draft-error">{draftError}</p>}
         </form>
       )}
 

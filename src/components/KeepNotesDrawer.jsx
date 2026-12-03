@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Cloud,
-  Download,
   ExternalLink,
   ImagePlus,
   Pencil,
@@ -18,7 +17,6 @@ import {
   compressNoteImage,
   createNote,
   deleteNote,
-  exportNotesAsMarkdown,
   loadNotes,
   NOTES_EVENT,
   NOTES_OPEN_EVENT,
@@ -68,6 +66,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
   const [draftImage, setDraftImage] = useState('');
   const [draftColor, setDraftColor] = useState('default');
   const [draftTopic, setDraftTopic] = useState('general');
+  const [draftError, setDraftError] = useState('');
   const [lightboxImg, setLightboxImg] = useState('');
   const imgInputRef = useRef(null);
 
@@ -151,6 +150,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
     setDraftImage('');
     setDraftColor('default');
     setDraftTopic(currentSlug || 'general');
+    setDraftError('');
     setIsComposing(true);
   }
 
@@ -161,6 +161,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
     setDraftImage(note.imageData || '');
     setDraftColor(note.color || 'default');
     setDraftTopic(note.topicSlug || 'general');
+    setDraftError('');
     setIsComposing(true);
   }
 
@@ -176,7 +177,11 @@ export default function KeepNotesDrawer({ topics = [] }) {
 
   function handleSaveDraft(e) {
     e.preventDefault();
-    if (!draftTitle.trim() && !draftContent.trim() && !draftImage) return;
+    if (!draftTitle.trim() && !draftContent.trim() && !draftImage) {
+      setDraftError('Please write a title, a note, or attach an image before saving.');
+      return;
+    }
+    setDraftError('');
     if (editingId) {
       updateNote(editingId, {
         title: draftTitle.trim() || 'Untitled Note',
@@ -196,17 +201,6 @@ export default function KeepNotesDrawer({ topics = [] }) {
     }
     setIsComposing(false);
     setEditingId(null);
-  }
-
-  function handleExportMarkdown() {
-    const md = exportNotesAsMarkdown(notes, topicTitlesMap);
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'gitarena-keep-notes.md';
-    a.click();
-    URL.revokeObjectURL(url);
   }
 
   if (!open) return null;
@@ -230,15 +224,6 @@ export default function KeepNotesDrawer({ topics = [] }) {
           </div>
 
           <div className="kn-header-actions">
-            <button
-              type="button"
-              className="kn-icon-btn"
-              onClick={handleExportMarkdown}
-              title="Export all notes as Markdown"
-              aria-label="Export Markdown"
-            >
-              <Download size={15} strokeWidth={2.4} />
-            </button>
             <a
               href="/notes"
               className="kn-icon-btn"
@@ -305,7 +290,10 @@ export default function KeepNotesDrawer({ topics = [] }) {
               <input
                 type="text"
                 value={draftTitle}
-                onChange={(e) => setDraftTitle(e.target.value)}
+                onChange={(e) => {
+                  setDraftTitle(e.target.value);
+                  if (draftError) setDraftError('');
+                }}
                 placeholder="Note title..."
                 className="kn-editor-title"
                 autoFocus
@@ -313,7 +301,10 @@ export default function KeepNotesDrawer({ topics = [] }) {
               <textarea
                 rows={4}
                 value={draftContent}
-                onChange={(e) => setDraftContent(e.target.value)}
+                onChange={(e) => {
+                  setDraftContent(e.target.value);
+                  if (draftError) setDraftError('');
+                }}
                 onPaste={(e) => {
                   const item = Array.from(e.clipboardData?.items || []).find((i) =>
                     i.type.startsWith('image/')
@@ -398,6 +389,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
                   onClick={() => {
                     setIsComposing(false);
                     setEditingId(null);
+                    setDraftError('');
                   }}
                 >
                   Cancel
@@ -407,6 +399,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
                   <span>Save</span>
                 </button>
               </div>
+              {draftError && <p className="kn-draft-error">{draftError}</p>}
             </form>
           )}
 

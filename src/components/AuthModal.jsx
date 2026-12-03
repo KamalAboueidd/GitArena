@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Cloud, LogOut, Mail, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import {
   AUTH_EVENT,
@@ -20,6 +20,7 @@ export default function AuthModal() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const otpRefs = useRef([]);
 
   useEffect(() => {
     setAuth(getAuthState());
@@ -273,21 +274,66 @@ export default function AuthModal() {
                 <span>{info}</span>
               </div>
 
-              <label className="ga-field-label" htmlFor="ga-auth-otp-input">
+              <label className="ga-field-label" htmlFor="ga-auth-otp-0">
                 6-Digit Verification Code
               </label>
-              <input
-                id="ga-auth-otp-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                autoFocus
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                className="ga-otp-input"
-              />
+              <div
+                className="ga-otp-cards"
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                  if (!pasted) return;
+                  e.preventDefault();
+                  setCode(pasted);
+                  const focusIdx = Math.min(pasted.length, 5);
+                  otpRefs.current[focusIdx]?.focus();
+                }}
+              >
+                {[0, 1, 2, 3, 4, 5].map((idx) => {
+                  const digit = code[idx] || '';
+                  return (
+                    <input
+                      key={idx}
+                      id={`ga-auth-otp-${idx}`}
+                      ref={(el) => {
+                        otpRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      maxLength={1}
+                      autoFocus={idx === 0}
+                      value={digit}
+                      aria-label={`Digit ${idx + 1}`}
+                      className={`ga-otp-card ${digit ? 'is-filled' : ''}`}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '').slice(-1);
+                        const chars = Array.from({ length: 6 }, (_, i) => code[i] || '');
+                        chars[idx] = val;
+                        const next = chars.join('').slice(0, 6);
+                        setCode(next);
+                        if (val && idx < 5) {
+                          otpRefs.current[idx + 1]?.focus();
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Backspace' && !digit && idx > 0) {
+                          e.preventDefault();
+                          const chars = Array.from({ length: 6 }, (_, i) => code[i] || '');
+                          chars[idx - 1] = '';
+                          setCode(chars.join(''));
+                          otpRefs.current[idx - 1]?.focus();
+                        } else if (e.key === 'ArrowLeft' && idx > 0) {
+                          e.preventDefault();
+                          otpRefs.current[idx - 1]?.focus();
+                        } else if (e.key === 'ArrowRight' && idx < 5) {
+                          e.preventDefault();
+                          otpRefs.current[idx + 1]?.focus();
+                        }
+                      }}
+                    />
+                  );
+                })}
+              </div>
 
               {error && <div className="ga-form-error">{error}</div>}
 

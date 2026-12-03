@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileDashboard from '../components/ProfileDashboard';
+import { ALL_TOPICS } from '../data/topics';
+
+const topics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+}));
+---
+
+<BaseLayout
+  title="Profile & Rank"
+  description="Your GitArena learning profile — track course progress, Git Labs quiz scores, and GitLabs rank."
+>
+  <ProfileDashboard client:load topics={topics} />
+</BaseLayout>

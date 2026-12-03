@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, StickyNote, User } from 'lucide-react';
+import { StickyNote, User } from 'lucide-react';
 import AuthModal from './AuthModal';
 import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
@@ -25,6 +25,10 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
     };
   }, []);
 
+  const email = auth.user?.email || '';
+  const handle = email ? email.split('@')[0] : '';
+  const initial = handle ? handle[0].toUpperCase() : 'U';
+
   return (
     <>
       {!hideNotesButton && (
@@ -40,27 +44,30 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
         </button>
       )}
 
-      <button
-        type="button"
-        className={`brutal-btn github-nav-btn ga-nav-account-btn ${
-          auth.authenticated ? 'is-signed-in' : ''
-        }`}
-        onClick={() => openAuthModal()}
-        aria-label={auth.authenticated ? `Signed in as ${auth.user?.email}` : 'Sign in to sync'}
-        title={auth.authenticated ? `Synced: ${auth.user?.email}` : 'Sign in with Email to Sync'}
-      >
-        {auth.authenticated ? (
-          <>
-            <Cloud size={17} strokeWidth={2.4} style={{ color: '#16a34a' }} />
-            <span className="ga-nav-account-label">Synced</span>
-          </>
-        ) : (
-          <>
-            <User size={17} strokeWidth={2.4} />
-            <span className="ga-nav-account-label">Sign in</span>
-          </>
-        )}
-      </button>
+      {auth.authenticated && auth.user ? (
+        <a
+          href="/profile"
+          className="brutal-btn github-nav-btn ga-nav-user-pill"
+          aria-label={`Open profile for ${email}`}
+          title={`Profile · ${email}`}
+        >
+          <span className="ga-nav-avatar" aria-hidden="true">
+            {initial}
+          </span>
+          <span className="ga-nav-user-handle">{handle}</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="brutal-btn github-nav-btn ga-nav-account-btn"
+          onClick={() => openAuthModal()}
+          aria-label="Sign in to sync"
+          title="Sign in to save progress & notes"
+        >
+          <User size={17} strokeWidth={2.4} />
+          <span className="ga-nav-account-label">Sign in</span>
+        </button>
+      )}
 
       <KeepNotesDrawer topics={topics} />
       <AuthModal />

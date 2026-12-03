@@ -7,6 +7,7 @@ export default function TopicDropdown({
   options = [],
   ariaLabel = 'Select option',
   compact = false,
+  dropUp = false,
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -32,7 +33,12 @@ export default function TopicDropdown({
   const selected = options.find((opt) => opt.value === value) || options[0];
 
   return (
-    <div ref={rootRef} className={`kn-dd ${compact ? 'is-compact' : ''} ${open ? 'is-open' : ''}`}>
+    <div
+      ref={rootRef}
+      className={`kn-dd ${compact ? 'is-compact' : ''} ${dropUp ? 'is-dropup' : ''} ${
+        open ? 'is-open' : ''
+      }`}
+    >
       <button
         type="button"
         className="kn-dd-trigger"
