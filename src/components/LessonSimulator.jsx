@@ -1,49 +1,92 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
 export default function LessonSimulator({ simulation }) {
   const [stepIdx, setStepIdx] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  if (!simulation || !Array.isArray(simulation.steps) || simulation.steps.length === 0) {
+  const steps = simulation?.steps || [];
+
+  useEffect(() => {
+    if (!isPlaying || steps.length <= 1) return;
+    const timer = setInterval(() => {
+      setStepIdx((prev) => {
+        if (prev >= steps.length - 1) {
+          setIsPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 1800);
+    return () => clearInterval(timer);
+  }, [isPlaying, steps.length]);
+
+  if (!simulation || steps.length === 0) {
     return null;
   }
 
-  const steps = simulation.steps;
   const current = steps[stepIdx] || steps[0];
+
+  function handlePlayToggle() {
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+    if (stepIdx >= steps.length - 1) {
+      setStepIdx(0);
+    }
+    setIsPlaying(true);
+  }
+
+  function handleReset() {
+    setIsPlaying(false);
+    setStepIdx(0);
+  }
 
   return (
     <section className="brutal-card ls-sim-card" aria-label="Interactive Lesson Simulation">
       <div className="ls-sim-head">
-        <div className="ls-sim-title-wrap rtl-text">
-          <span className="ls-sim-badge">
-            <Play size={11} strokeWidth={2.8} />
-            <span>LIVE SIMULATION</span>
-          </span>
-          <h3 className="ls-sim-title">{simulation.titleAr}</h3>
-          <p className="ls-sim-scenario">{simulation.scenarioAr}</p>
+        <div className="ls-sim-top-bar">
+          <button
+            type="button"
+            className={`brutal-btn ls-sim-play-btn ${isPlaying ? 'is-playing' : ''}`}
+            onClick={handlePlayToggle}
+            title={isPlaying ? 'إيقاف التشغيل التلقائي' : 'تشغيل المحاكاة تلقائياً'}
+          >
+            {isPlaying ? <Pause size={12} strokeWidth={2.7} /> : <Play size={12} strokeWidth={2.7} />}
+            <span>{isPlaying ? 'PAUSE SIMULATION' : 'LIVE SIMULATION'}</span>
+          </button>
+
+          <div className="ls-sim-right-group rtl-text">
+            <h3 className="ls-sim-title">{simulation.titleAr}</h3>
+            <button
+              type="button"
+              className="brutal-btn ls-sim-reset-btn"
+              onClick={handleReset}
+              title="إعادة المحاكاة"
+              aria-label="Reset simulation"
+            >
+              <RotateCcw size={13} strokeWidth={2.5} />
+              <span>إعادة</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          className="brutal-btn ls-sim-reset-btn"
-          onClick={() => setStepIdx(0)}
-          title="إعادة المحاكاة"
-          aria-label="Reset simulation"
-        >
-          <RotateCcw size={13} strokeWidth={2.5} />
-          <span>إعادة</span>
-        </button>
+        <p className="ls-sim-scenario rtl-text">{simulation.scenarioAr}</p>
       </div>
 
-      {/* Step Selector Pills */}
-      <div className="ls-sim-steps-bar" role="tablist" aria-label="Simulation steps">
+      {/* Step Selector Pills (Strict L-to-R Order) */}
+      <div className="ls-sim-steps-bar" dir="ltr" role="tablist" aria-label="Simulation steps">
         {steps.map((s, idx) => (
           <button
             key={idx}
             type="button"
             role="tab"
             aria-selected={idx === stepIdx}
-            onClick={() => setStepIdx(idx)}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx(idx);
+            }}
             className={`ls-sim-step-pill ${idx === stepIdx ? 'is-active' : idx < stepIdx ? 'is-done' : ''}`}
           >
             <span className="ls-sim-step-num">{String(idx + 1).padStart(2, '0')}</span>
@@ -59,7 +102,7 @@ export default function LessonSimulator({ simulation }) {
           <code>{current.cmd}</code>
         </div>
 
-        <div className="ls-sim-stages">
+        <div className="ls-sim-stages" dir="ltr">
           {current.stages.map((st, i) => (
             <div key={i} className={`ls-sim-stage is-${st.status}`}>
               <div className="ls-sim-stage-name">{st.name}</div>
@@ -70,15 +113,18 @@ export default function LessonSimulator({ simulation }) {
 
         <p className="ls-sim-explain rtl-text">{current.explainAr}</p>
 
-        <div className="ls-sim-nav">
+        <div className="ls-sim-nav" dir="ltr">
           <button
             type="button"
             className="brutal-btn ls-sim-nav-btn"
             disabled={stepIdx === 0}
-            onClick={() => setStepIdx((p) => Math.max(0, p - 1))}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx((p) => Math.max(0, p - 1));
+            }}
           >
             <ChevronLeft size={15} strokeWidth={2.5} />
-            <span>الخطوة السابقة</span>
+            <span>السابق</span>
           </button>
 
           <span className="ls-sim-counter">
@@ -89,9 +135,12 @@ export default function LessonSimulator({ simulation }) {
             type="button"
             className="brutal-btn brutal-btn-primary ls-sim-nav-btn"
             disabled={stepIdx === steps.length - 1}
-            onClick={() => setStepIdx((p) => Math.min(steps.length - 1, p + 1))}
+            onClick={() => {
+              setIsPlaying(false);
+              setStepIdx((p) => Math.min(steps.length - 1, p + 1));
+            }}
           >
-            <span>الخطوة التالية</span>
+            <span>التالي</span>
             <ChevronRight size={15} strokeWidth={2.5} />
           </button>
         </div>
