@@ -1,3 +1,5 @@
+import { env } from 'cloudflare:workers';
+
 export const SESSION_COOKIE_NAME = 'gitarena_session';
 export const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 export const OTP_COOLDOWN_MS = 60 * 1000; // 60 seconds rate limit
@@ -85,12 +87,12 @@ export function buildClearSessionCookie(isSecure = true) {
   return parts.join('; ');
 }
 
-export function getDb(locals) {
-  return locals?.runtime?.env?.DB || null;
+export function getDb(_locals) {
+  return env?.DB || null;
 }
 
-export function getEnv(locals, key, fallback = '') {
-  return locals?.runtime?.env?.[key] ?? process.env?.[key] ?? fallback;
+export function getEnv(_locals, key, fallback = '') {
+  return env?.[key] ?? process.env?.[key] ?? fallback;
 }
 
 export async function getAuthenticatedUser(request, locals) {
