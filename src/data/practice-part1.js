@@ -92,7 +92,7 @@ export const PRACTICE_PART_1 = {
     {
       id: 'l02-q1',
       type: 'write-command',
-      promptAr: 'اكتب الأمر اللي بيخليك تعرف رقم نسخة Git المتثبتة على جهازك.',
+      promptAr: 'كمال لسه منزّل Git على اللابتوب وعايز يتأكد إنه اتثبت صح ويعرف رقم النسخة. اكتب الأمر:',
       acceptedAnswers: ['git --version'],
       commonMistakes: [
         { pattern: '^-v$', feedbackAr: 'لازم تبدأ بكلمة git الأول: git --version' },
@@ -103,7 +103,7 @@ export const PRACTICE_PART_1 = {
     {
       id: 'l02-q2',
       type: 'complete-command',
-      promptAr: 'كمّل الأمر ده عشان تضبط اسمك بشكل Global في Git (استخدم أي اسم بين علامات تنصيص):',
+      promptAr: 'كمال عايز يسجل اسمه في Git بشكل Global عشان يظهر في كل الـ Commits. كمّل الكلمة الناقصة في الأمر:',
       template: 'git ______ --global user.name "Kamal"',
       acceptedAnswers: ['git config --global user.name "Kamal"'],
       hintAr: 'الكلمة الناقصة هي config.',

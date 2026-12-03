@@ -7,8 +7,14 @@ export default function CommandInput({
   onClear,
   brokenCommand,
   template,
-  placeholder = 'Type the Git command here...',
+  placeholder,
 }) {
+  const isTemplateFill = Boolean(template && /_{2,}/.test(template));
+  const resolvedPlaceholder =
+    placeholder ||
+    (isTemplateFill
+      ? 'اكتب الكلمة الناقصة بس (أو الأمر كامل)...'
+      : 'Type the Git command here...');
   const handleFormSubmit = (e) => {
     e.preventDefault();
     onSubmit();
@@ -37,7 +43,7 @@ export default function CommandInput({
             type="text"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             className="pl-cmd-input"
             autoComplete="off"
             autoCapitalize="none"

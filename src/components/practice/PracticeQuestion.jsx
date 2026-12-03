@@ -46,21 +46,22 @@ export default function PracticeQuestion({
   };
 
   const handleCommandSubmit = () => {
-    const result = validateCommandAnswer(typedValue, question);
+    let candidateInput = typedValue.trim();
+    if (
+      question.template &&
+      /_{2,}/.test(question.template) &&
+      candidateInput &&
+      !candidateInput.toLowerCase().startsWith('git ')
+    ) {
+      candidateInput = question.template.replace(/_{2,}/, candidateInput);
+    }
+    const result = validateCommandAnswer(candidateInput, question);
     onSaveAnswer(question.id, {
       value: typedValue,
       isCorrect: result.isCorrect,
       message: result.message,
       detail: result.detail,
       attempts: (savedAnswer?.attempts || 0) + 1,
-      revealed: savedAnswer?.revealed || false,
-    });
-  };
-
-  const handleReveal = () => {
-    onSaveAnswer(question.id, {
-      ...(savedAnswer || { value: typedValue, isCorrect: false, attempts: 1 }),
-      revealed: true,
     });
   };
 
@@ -97,9 +98,7 @@ export default function PracticeQuestion({
       <PracticeFeedback
         answerState={savedAnswer}
         hintAr={question.hintAr}
-        correctCommand={isCommandType ? question.acceptedAnswers?.[0] : null}
-        revealed={Boolean(savedAnswer?.revealed)}
-        onReveal={handleReveal}
+        hasCommandInput={isCommandType}
       />
     </div>
   );

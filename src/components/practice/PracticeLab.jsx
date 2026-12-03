@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Cloud, Database, FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Cloud, Database, FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
 import PracticeProgress from './PracticeProgress';
 import PracticeQuestion from './PracticeQuestion';
-import PracticeResults from './PracticeResults';
 import {
   loadLessonPractice,
   resetAllPractice,
@@ -19,6 +18,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   const [confirmMode, setConfirmMode] = useState(null); // 'lesson' | 'all' | null
   const [auth, setAuth] = useState(getAuthState);
   const [showSkeleton, setShowSkeleton] = useState(true);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     setShowSkeleton(true);
@@ -72,9 +72,14 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
     setAnswers(nextAnswers);
     persistState(activeIndex, nextAnswers);
 
+    const wasDone = questions.every((q) => Boolean(answers[q.id]));
     const isDone = questions.every((q) => Boolean(nextAnswers[q.id]));
     if (isDone) {
       markTopicCompleted(slug);
+      if (!wasDone) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 2200);
+      }
     }
   };
 
@@ -179,14 +184,28 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
               </button>
             </div>
 
+            {showConfetti && (
+              <div className="pl-confetti-overlay" aria-hidden="true">
+                {Array.from({ length: 28 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="pl-confetti-piece"
+                    style={{
+                      left: `${(i * 3.6) % 98}%`,
+                      animationDelay: `${(i % 7) * 70}ms`,
+                      backgroundColor: ['#FF5A36', '#FFD166', '#16A34A', '#0284C7', '#111111'][i % 5],
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
             {allAnswered && (
               <>
-                <PracticeResults
-                  lessonTitle={lessonTitle}
-                  correctCount={correctCount}
-                  total={questions.length}
-                  onTryAgain={() => setConfirmMode('lesson')}
-                />
+                <div className="pl-completed-pill rtl-text">
+                  <CheckCircle2 size={16} strokeWidth={2.5} />
+                  <span>مكتمل — {correctCount}/{questions.length}</span>
+                </div>
                 {!auth.authenticated && (
                   <div className="pl-sync-cta">
                     <button
