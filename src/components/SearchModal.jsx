@@ -104,13 +104,8 @@ export default function SearchModal({ topics, commands }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="brutal-btn"
+        className="brutal-btn ga-search-trigger"
         aria-label="Search topics and commands"
-        style={{
-          padding: '0.5rem 0.85rem',
-          fontSize: '0.85rem',
-          gap: '0.6rem',
-        }}
       >
         <Search size={16} strokeWidth={2.5} />
         <span className="search-btn-text">Search</span>
