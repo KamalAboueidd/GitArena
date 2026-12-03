@@ -1,5 +1,6 @@
 ---
 import { ALL_TOPICS, getAllCommands } from '../data/topics';
+import { ARENA_CHALLENGES } from '../data/arena-challenges';
 import SearchModal from './SearchModal';
 import NavbarAppShell from './NavbarAppShell';
 
@@ -24,6 +25,12 @@ const searchableCommands = getAllCommands().map((c) => ({
   topicSlug: c.topicSlug,
   topicTitle: c.topicTitle,
   topicNumber: c.topicNumber,
+}));
+
+const noteChallenges = ARENA_CHALLENGES.map((c) => ({
+  id: c.id,
+  code: c.code,
+  title: c.title,
 }));
 ---
 
@@ -81,7 +88,7 @@ const searchableCommands = getAllCommands().map((c) => ({
           </a>
         </>
       )}
-      <NavbarAppShell client:load topics={searchableTopics} />
+      <NavbarAppShell client:load topics={searchableTopics} challenges={noteChallenges} />
       <a
         href="https://github.com/KamalAboueidd/GitArena"
         target="_blank"

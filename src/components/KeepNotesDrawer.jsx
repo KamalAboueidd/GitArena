@@ -51,7 +51,7 @@ function renderFormattedText(text) {
   });
 }
 
-export default function KeepNotesDrawer({ topics = [] }) {
+export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState([]);
   const [auth, setAuth] = useState(getAuthState);
@@ -73,18 +73,23 @@ export default function KeepNotesDrawer({ topics = [] }) {
   const topicTitlesMap = useMemo(() => {
     const map = {};
     for (const t of topics) map[t.slug] = `${String(t.number).padStart(2, '0')}. ${t.title}`;
+    for (const c of challenges) map[c.id] = `GitLabs #${c.code} · ${c.title}`;
     return map;
-  }, [topics]);
+  }, [topics, challenges]);
 
   const topicOptions = useMemo(
     () => [
       { value: 'general', label: 'General' },
       ...topics.map((t) => ({
         value: t.slug,
-        label: `${String(t.number).padStart(2, '0')}. ${t.title}`,
+        label: `Lesson ${String(t.number).padStart(2, '0')} · ${t.title}`,
+      })),
+      ...challenges.map((c) => ({
+        value: c.id,
+        label: `Challenge #${c.code} · ${c.title}`,
       })),
     ],
-    [topics]
+    [topics, challenges]
   );
 
   useEffect(() => {
@@ -92,7 +97,16 @@ export default function KeepNotesDrawer({ topics = [] }) {
     setAuth(getAuthState());
 
     const pathMatch = window.location.pathname.match(/^\/topics\/([^/]+)/);
-    const detectedSlug = pathMatch ? pathMatch[1] : 'general';
+    let detectedSlug = pathMatch ? pathMatch[1] : 'general';
+    if (detectedSlug === 'general' && window.location.pathname.startsWith('/arena')) {
+      try {
+        const rawArena = localStorage.getItem('gitcamp-arena-v1');
+        const parsedArena = rawArena ? JSON.parse(rawArena) : null;
+        if (parsedArena?.activeId) detectedSlug = parsedArena.activeId;
+      } catch {
+        // Ignore
+      }
+    }
     setCurrentSlug(detectedSlug);
     setDraftTopic(detectedSlug);
 
@@ -101,6 +115,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
     const onOpen = (e) => {
       const targetSlug = e.detail?.topicSlug || detectedSlug;
       setCurrentSlug(targetSlug);
+      setDraftTopic(targetSlug);
       if (targetSlug !== 'general' && e.detail?.scope === 'lesson') {
         setScope('lesson');
       }
@@ -272,7 +287,7 @@ export default function KeepNotesDrawer({ topics = [] }) {
               className={`kn-scope-tab ${scope === 'lesson' ? 'is-active' : ''}`}
               onClick={() => setScope('lesson')}
             >
-              This Lesson
+              {currentSlug.startsWith('arena-') ? 'This Challenge' : 'This Lesson'}
             </button>
             <button
               type="button"

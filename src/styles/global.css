@@ -2112,3 +2112,44 @@ code, pre, kbd {
     background-color: var(--color-background);
   }
 }
+
+/* Desktop Floating Side Keep Notes Tab */
+
+.kn-floating-side-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 55;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.5rem;
+  border: 2px solid var(--color-border);
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: -3px 3px 0px var(--color-border);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.kn-floating-side-tab:hover {
+  background-color: #fef9c3;
+  transform: translate(-2px, -50%);
+}
+
+.kn-side-tab-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.08rem 0.36rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-accent-secondary);
+}

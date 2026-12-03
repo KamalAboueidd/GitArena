@@ -5,7 +5,7 @@ import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState, initAuthAndSync, openAuthModal } from '../utils/sync-client';
 
-export default function NavbarAppShell({ topics = [], hideNotesButton = false }) {
+export default function NavbarAppShell({ topics = [], challenges = [], hideNotesButton = false }) {
   const [auth, setAuth] = useState(getAuthState);
   const [noteCount, setNoteCount] = useState(0);
   const [pathname, setPathname] = useState('/');
@@ -37,22 +37,10 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
   const isNotes = pathname.startsWith('/notes');
   const isQuickRef = pathname.startsWith('/quick-reference');
   const isProfile = pathname.startsWith('/profile');
+  const showSideTab = !hideNotesButton && (isTopics || isArena || isQuickRef);
 
   return (
     <>
-      {!hideNotesButton && auth.authenticated && auth.user && (
-        <button
-          type="button"
-          className="brutal-btn github-nav-btn kn-nav-trigger hide-on-mobile"
-          onClick={() => openKeepNotes()}
-          aria-label="Open Keep Notes"
-          title="Keep Notes"
-        >
-          <StickyNote size={16} strokeWidth={2.3} />
-          {noteCount > 0 && <span className="kn-nav-dot" aria-hidden="true" />}
-        </button>
-      )}
-
       {auth.authenticated && auth.user ? (
         <a
           href="/profile"
@@ -75,6 +63,21 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
         >
           <User size={16} strokeWidth={2.3} />
           <span className="ga-nav-account-label">Sign in</span>
+        </button>
+      )}
+
+      {/* Desktop Floating Side Tab on Lessons, Quick Reference, and GitLabs */}
+      {showSideTab && (
+        <button
+          type="button"
+          className="kn-floating-side-tab hide-on-mobile"
+          onClick={() => openKeepNotes()}
+          aria-label="Open Keep Notes"
+          title="Open Keep Notes"
+        >
+          <StickyNote size={16} strokeWidth={2.5} />
+          <span>Notes</span>
+          {noteCount > 0 && <span className="kn-side-tab-count">{noteCount}</span>}
         </button>
       )}
 
@@ -114,7 +117,7 @@ export default function NavbarAppShell({ topics = [], hideNotesButton = false })
         )}
       </nav>
 
-      <KeepNotesDrawer topics={topics} />
+      <KeepNotesDrawer topics={topics} challenges={challenges} />
       <AuthModal />
     </>
   );

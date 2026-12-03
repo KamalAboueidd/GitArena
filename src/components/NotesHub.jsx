@@ -54,7 +54,7 @@ function renderFormattedText(text) {
   });
 }
 
-export default function NotesHub({ topics = [] }) {
+export default function NotesHub({ topics = [], challenges = [] }) {
   const [notes, setNotes] = useState([]);
   const [auth, setAuth] = useState(getAuthState);
   const [topicFilter, setTopicFilter] = useState('all');
@@ -77,8 +77,9 @@ export default function NotesHub({ topics = [] }) {
   const topicTitlesMap = useMemo(() => {
     const map = {};
     for (const t of topics) map[t.slug] = `${String(t.number).padStart(2, '0')}. ${t.title}`;
+    for (const c of challenges) map[c.id] = `GitLabs #${c.code} · ${c.title}`;
     return map;
-  }, [topics]);
+  }, [topics, challenges]);
 
   const filterOptions = useMemo(
     () => [
@@ -86,10 +87,14 @@ export default function NotesHub({ topics = [] }) {
       { value: 'general', label: 'General' },
       ...topics.map((t) => ({
         value: t.slug,
-        label: `${String(t.number).padStart(2, '0')}. ${t.title}`,
+        label: `Lesson ${String(t.number).padStart(2, '0')} · ${t.title}`,
+      })),
+      ...challenges.map((c) => ({
+        value: c.id,
+        label: `Challenge #${c.code} · ${c.title}`,
       })),
     ],
-    [topics, notes.length]
+    [topics, challenges, notes.length]
   );
 
   const editorTopicOptions = useMemo(
@@ -97,10 +102,14 @@ export default function NotesHub({ topics = [] }) {
       { value: 'general', label: 'General' },
       ...topics.map((t) => ({
         value: t.slug,
-        label: `${String(t.number).padStart(2, '0')}. ${t.title}`,
+        label: `Lesson ${String(t.number).padStart(2, '0')} · ${t.title}`,
+      })),
+      ...challenges.map((c) => ({
+        value: c.id,
+        label: `Challenge #${c.code} · ${c.title}`,
       })),
     ],
-    [topics]
+    [topics, challenges]
   );
 
   useEffect(() => {
@@ -525,6 +534,10 @@ export default function NotesHub({ topics = [] }) {
               <div className="kn-note-foot">
                 {note.topicSlug === 'general' ? (
                   <span className="kn-note-topic-pill">General</span>
+                ) : note.topicSlug?.startsWith('arena-') ? (
+                  <a href="/arena" className="kn-note-topic-pill is-link">
+                    {topicTitlesMap[note.topicSlug] || note.topicSlug}
+                  </a>
                 ) : (
                   <a href={`/topics/${note.topicSlug}`} className="kn-note-topic-pill is-link">
                     {topicTitlesMap[note.topicSlug] || note.topicSlug}
