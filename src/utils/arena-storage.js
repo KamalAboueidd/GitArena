@@ -1,62 +1,47 @@
+import { getCloudStore } from './cloud-store';
+
 export const ARENA_STORAGE_KEY = 'gitcamp-arena-v1';
 export const ARENA_SCHEMA_VERSION = 1;
-const ARENA_SYNC_EVENT = 'gitarena-arena-changed';
+export const ARENA_SYNC_EVENT = 'gitarena-arena-changed';
 
-function createEmptyArena() {
+export function loadArenaState() {
+  const arena = getCloudStore().arenaState;
   return {
     version: ARENA_SCHEMA_VERSION,
-    activeId: null,
-    challenges: {},
+    activeId: arena?.activeId || null,
+    challenges:
+      arena?.challenges && typeof arena.challenges === 'object' ? arena.challenges : {},
   };
 }
 
-export function loadArenaState() {
-  if (typeof window === 'undefined') return createEmptyArena();
-  try {
-    const raw = localStorage.getItem(ARENA_STORAGE_KEY);
-    if (!raw) return createEmptyArena();
-    const parsed = JSON.parse(raw);
-    if (!parsed || parsed.version !== ARENA_SCHEMA_VERSION) return createEmptyArena();
-    return {
-      version: ARENA_SCHEMA_VERSION,
-      activeId: parsed.activeId || null,
-      challenges: parsed.challenges && typeof parsed.challenges === 'object' ? parsed.challenges : {},
-    };
-  } catch {
-    return createEmptyArena();
-  }
-}
-
-export function saveArenaState(state) {
-  if (typeof window === 'undefined') return;
-  try {
-    const next = {
-      version: ARENA_SCHEMA_VERSION,
-      activeId: state.activeId,
-      challenges: state.challenges,
-    };
-    localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(next));
+export function saveArenaState(nextState) {
+  const store = getCloudStore();
+  if (!store.authenticated) return;
+  const next = {
+    version: ARENA_SCHEMA_VERSION,
+    activeId: nextState.activeId || null,
+    challenges: nextState.challenges || {},
+  };
+  store.arenaState = next;
+  if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: next }));
-  } catch {
-    // Ignore storage errors
   }
 }
 
 export function resetArenaChallenge(state, challengeId) {
-  const nextChallenges = { ...state.challenges };
+  const nextChallenges = { ...(state?.challenges || {}) };
   delete nextChallenges[challengeId];
-  const next = { ...state, challenges: nextChallenges };
+  const next = {
+    version: ARENA_SCHEMA_VERSION,
+    activeId: state?.activeId || null,
+    challenges: nextChallenges,
+  };
   saveArenaState(next);
   return next;
 }
 
 export function resetAllArena() {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.removeItem(ARENA_STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-  }
-  return createEmptyArena();
+  const fresh = { version: ARENA_SCHEMA_VERSION, activeId: null, challenges: {} };
+  saveArenaState(fresh);
+  return fresh;
 }

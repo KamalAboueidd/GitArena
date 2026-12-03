@@ -278,7 +278,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
                 <button
                   type="button"
                   className="brutal-btn pf-sm-btn"
-                  onClick={() => syncWithCloud('merge')}
+                  onClick={() => syncWithCloud('pull')}
                   disabled={auth.syncing}
                 >
                   <RefreshCw size={14} strokeWidth={2.4} />

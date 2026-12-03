@@ -60,6 +60,10 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   };
 
   const handleSaveAnswer = (questionId, attemptData) => {
+    if (!auth.authenticated) {
+      openAuthModal('سجل دخول بحسابك الأول عشان تحل الأسئلة وتحفظ درجاتك في قاعدة البيانات.');
+      return;
+    }
     const nextAnswers = {
       ...answers,
       [questionId]: attemptData,

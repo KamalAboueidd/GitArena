@@ -1,16 +1,19 @@
-import { ARENA_STORAGE_KEY, loadArenaState } from './arena-storage';
+import { ARENA_SYNC_EVENT, loadArenaState } from './arena-storage';
 import {
-  loadAllNotesIncludingDeleted,
-  NOTES_EVENT,
-  replaceAllNotes,
-} from './notes-storage';
-import { loadAllPracticeData, PRACTICE_STORAGE_KEY } from './practice-storage';
-import { getCompletedSlugs, PROGRESS_EVENT, PROGRESS_STORAGE_KEY } from './progress';
+  clearLegacyLocalStorage,
+  getCloudStore,
+  hydrateCloudStore,
+  resetCloudStore,
+  setCloudStoreAuth,
+} from './cloud-store';
+import { loadAllNotesIncludingDeleted, NOTES_EVENT } from './notes-storage';
+import { loadAllPracticeData } from './practice-storage';
+import { getCompletedSlugs, PROGRESS_EVENT } from './progress';
 
 export const AUTH_EVENT = 'gitarena-auth-changed';
 export const AUTH_OPEN_EVENT = 'gitarena-auth-open';
 export const PRACTICE_SYNC_EVENT = 'gitarena-practice-changed';
-export const ARENA_SYNC_EVENT = 'gitarena-arena-changed';
+export { ARENA_SYNC_EVENT } from './arena-storage';
 
 let currentAuthState = {
   checked: false,
@@ -33,6 +36,7 @@ export function getAuthState() {
 
 function setAuthState(patch) {
   currentAuthState = { ...currentAuthState, ...patch };
+  setCloudStoreAuth(currentAuthState.authenticated);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: currentAuthState }));
   }
@@ -52,46 +56,63 @@ function applyServerSnapshot(snapshot) {
   if (typeof window === 'undefined' || !snapshot) return;
   isApplyingSnapshot = true;
   try {
-    if (Array.isArray(snapshot.notes)) {
-      replaceAllNotes(snapshot.notes);
-    }
-
-    if (Array.isArray(snapshot.completedTopics)) {
-      try {
-        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(snapshot.completedTopics));
-        window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: snapshot.completedTopics }));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-
-    if (snapshot.practiceByLesson && typeof snapshot.practiceByLesson === 'object') {
-      try {
-        localStorage.setItem(
-          PRACTICE_STORAGE_KEY,
-          JSON.stringify({ version: 1, byLesson: snapshot.practiceByLesson })
-        );
-        window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: snapshot.practiceByLesson }));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-
-    if (snapshot.arenaState && typeof snapshot.arenaState === 'object') {
-      try {
-        localStorage.setItem(ARENA_STORAGE_KEY, JSON.stringify(snapshot.arenaState));
-        window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: snapshot.arenaState }));
-      } catch {
-        // Ignore storage errors
-      }
-    }
+    hydrateCloudStore(snapshot);
+    window.dispatchEvent(
+      new CustomEvent(NOTES_EVENT, {
+        detail: (getCloudStore().notes || []).filter((n) => n && !n.deleted),
+      })
+    );
+    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: getCloudStore().completedTopics }));
+    window.dispatchEvent(
+      new CustomEvent(PRACTICE_SYNC_EVENT, { detail: getCloudStore().practiceByLesson })
+    );
+    window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: getCloudStore().arenaState }));
   } finally {
     isApplyingSnapshot = false;
   }
 }
 
-export async function syncWithCloud(syncMode = 'merge') {
+export async function fetchFromCloud() {
   if (typeof window === 'undefined') return null;
+  setAuthState({ syncing: true });
+  try {
+    const res = await fetch('/api/sync', { method: 'GET' });
+    if (!res.ok) {
+      if (res.status === 401) {
+        setAuthState({ checked: true, authenticated: false, user: null, syncing: false });
+      } else {
+        setAuthState({ syncing: false });
+      }
+      return null;
+    }
+    const data = await res.json();
+    if (data?.ok) {
+      applyServerSnapshot(data);
+      setAuthState({
+        checked: true,
+        authenticated: true,
+        user: data.user || currentAuthState.user,
+        syncing: false,
+        lastSyncedAt: Date.now(),
+      });
+    } else {
+      setAuthState({ syncing: false });
+    }
+    return data;
+  } catch {
+    setAuthState({ syncing: false });
+    return null;
+  }
+}
+
+export async function syncWithCloud(syncMode = 'replace') {
+  if (typeof window === 'undefined') return null;
+  if (syncMode === 'pull') {
+    return fetchFromCloud();
+  }
+  if (!getCloudStore().initialLoaded) {
+    return fetchFromCloud();
+  }
   if (syncInFlight) {
     try {
       await syncInFlight;
@@ -105,6 +126,7 @@ export async function syncWithCloud(syncMode = 'merge') {
     try {
       const payload = {
         syncMode,
+        explicitArenaReset: true,
         notes: loadAllNotesIncludingDeleted(),
         completedTopics: getCompletedSlugs(),
         practiceByLesson: loadAllPracticeData().byLesson || {},
@@ -132,8 +154,7 @@ export async function syncWithCloud(syncMode = 'merge') {
         if (localMutationSeq === startSeq) {
           applyServerSnapshot(data);
         } else {
-          // Local state mutated while request was in flight; push newer local state safely via merge
-          setTimeout(() => syncWithCloud('merge'), 80);
+          setTimeout(() => syncWithCloud('replace'), 80);
         }
         setAuthState({
           checked: true,
@@ -159,22 +180,23 @@ export async function syncWithCloud(syncMode = 'merge') {
   }
 }
 
-export function scheduleBackgroundSync(immediate = false, mode = 'merge') {
+export function scheduleBackgroundSync(immediate = false) {
   if (typeof window === 'undefined' || isApplyingSnapshot) return;
   localMutationSeq += 1;
   if (!currentAuthState.authenticated) return;
   if (syncTimer) clearTimeout(syncTimer);
   if (immediate) {
-    syncWithCloud(mode);
+    syncWithCloud('replace');
     return;
   }
   syncTimer = setTimeout(() => {
-    syncWithCloud(mode);
-  }, 400);
+    syncWithCloud('replace');
+  }, 350);
 }
 
 export async function initAuthAndSync() {
   if (typeof window === 'undefined') return;
+  clearLegacyLocalStorage();
   bindSyncListeners();
   if (currentAuthState.checked) return;
 
@@ -187,7 +209,7 @@ export async function initAuthAndSync() {
     const data = await res.json();
     if (data?.authenticated && data.user) {
       setAuthState({ checked: true, authenticated: true, user: data.user });
-      await syncWithCloud('merge');
+      await fetchFromCloud();
     } else {
       setAuthState({ checked: true, authenticated: false, user: null });
     }
@@ -203,7 +225,15 @@ export async function logoutAccount() {
   } catch {
     // Ignore
   }
+  resetCloudStore();
+  clearLegacyLocalStorage();
   setAuthState({ checked: true, authenticated: false, user: null, syncing: false });
+  window.dispatchEvent(new CustomEvent(NOTES_EVENT, { detail: [] }));
+  window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: [] }));
+  window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: {} }));
+  window.dispatchEvent(
+    new CustomEvent(ARENA_SYNC_EVENT, { detail: { version: 1, activeId: null, challenges: {} } })
+  );
   if (window.location.pathname.startsWith('/profile')) {
     window.location.href = '/';
   }
@@ -213,17 +243,17 @@ function bindSyncListeners() {
   if (listenersBound || typeof window === 'undefined') return;
   listenersBound = true;
 
-  window.addEventListener(NOTES_EVENT, () => scheduleBackgroundSync(false, 'merge'));
-  window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true, 'merge'));
-  window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true, 'merge'));
-  window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true, 'merge'));
+  window.addEventListener(NOTES_EVENT, () => scheduleBackgroundSync(false));
+  window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true));
+  window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true));
+  window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true));
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && currentAuthState.authenticated) {
       const now = Date.now();
-      if (now - lastFocusSyncAt > 10000) {
+      if (now - lastFocusSyncAt > 8000) {
         lastFocusSyncAt = now;
-        syncWithCloud('merge');
+        fetchFromCloud();
       }
     }
   });

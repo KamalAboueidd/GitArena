@@ -1,53 +1,55 @@
+import { getCloudStore } from './cloud-store';
+import { AUTH_OPEN_EVENT } from './sync-client';
+
 export const PROGRESS_STORAGE_KEY = 'gitcamp-completed-topics';
 export const PROGRESS_EVENT = 'gitcamp-progress-changed';
 
+function promptSignIn(reason) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(AUTH_OPEN_EVENT, { detail: { reason } }));
+}
+
 export function getCompletedSlugs() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return getCloudStore().completedTopics;
 }
 
 export function toggleTopicCompleted(slug) {
-  const current = getCompletedSlugs();
-  const exists = current.includes(slug);
-  const next = exists ? current.filter((s) => s !== slug) : [...current, slug];
-  try {
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+  const store = getCloudStore();
+  if (!store.authenticated) {
+    promptSignIn('سجل دخول بحسابك عشان تحفظ الدروس المكتملة في قاعدة البيانات.');
+    return store.completedTopics;
+  }
+  const exists = store.completedTopics.includes(slug);
+  const next = exists
+    ? store.completedTopics.filter((s) => s !== slug)
+    : [...store.completedTopics, slug];
+  store.completedTopics = next;
+  if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
-  } catch {
-    // Ignore storage errors
   }
   return next;
 }
 
 export function markTopicCompleted(slug) {
-  const current = getCompletedSlugs();
-  if (current.includes(slug)) return current;
-  const next = [...current, slug];
-  try {
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+  const store = getCloudStore();
+  if (!store.authenticated) return store.completedTopics;
+  if (store.completedTopics.includes(slug)) return store.completedTopics;
+  const next = [...store.completedTopics, slug];
+  store.completedTopics = next;
+  if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
-  } catch {
-    // Ignore storage errors
   }
   return next;
 }
 
 export function unmarkTopicCompleted(slug) {
-  const current = getCompletedSlugs();
-  if (!current.includes(slug)) return current;
-  const next = current.filter((s) => s !== slug);
-  try {
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+  const store = getCloudStore();
+  if (!store.authenticated) return store.completedTopics;
+  if (!store.completedTopics.includes(slug)) return store.completedTopics;
+  const next = store.completedTopics.filter((s) => s !== slug);
+  store.completedTopics = next;
+  if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
-  } catch {
-    // Ignore storage errors
   }
   return next;
 }

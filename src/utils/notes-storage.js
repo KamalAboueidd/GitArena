@@ -1,95 +1,44 @@
+import { getCloudStore } from './cloud-store';
+import { AUTH_OPEN_EVENT } from './sync-client';
+
 export const NOTES_STORAGE_KEY = 'gitarena-keep-notes-v1';
 export const NOTES_EVENT = 'gitarena-notes-changed';
 export const NOTES_OPEN_EVENT = 'gitarena-notes-open';
 
-const STARTER_NOTE = {
-  id: 'starter-welcome',
-  topicSlug: 'general',
-  title: 'My Git Cheatsheet',
-  content: [
-    'Use Keep Notes to save commands, mistakes to avoid, and team workflows while studying.',
-    '',
-    'Useful daily commands:',
-    '`git status -sb` — short branch & file status',
-    '`git switch -c feat/my-task` — create & switch branch',
-    '`git log --oneline -n 10` — compact recent history',
-    '',
-    'Tip: Click "Save to Notes" on any lesson command to pin it here automatically.',
-  ].join('\n'),
-  color: 'yellow',
-  pinned: true,
-  updatedAt: 1700000000000,
-  deleted: false,
-};
-
-function createSeededStore() {
-  return {
-    version: 1,
-    seeded: true,
-    items: [{ ...STARTER_NOTE, updatedAt: Date.now() }],
-  };
-}
-
-function readStore() {
-  if (typeof window === 'undefined') {
-    return { version: 1, seeded: true, items: [] };
-  }
-  try {
-    const raw = localStorage.getItem(NOTES_STORAGE_KEY);
-    if (!raw) {
-      const seeded = createSeededStore();
-      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.items)) {
-      return createSeededStore();
-    }
-    return {
-      version: 1,
-      seeded: Boolean(parsed.seeded),
-      items: parsed.items,
-    };
-  } catch {
-    return { version: 1, seeded: true, items: [] };
-  }
-}
-
-function writeStore(store) {
+function promptSignIn(reason) {
   if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(store));
-    window.dispatchEvent(new CustomEvent(NOTES_EVENT, { detail: getActiveNotesFromStore(store) }));
-  } catch {
-    // Ignore storage quota/private mode errors
-  }
+  window.dispatchEvent(new CustomEvent(AUTH_OPEN_EVENT, { detail: { reason } }));
 }
 
-function getActiveNotesFromStore(store) {
-  return store.items
-    .filter((n) => !n.deleted)
+function getActiveNotesFromList(items) {
+  return (Array.isArray(items) ? items : [])
+    .filter((n) => n && !n.deleted)
     .sort((a, b) => {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
 }
 
+function emitNotesUpdate() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(NOTES_EVENT, { detail: getActiveNotesFromList(getCloudStore().notes) })
+  );
+}
+
 export function loadNotes() {
-  return getActiveNotesFromStore(readStore());
+  return getActiveNotesFromList(getCloudStore().notes);
 }
 
 export function loadAllNotesIncludingDeleted() {
-  return readStore().items;
+  return getCloudStore().notes || [];
 }
 
 export function replaceAllNotes(items) {
-  const store = {
-    version: 1,
-    seeded: true,
-    items: Array.isArray(items) ? items : [],
-  };
-  writeStore(store);
-  return getActiveNotesFromStore(store);
+  const store = getCloudStore();
+  store.notes = Array.isArray(items) ? items : [];
+  emitNotesUpdate();
+  return getActiveNotesFromList(store.notes);
 }
 
 export function createNote({
@@ -100,7 +49,12 @@ export function createNote({
   color = 'default',
   pinned = false,
 }) {
-  const store = readStore();
+  const store = getCloudStore();
+  if (!store.authenticated) {
+    promptSignIn('سجل دخول بحسابك عشان تحفظ الـ Notes في قاعدة البيانات.');
+    return null;
+  }
+
   const id =
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
@@ -118,15 +72,19 @@ export function createNote({
     deleted: false,
   };
 
-  store.items = [note, ...store.items];
-  writeStore(store);
+  store.notes = [note, ...store.notes];
+  emitNotesUpdate();
   return note;
 }
 
 export function updateNote(id, patch) {
-  const store = readStore();
+  const store = getCloudStore();
+  if (!store.authenticated) {
+    promptSignIn('سجل دخول بحسابك عشان تعدل الـ Notes في قاعدة البيانات.');
+    return null;
+  }
   let updated = null;
-  store.items = store.items.map((item) => {
+  store.notes = store.notes.map((item) => {
     if (item.id !== id) return item;
     updated = {
       ...item,
@@ -135,22 +93,31 @@ export function updateNote(id, patch) {
     };
     return updated;
   });
-  writeStore(store);
+  emitNotesUpdate();
   return updated;
 }
 
 export function deleteNote(id) {
-  const store = readStore();
-  store.items = store.items.map((item) =>
+  const store = getCloudStore();
+  if (!store.authenticated) {
+    promptSignIn('سجل دخول بحسابك عشان تعدل الـ Notes.');
+    return;
+  }
+  store.notes = store.notes.map((item) =>
     item.id === id ? { ...item, deleted: true, updatedAt: Date.now() } : item
   );
-  writeStore(store);
+  emitNotesUpdate();
 }
 
 export function pinCommandToNotes({ topicSlug = 'general', topicTitle = '', command, description = '' }) {
-  const store = readStore();
+  const store = getCloudStore();
+  if (!store.authenticated) {
+    promptSignIn('سجل دخول بحسابك عشان تحفظ الأوامر في الـ Notes.');
+    return null;
+  }
+
   const line = description ? `\`${command}\` — ${description}` : `\`${command}\``;
-  const existing = store.items.find(
+  const existing = store.notes.find(
     (item) => !item.deleted && item.topicSlug === topicSlug && item.title === `${topicTitle || 'Lesson'} Commands`
   );
 
@@ -178,60 +145,48 @@ export function openKeepNotes(detail = {}) {
 
 export function exportNotesAsMarkdown(notes, topicTitlesBySlug = {}) {
   const grouped = new Map();
-  for (const note of notes) {
-    const key = note.topicSlug || 'general';
+  for (const n of notes) {
+    const key = n.topicSlug || 'general';
     if (!grouped.has(key)) grouped.set(key, []);
-    grouped.get(key).push(note);
+    grouped.get(key).push(n);
   }
 
-  const lines = ['# GitArena — Keep Notes', ''];
-  for (const [slug, groupNotes] of grouped.entries()) {
-    const sectionTitle = slug === 'general' ? 'General Notes' : topicTitlesBySlug[slug] || slug;
-    lines.push(`## ${sectionTitle}`, '');
-    for (const note of groupNotes) {
-      lines.push(`### ${note.title || 'Untitled Note'}`);
-      if (note.content) {
-        lines.push('', note.content);
-      }
+  const lines = ['# GitArena — My Keep Notes', ''];
+  for (const [slug, items] of grouped.entries()) {
+    const heading = slug === 'general' ? 'General Notes' : topicTitlesBySlug[slug] || slug;
+    lines.push(`## ${heading}`, '');
+    for (const item of items) {
+      lines.push(`### ${item.title || 'Untitled Note'}${item.pinned ? ' (Pinned)' : ''}`);
+      if (item.content) lines.push('', item.content);
+      if (item.imageData) lines.push('', '*(Attached screenshot saved in GitArena)*');
       lines.push('');
     }
   }
   return lines.join('\n');
 }
 
-export function compressNoteImage(file, maxWidth = 880, quality = 0.8) {
+export function compressNoteImage(file, maxWidth = 900, quality = 0.78) {
   return new Promise((resolve, reject) => {
-    if (!file || !file.type?.startsWith('image/')) {
-      reject(new Error('Please select a valid image file.'));
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('Please choose a valid image file.'));
       return;
     }
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read image file.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
       img.onload = () => {
-        const ratio = img.width > maxWidth ? maxWidth / img.width : 1;
-        const w = Math.max(1, Math.round(img.width * ratio));
-        const h = Math.max(1, Math.round(img.height * ratio));
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result || ''));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        const webp = canvas.toDataURL('image/webp', quality);
-        if (webp.startsWith('data:image/webp')) {
-          resolve(webp);
-        } else {
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/webp', quality));
       };
+      img.onerror = () => reject(new Error('Could not process image.'));
       img.src = String(reader.result || '');
     };
+    reader.onerror = () => reject(new Error('Could not read file.'));
     reader.readAsDataURL(file);
   });
 }

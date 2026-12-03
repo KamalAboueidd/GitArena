@@ -22,6 +22,7 @@ import {
   saveArenaState,
 } from '../../utils/arena-storage';
 import { openKeepNotes } from '../../utils/notes-storage';
+import { getAuthState, openAuthModal } from '../../utils/sync-client';
 import { getArenaRank } from '../../data/arena-challenges';
 
 function ArenaDropdown({ value, options, onChange, label }) {
@@ -174,6 +175,10 @@ export default function GitArena({ challenges, levels }) {
 
   const handleStepSubmit = (e) => {
     e.preventDefault();
+    if (!getAuthState().authenticated) {
+      openAuthModal('سجل دخول بحسابك الأول عشان تحل تحديات GitLabs وتحفظ تقدمك في قاعدة البيانات.');
+      return;
+    }
     if (!activeStep || challengeProgress.solved) return;
 
     const result = validateCommandAnswer(commandInput, activeStep);
