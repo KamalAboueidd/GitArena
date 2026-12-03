@@ -5,10 +5,15 @@ import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState, initAuthAndSync, openAuthModal } from '../utils/sync-client';
 
-export default function NavbarAppShell({ topics = [], challenges = [], hideNotesButton = false }) {
+export default function NavbarAppShell({
+  topics = [],
+  challenges = [],
+  hideNotesButton = false,
+  initialPathname = '/',
+}) {
   const [auth, setAuth] = useState(getAuthState);
   const [noteCount, setNoteCount] = useState(0);
-  const [pathname, setPathname] = useState('/');
+  const [pathname, setPathname] = useState(initialPathname);
 
   useEffect(() => {
     setPathname(window.location.pathname || '/');
@@ -100,23 +105,18 @@ export default function NavbarAppShell({ topics = [], challenges = [], hideNotes
           <Trophy size={18} strokeWidth={2.3} />
           <span>GitLabs</span>
         </a>
-        {auth.authenticated && auth.user ? (
-          <>
-            <a href="/notes" className={`ga-mbn-item ${isNotes ? 'is-active' : ''}`}>
-              <StickyNote size={18} strokeWidth={2.3} />
-              <span>Notes</span>
-            </a>
-            <a href={profileHref} className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
-              <User size={18} strokeWidth={2.3} />
-              <span>Profile</span>
-            </a>
-          </>
-        ) : (
-          <a href="/quick-reference" className={`ga-mbn-item ${isQuickRef ? 'is-active' : ''}`}>
-            <Command size={18} strokeWidth={2.3} />
-            <span>Commands</span>
-          </a>
-        )}
+        <a href="/quick-reference" className={`ga-mbn-item ${isQuickRef ? 'is-active' : ''}`}>
+          <Command size={18} strokeWidth={2.3} />
+          <span>Commands</span>
+        </a>
+        <a href="/notes" className={`ga-mbn-item ${isNotes ? 'is-active' : ''}`}>
+          <StickyNote size={18} strokeWidth={2.3} />
+          <span>Notes</span>
+        </a>
+        <a href={profileHref} className={`ga-mbn-item ${isProfile ? 'is-active' : ''}`}>
+          <User size={18} strokeWidth={2.3} />
+          <span>Profile</span>
+        </a>
       </nav>
 
       <KeepNotesDrawer topics={topics} challenges={challenges} />

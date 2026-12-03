@@ -92,7 +92,13 @@ const noteChallenges = ARENA_CHALLENGES.map((c) => ({
           </svg>
         </a>
       )}
-      <NavbarAppShell client:load topics={searchableTopics} challenges={noteChallenges} hideNotesButton={hideNotesButton} />
+      <NavbarAppShell
+        client:load
+        topics={searchableTopics}
+        challenges={noteChallenges}
+        hideNotesButton={hideNotesButton}
+        initialPathname={pathname}
+      />
       {isHomePage && (
         <a
           href="https://github.com/KamalAboueidd/GitArena"
