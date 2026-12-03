@@ -2189,14 +2189,14 @@ code, pre, kbd {
 }
 
 .pf-avatar-frame.pf-avatar-lg {
-  width: 124px;
-  height: 124px;
+  width: 136px;
+  height: 176px;
 }
 
 @media (min-width: 640px) {
   .pf-avatar-frame.pf-avatar-lg {
-    width: 152px;
-    height: 152px;
+    width: 164px;
+    height: 214px;
   }
 }
 
@@ -2300,10 +2300,11 @@ code, pre, kbd {
 
 .pf-under-avatar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  max-width: 150px;
+  gap: 0.4rem;
+  white-space: nowrap;
 }
 
 .pf-provider-pill {
