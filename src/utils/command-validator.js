@@ -117,19 +117,30 @@ export function validateCommandAnswer(rawInput, question) {
     }
   }
 
-  // 4. Missing 'git ' prefix check
+  // 4. Missing 'git ' prefix check (only say "قربت جداً" if adding "git " actually matches!)
   if (!cleaned.toLowerCase().startsWith('git ') && !cleaned.toLowerCase().startsWith('ssh')) {
+    const withGitTokens = tokenize(normalizeSpaces(`git ${cleaned}`));
+    const isActuallyClose = acceptedList.some(
+      (target) => tokensMatch(withGitTokens, tokenize(normalizeSpaces(target)), caseInsensitivePaths, pathKeywords).exact
+    );
+    if (isActuallyClose) {
+      return {
+        isCorrect: false,
+        message: 'قربت جداً! ناقص كلمة git في بداية الأمر.',
+        detail: 'أوامر Git في الـ Terminal لازم تبدأ بكلمة git الأول.',
+      };
+    }
     return {
       isCorrect: false,
-      message: 'قربت جداً، راجع بداية الأمر.',
-      detail: 'أوامر Git في الـ Terminal لازم تبدأ بكلمة git الأول (مثلاً: git status).',
+      message: 'الإجابة غير صحيحة، راجع المطلوب وجرب تاني.',
+      detail: 'أوامر Git في الـ Terminal لازم تبدأ بكلمة git — افتح التلميح أو الدرس لو محتاج تراجع.',
     };
   }
 
-  // 5. Generic encouraging fallback (never leak hint/answer on wrong attempt)
+  // 5. Generic wrong-attempt fallback (never mislead with "قربت جداً" or leak answer)
   return {
     isCorrect: false,
-    message: 'قربت جداً، راجع صيغة الأمر وجرب تاني.',
+    message: 'الإجابة غير صحيحة، راجع المطلوب وجرب تاني.',
     detail: 'راجع المطلوب في الخطوة أو افتح الدرس المرتبط لو حابب تراجع الأمر.',
   };
 }

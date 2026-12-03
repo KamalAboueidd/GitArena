@@ -395,7 +395,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
                   <h3>Git &amp; GitHub Mastery</h3>
                   <p>
                     {completedSlugs.length} of {topics.length} lessons completed · Git Labs Score:{' '}
-                    {stats.totalQuizCorrect}/{stats.totalQuizAnswered || 144}
+                    {stats.totalQuizCorrect}/{topics.length * 8 || 144}
                   </p>
                 </div>
                 <span className="pf-public-pct-badge">{coursePct}%</span>
@@ -458,7 +458,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
               </div>
               <div className="pf-stat-num">
                 {stats.totalQuizCorrect}{' '}
-                <span className="pf-stat-den">/ {stats.totalQuizAnswered || 144}</span>
+                <span className="pf-stat-den">/ {topics.length * 8 || 144}</span>
               </div>
               <div className="pf-stat-sub">Correct quiz answers</div>
             </div>

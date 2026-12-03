@@ -11,7 +11,6 @@ import {
   Send,
   StickyNote,
   Terminal,
-  Trash2,
   XCircle,
 } from 'lucide-react';
 import ArenaIllustration from './ArenaIllustration';
@@ -19,7 +18,6 @@ import CopyButton from '../CopyButton';
 import { validateCommandAnswer } from '../../utils/command-validator';
 import {
   loadArenaState,
-  resetAllArena,
   resetArenaChallenge,
   saveArenaState,
 } from '../../utils/arena-storage';
@@ -221,13 +219,8 @@ export default function GitArena({ challenges, levels }) {
   };
 
   const handleConfirmReset = () => {
-    if (confirmReset === 'challenge') {
-      const next = resetArenaChallenge(arenaState, activeChallenge.id);
-      setArenaState(next);
-    } else if (confirmReset === 'all') {
-      const fresh = resetAllArena();
-      setArenaState(fresh);
-    }
+    const next = resetArenaChallenge(arenaState, activeChallenge.id);
+    setArenaState(next);
     setCommandInput('');
     setStepFeedback(null);
     setShowHint(false);
@@ -617,11 +610,7 @@ export default function GitArena({ challenges, levels }) {
             <div className="pl-reset-bar">
               {confirmReset ? (
                 <div className="pl-confirm-box rtl-text">
-                  <span>
-                    {confirmReset === 'challenge'
-                      ? 'متأكد إنك عايز تعيد التحدي ده من الأول؟'
-                      : `متأكد إنك عايز تمسح تقدمك في كل الـ ${challenges.length} تحدي؟`}
-                  </span>
+                  <span>متأكد إنك عايز تعيد التحدي ده من الأول؟</span>
                   <div className="pl-confirm-btns">
                     <button
                       type="button"
@@ -640,7 +629,7 @@ export default function GitArena({ challenges, levels }) {
                   </div>
                 </div>
               ) : (
-                <div className="pl-reset-btns">
+                <div className="pl-reset-btns" style={{ justifyContent: 'flex-end' }}>
                   <button
                     type="button"
                     onClick={() => setConfirmReset('challenge')}
@@ -648,14 +637,6 @@ export default function GitArena({ challenges, levels }) {
                   >
                     <RotateCcw size={13} strokeWidth={2.5} />
                     <span>Reset Challenge</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset('all')}
-                    className="pl-reset-link is-danger"
-                  >
-                    <Trash2 size={13} strokeWidth={2.5} />
-                    <span>Reset All Arena Progress</span>
                   </button>
                 </div>
               )}

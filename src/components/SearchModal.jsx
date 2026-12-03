@@ -1,6 +1,73 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Search, Terminal, X } from 'lucide-react';
 
+const SYNONYMS = {
+  repo: ['repository', 'repositories'],
+  repos: ['repositories', 'repository'],
+  gh: ['github'],
+  link: ['remote', 'origin', 'connect', 'ربط', 'اربط'],
+  connect: ['link', 'remote', 'origin', 'ربط'],
+  upload: ['push', 'رفع', 'ارفع'],
+  download: ['clone', 'pull', 'تنزيل', 'نزل'],
+  undo: ['reset', 'revert', 'restore', 'تراجع'],
+  msg: ['message'],
+  init: ['initialize', 'initializing', 'create'],
+  conf: ['config', 'configuration'],
+  del: ['delete', 'rm', 'remove'],
+};
+
+function normalizeSearch(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[^\p{L}\p{N}\s.\-_/-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function scoreTextMatch(primaryText, secondaryText, tokens, fullQuery) {
+  const pNorm = normalizeSearch(primaryText);
+  const sNorm = normalizeSearch(secondaryText);
+  const combined = `${pNorm} ${sNorm}`;
+  const words = combined.split(/\s+/);
+
+  if (pNorm.includes(fullQuery)) return 120;
+
+  let totalScore = 0;
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
+    if (!tok) continue;
+    // Skip ultra-common English stop words when multi-word query is used
+    if (tokens.length >= 3 && (tok === 'to' || tok === 'in' || tok === 'on' || tok === 'the' || tok === 'a')) {
+      continue;
+    }
+
+    const alts = [tok, ...(SYNONYMS[tok] || [])];
+    let matched = false;
+    let tokScore = 0;
+
+    for (const alt of alts) {
+      if (pNorm.includes(alt)) {
+        matched = true;
+        tokScore = Math.max(tokScore, alt === tok ? 30 : 22);
+      } else if (sNorm.includes(alt)) {
+        matched = true;
+        tokScore = Math.max(tokScore, alt === tok ? 14 : 10);
+      } else if (alt.length >= 1 && words.some((w) => w.startsWith(alt))) {
+        matched = true;
+        tokScore = Math.max(tokScore, 12);
+      }
+    }
+
+    if (!matched) return 0;
+    totalScore += tokScore;
+  }
+
+  return totalScore;
+}
+
 export default function SearchModal({ topics, commands }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -37,7 +104,7 @@ export default function SearchModal({ topics, commands }) {
   }, [open]);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearch(query);
     if (!q) {
       return topics.slice(0, 6).map((t) => ({
         kind: 'topic',
@@ -47,36 +114,47 @@ export default function SearchModal({ topics, commands }) {
       }));
     }
 
+    const tokens = q.split(' ').filter(Boolean);
+
     const matchedCommands = commands
-      .filter(
-        (c) =>
-          c.command.toLowerCase().includes(q) ||
-          c.description.toLowerCase().includes(q)
-      )
+      .map((c) => {
+        const score = scoreTextMatch(
+          `${c.command} ${c.description}`,
+          `${c.descriptionAr || ''} ${c.topicTitle}`,
+          tokens,
+          q
+        );
+        return { item: c, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
       .slice(0, 6)
-      .map((c) => ({
+      .map(({ item: c }) => ({
         kind: 'command',
         title: c.command,
-        subtitle: `${c.description} · Topic ${c.topicNumber}: ${c.topicTitle}`,
+        subtitle: `${c.descriptionAr || c.description} · Topic ${c.topicNumber}: ${c.topicTitle}`,
         href: `/topics/${c.topicSlug}#commands`,
       }));
 
     const matchedTopics = topics
-      .filter(
-        (t) =>
-          t.title.toLowerCase().includes(q) ||
-          t.summary.toLowerCase().includes(q) ||
-          String(t.number) === q
-      )
+      .map((t) => {
+        const numMatch = String(t.number) === q ? 100 : 0;
+        const score =
+          numMatch +
+          scoreTextMatch(`${t.title} ${t.summary}`, t.keywords || '', tokens, q);
+        return { item: t, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
       .slice(0, 6)
-      .map((t) => ({
+      .map(({ item: t }) => ({
         kind: 'topic',
         title: `${String(t.number).padStart(2, '0')}. ${t.title}`,
         subtitle: t.summary,
         href: `/topics/${t.slug}`,
       }));
 
-    return [...matchedCommands, ...matchedTopics].slice(0, 10);
+    return [...matchedTopics.slice(0, 4), ...matchedCommands, ...matchedTopics.slice(4)].slice(0, 10);
   }, [query, topics, commands]);
 
   useEffect(() => {

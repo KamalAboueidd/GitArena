@@ -15,17 +15,33 @@ const pathname = Astro.url.pathname;
 const isHomePage = pathname === '/' || pathname === '/index.html';
 const isLessonPage = pathname.startsWith('/topics/');
 
-const searchableTopics = ALL_TOPICS.map((t) => ({
-  number: t.number,
-  slug: t.slug,
-  title: t.title,
-  summary: t.summary,
-  difficulty: t.difficulty,
-}));
+const searchableTopics = ALL_TOPICS.map((t) => {
+  const sectionText = (t.sections || [])
+    .map((s) => [s.title, s.body, s.codeBlock?.label, s.codeBlock?.code].filter(Boolean).join(' '))
+    .join(' ');
+  const arabicText = [
+    t.arabic?.introAr,
+    t.arabic?.whyUseAr,
+    t.arabic?.conceptAr,
+    t.arabic?.practicalAr,
+    ...(t.arabic?.practicalStepsAr || []),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return {
+    number: t.number,
+    slug: t.slug,
+    title: t.title,
+    summary: t.summary,
+    difficulty: t.difficulty,
+    keywords: `${sectionText} ${arabicText}`,
+  };
+});
 
 const searchableCommands = getAllCommands().map((c) => ({
   command: c.command,
   description: c.description,
+  descriptionAr: c.descriptionAr || '',
   topicSlug: c.topicSlug,
   topicTitle: c.topicTitle,
   topicNumber: c.topicNumber,

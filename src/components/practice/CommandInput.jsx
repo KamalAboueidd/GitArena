@@ -8,6 +8,7 @@ export default function CommandInput({
   brokenCommand,
   template,
   placeholder,
+  isSolved = false,
 }) {
   const isTemplateFill = Boolean(template && /_{2,}/.test(template));
   const resolvedPlaceholder =
@@ -17,6 +18,7 @@ export default function CommandInput({
       : 'Type the Git command here...');
   const handleFormSubmit = (e) => {
     e.preventDefault();
+    if (isSolved) return;
     onSubmit();
   };
 
@@ -52,11 +54,13 @@ export default function CommandInput({
         </div>
 
         <div className="pl-cmd-actions">
-          <button type="submit" className="brutal-btn brutal-btn-primary pl-submit-btn rtl-text">
-            <Send size={15} strokeWidth={2.5} />
-            <span>تحقق من الإجابة</span>
-          </button>
-          {value && (
+          {!isSolved && (
+            <button type="submit" className="brutal-btn brutal-btn-primary pl-submit-btn rtl-text">
+              <Send size={15} strokeWidth={2.5} />
+              <span>تحقق من الإجابة</span>
+            </button>
+          )}
+          {(isSolved || value) && (
             <button
               type="button"
               onClick={onClear}

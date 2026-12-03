@@ -6,10 +6,12 @@ import UtilitySidebar from '../../components/UtilitySidebar';
 import TopicIllustration from '../../components/TopicIllustration.astro';
 import VisualDiagram from '../../components/VisualDiagram.astro';
 import GitInstallGuide from '../../components/GitInstallGuide.astro';
+import LessonSimulator from '../../components/LessonSimulator';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
 import PracticeLab from '../../components/practice/PracticeLab';
 import { getPracticeForSlug } from '../../data/practice-questions.js';
+import { getSimulationForTopic } from '../../data/lesson-simulations.js';
 import {
   ALL_TOPICS,
   CATEGORIES,
@@ -47,6 +49,8 @@ const sidebarTopics = ALL_TOPICS.map((t) => ({
 const ar = topic.arabic;
 const bonus = topic.bonus;
 const practiceQuestions = getPracticeForSlug(topic.slug);
+const lessonSimulation = getSimulationForTopic(topic.slug, topic.title);
+const conceptParagraphs = ar?.conceptAr ? ar.conceptAr.split('\n\n').filter(Boolean) : [];
 const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
 const tables = topic.sections.filter((s) => s.table);
 ---
@@ -114,7 +118,7 @@ const tables = topic.sections.filter((s) => s.table);
               </svg>
             </div>
             <div class="why-content rtl-text">
-              <div class="why-title">ليه نستخدمه؟</div>
+              <div class="why-title">{ar.whyTitleAr || 'ليه الدرس ده مهم؟'}</div>
               <p class="why-desc">{ar.whyUseAr}</p>
             </div>
           </div>
@@ -127,9 +131,16 @@ const tables = topic.sections.filter((s) => s.table);
               <span class="ar-square" aria-hidden="true"></span>
               <h2>المفهوم ببساطة</h2>
             </div>
-            <p class="rtl-text ar-body">{ar.conceptAr}</p>
+            <div class="ar-body-stack">
+              {conceptParagraphs.map((para) => (
+                <p class="rtl-text ar-body">{para}</p>
+              ))}
+            </div>
           </section>
         )}
+
+        <!-- Interactive Step-by-Step Simulation -->
+        <LessonSimulator client:load simulation={lessonSimulation} />
 
         <!-- Visual Diagram + Terminal Example (Side-by-side like reference) -->
         {(topic.diagram || firstCodeBlock) && (

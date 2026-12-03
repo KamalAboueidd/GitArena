@@ -84,6 +84,7 @@ export default function PracticeQuestion({
           onClear={() => setTypedValue('')}
           brokenCommand={question.brokenCommand}
           template={question.template}
+          isSolved={Boolean(savedAnswer?.isCorrect)}
         />
       ) : (
         <MultipleChoice

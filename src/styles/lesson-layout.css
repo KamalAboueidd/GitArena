@@ -1409,6 +1409,220 @@
   font-weight: 800;
 }
 
+/* Multi-paragraph Concept Stack */
+.ar-body-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Interactive Lesson Simulator */
+.ls-sim-card {
+  margin-bottom: 1.5rem;
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.ls-sim-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  background-color: var(--color-background);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.ls-sim-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ls-sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.14rem 0.48rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.ls-sim-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.ls-sim-scenario {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+.ls-sim-reset-btn {
+  padding: 0.32rem 0.65rem;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.ls-sim-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1.5px solid rgba(17, 17, 17, 0.12);
+  background-color: var(--color-surface);
+}
+
+.ls-sim-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.55rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  background-color: var(--color-background);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.ls-sim-step-pill.is-done {
+  background-color: #dcfce7;
+}
+
+.ls-sim-step-pill.is-active {
+  background-color: var(--color-accent-primary);
+  color: #ffffff;
+}
+
+.ls-sim-step-num {
+  font-family: var(--font-mono);
+  font-weight: 800;
+}
+
+.ls-sim-step-cmd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-sim-body {
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ls-sim-terminal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-fg);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow-x: auto;
+}
+
+.ls-sim-dollar {
+  color: var(--color-accent-primary);
+  user-select: none;
+}
+
+.ls-sim-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (min-width: 640px) {
+  .ls-sim-stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ls-sim-stage {
+  padding: 0.58rem 0.68rem;
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ls-sim-stage.is-active {
+  background-color: #fff7ed;
+  border-color: var(--color-accent-primary);
+  box-shadow: 2px 2px 0px var(--color-accent-primary);
+}
+
+.ls-sim-stage.is-done {
+  background-color: #f0fdf4;
+  border-color: #16a34a;
+}
+
+.ls-sim-stage.is-warn {
+  background-color: #fef3c7;
+  border-color: #d97706;
+}
+
+.ls-sim-stage-name {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--color-foreground);
+}
+
+.ls-sim-stage-detail {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.ls-sim-explain {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 4px;
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-background);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.ls-sim-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ls-sim-nav-btn {
+  padding: 0.42rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.ls-sim-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
 .pl-confirm-yes {
   color: var(--color-surface);
 }
