@@ -338,7 +338,21 @@ export default function GitArena({ challenges, levels }) {
               </div>
 
               <div className="ga-hub-icon-box" aria-hidden="true">
-                <Terminal size={38} strokeWidth={2.4} style={{ color: 'var(--color-accent-primary)' }} />
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--color-accent-primary)"
+                  strokeWidth="2.5"
+                  strokeLinecap="square"
+                >
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="18" cy="8" r="3" />
+                  <circle cx="6" cy="18" r="3" />
+                  <path d="M6 9v6" />
+                  <path d="M6 15c0-4 12-1 12-4" />
+                </svg>
               </div>
 
               <h2 className="ga-hub-title rtl-text">

@@ -448,15 +448,25 @@ code, pre, kbd {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(17, 17, 17, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  overscroll-behavior: contain;
+  background: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overscroll-behavior: none;
   touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
+}
+
+body.ga-modal-open .ga-main-slot,
+body.ga-modal-open .navbar,
+body.ga-modal-open .site-footer,
+body.ga-modal-open .ga-mobile-bottom-nav,
+body.ga-modal-open .kn-floating-side-tab {
+  filter: blur(10px);
+  pointer-events: none;
+  user-select: none;
 }
 
 .ga-auth-modal {

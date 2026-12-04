@@ -8,6 +8,49 @@ import {
   syncWithCloud,
 } from '../utils/sync-client';
 
+const PENDING_OTP_KEY = 'gitarena-pending-otp-v1';
+
+function savePendingOtp(email) {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(
+      PENDING_OTP_KEY,
+      JSON.stringify({
+        email,
+        expiresAt: Date.now() + 10 * 60 * 1000,
+        cooldownUntil: Date.now() + 60 * 1000,
+      })
+    );
+  } catch {
+    // Ignore
+  }
+}
+
+function loadPendingOtp() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(PENDING_OTP_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.email || !parsed?.expiresAt || Date.now() > parsed.expiresAt) {
+      sessionStorage.removeItem(PENDING_OTP_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function clearPendingOtp() {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(PENDING_OTP_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
 export default function AuthModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -24,11 +67,28 @@ export default function AuthModal() {
 
   useEffect(() => {
     setAuth(getAuthState());
+    const pending = loadPendingOtp();
+    if (pending && !getAuthState().authenticated) {
+      setEmail(pending.email);
+      setStep('code');
+      const rem = Math.max(0, Math.ceil((pending.cooldownUntil - Date.now()) / 1000));
+      setCooldown(rem);
+      setInfo(`We sent a 6-digit code to ${pending.email}`);
+    }
     const onAuth = (e) => setAuth(e.detail || getAuthState());
     const onOpen = (e) => {
       setReason(e.detail?.reason || '');
       setError('');
-      setInfo('');
+      const activePending = loadPendingOtp();
+      if (activePending && !getAuthState().authenticated) {
+        setEmail(activePending.email);
+        setStep('code');
+        const rem = Math.max(0, Math.ceil((activePending.cooldownUntil - Date.now()) / 1000));
+        setCooldown(rem);
+        setInfo(`We sent a 6-digit code to ${activePending.email}`);
+      } else {
+        setInfo('');
+      }
       setOpen(true);
     };
     window.addEventListener(AUTH_EVENT, onAuth);
@@ -47,10 +107,18 @@ export default function AuthModal() {
 
   useEffect(() => {
     if (!open) return;
+    const scrollY = window.scrollY;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPos = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyWidth = document.body.style.width;
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+    document.body.classList.add('ga-modal-open');
     const onKey = (e) => {
       if (e.key === 'Escape') setOpen(false);
     };
@@ -58,6 +126,11 @@ export default function AuthModal() {
     return () => {
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPos;
+      document.body.style.top = prevBodyTop;
+      document.body.style.width = prevBodyWidth;
+      document.body.classList.remove('ga-modal-open');
+      window.scrollTo(0, scrollY);
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
@@ -89,6 +162,7 @@ export default function AuthModal() {
         setEmail(trimmed);
         setStep('code');
         setCooldown(60);
+        savePendingOtp(trimmed);
         if (data.devMode && data.devCode) {
           setInfo(`Local dev mode code: ${data.devCode}`);
         } else {
@@ -122,7 +196,8 @@ export default function AuthModal() {
       if (!res.ok || !data.ok) {
         setError(data.error || 'Invalid or expired code.');
       } else {
-        await syncWithCloud('merge');
+        clearPendingOtp();
+        await syncWithCloud('pull');
         setCode('');
         setStep('email');
         setOpen(false);
@@ -364,6 +439,7 @@ export default function AuthModal() {
                   type="button"
                   className="ga-link-btn"
                   onClick={() => {
+                    clearPendingOtp();
                     setStep('email');
                     setCode('');
                     setError('');

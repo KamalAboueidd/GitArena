@@ -298,6 +298,52 @@ export default function ArenaIllustration({
             </>
           )}
 
+          {/* Scene: upstream (Fork Sync) */}
+          {scene === 'upstream' && (
+            <>
+              <rect x="30" y="34" width="128" height="44" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="94" y="60" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{label}</text>
+              <path d="M164 56 H220 V82" stroke={accent} strokeWidth="3.5" strokeDasharray="5 4" className="ga-anim-flow" />
+              <rect x="166" y="84" width="110" height="42" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="221" y="109" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">LOCAL main</text>
+              <path d="M282 105 H326" stroke={accent} strokeWidth="3.5" strokeDasharray="5 4" className="ga-anim-flow" />
+              <polygon points="322,98 336,105 322,112" fill={accent} />
+              <rect x="338" y="64" width="116" height="58" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <text x="396" y="97" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{target}</text>
+            </>
+          )}
+
+          {/* Scene: pr-flow (Feature -> PR) */}
+          {scene === 'pr-flow' && (
+            <>
+              <rect x="34" y="46" width="144" height="72" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="106" y="76" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10.5">{label}</text>
+              <text x="106" y="96" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">git push -u</text>
+              <path d="M186 82 H280" stroke={accent} strokeWidth="3.5" strokeDasharray="6 4" className="ga-anim-flow" />
+              <polygon points="276,75 290,82 276,89" fill={accent} />
+              <rect x="296" y="42" width="150" height="80" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="332" cy="70" r="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <circle cx="410" cy="70" r="7" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <path d="M339 70 H403" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="371" y="102" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">{target}</text>
+            </>
+          )}
+
+          {/* Scene: revert-rescue (Safe Undo Commit) */}
+          {scene === 'revert-rescue' && (
+            <>
+              <line x1="48" y1="84" x2="432" y2="84" stroke="var(--color-border)" strokeWidth="4" />
+              <circle cx="100" cy="84" r="13" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <circle cx="210" cy="84" r="15" fill="#FEE2E2" stroke="var(--color-accent-primary)" strokeWidth="3" />
+              <text x="210" y="88" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">!</text>
+              <text x="210" y="116" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontSize="9.5">{label}</text>
+              <path d="M234 64 C264 38, 306 38, 336 64" stroke={accent} strokeWidth="3" strokeDasharray="5 4" fill="none" />
+              <circle cx="356" cy="84" r="16" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="356" y="88" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="11">✓</text>
+              <text x="356" y="116" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{target}</text>
+            </>
+          )}
+
           {/* Step progress nodes along the bottom */}
           {Array.from({ length: totalSteps }).map((_, idx) => {
             const spacing = 24;
