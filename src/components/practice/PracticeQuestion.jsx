@@ -26,9 +26,11 @@ export default function PracticeQuestion({
     question.type === 'complete-command';
 
   const [typedValue, setTypedValue] = useState(savedAnswer?.value || '');
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
     setTypedValue(typeof savedAnswer?.value === 'string' ? savedAnswer.value : '');
+    setShowHint(false);
   }, [question.id, savedAnswer?.value]);
 
   const handleMultipleChoiceSelect = (optionIndex) => {
@@ -54,6 +56,30 @@ export default function PracticeQuestion({
       !candidateInput.toLowerCase().startsWith('git ')
     ) {
       candidateInput = question.template.replace(/_{2,}/, candidateInput);
+    } else if (
+      question.brokenCommand &&
+      candidateInput &&
+      !candidateInput.toLowerCase().startsWith('git ')
+    ) {
+      const brokenTokens = question.brokenCommand.trim().split(/\s+/);
+      const acceptedList = question.acceptedAnswers || [];
+      for (const ans of acceptedList) {
+        const ansTokens = String(ans).trim().split(/\s+/);
+        if (ansTokens.length === brokenTokens.length) {
+          const diffIndices = [];
+          for (let i = 0; i < brokenTokens.length; i += 1) {
+            if (brokenTokens[i] !== ansTokens[i]) {
+              diffIndices.push(i);
+            }
+          }
+          if (diffIndices.length === 1) {
+            const fixedTokens = [...brokenTokens];
+            fixedTokens[diffIndices[0]] = candidateInput;
+            candidateInput = fixedTokens.join(' ');
+            break;
+          }
+        }
+      }
     }
     const result = validateCommandAnswer(candidateInput, question);
     onSaveAnswer(question.id, {
@@ -85,6 +111,9 @@ export default function PracticeQuestion({
           brokenCommand={question.brokenCommand}
           template={question.template}
           isSolved={Boolean(savedAnswer?.isCorrect)}
+          canShowHint={Boolean(question.hintAr) && !savedAnswer?.isCorrect}
+          showHint={showHint}
+          onToggleHint={() => setShowHint((p) => !p)}
         />
       ) : (
         <MultipleChoice
@@ -100,6 +129,7 @@ export default function PracticeQuestion({
         answerState={savedAnswer}
         hintAr={question.hintAr}
         hasCommandInput={isCommandType}
+        externalShowHint={isCommandType ? showHint : undefined}
       />
     </div>
   );

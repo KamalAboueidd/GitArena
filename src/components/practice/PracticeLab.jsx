@@ -71,14 +71,15 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
     setAnswers(nextAnswers);
     persistState(activeIndex, nextAnswers);
 
-    const wasDone = questions.every((q) => Boolean(answers[q.id]));
+    const wasAllCorrect = questions.every((q) => Boolean(answers[q.id]?.isCorrect));
     const isDone = questions.every((q) => Boolean(nextAnswers[q.id]));
+    const allCorrect = questions.every((q) => Boolean(nextAnswers[q.id]?.isCorrect));
     if (isDone) {
       markTopicCompleted(slug);
-      if (!wasDone) {
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 2200);
-      }
+    }
+    if (allCorrect && !wasAllCorrect) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 2200);
     }
   };
 

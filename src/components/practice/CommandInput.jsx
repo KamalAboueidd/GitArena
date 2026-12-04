@@ -1,4 +1,4 @@
-import { RotateCcw, Send } from 'lucide-react';
+import { HelpCircle, RotateCcw, Send } from 'lucide-react';
 
 export default function CommandInput({
   value,
@@ -9,13 +9,18 @@ export default function CommandInput({
   template,
   placeholder,
   isSolved = false,
+  canShowHint = false,
+  showHint = false,
+  onToggleHint,
 }) {
   const isTemplateFill = Boolean(template && /_{2,}/.test(template));
   const resolvedPlaceholder =
     placeholder ||
     (isTemplateFill
       ? 'اكتب الكلمة الناقصة بس (أو الأمر كامل)...'
-      : 'Type the Git command here...');
+      : brokenCommand
+        ? 'اكتب الكلمة المتصححة بس (أو الأمر كامل)...'
+        : 'Type the Git command here...');
   const handleFormSubmit = (e) => {
     e.preventDefault();
     if (isSolved) return;
@@ -58,6 +63,16 @@ export default function CommandInput({
             <button type="submit" className="brutal-btn brutal-btn-primary pl-submit-btn rtl-text">
               <Send size={15} strokeWidth={2.5} />
               <span>تحقق من الإجابة</span>
+            </button>
+          )}
+          {canShowHint && (
+            <button
+              type="button"
+              onClick={onToggleHint}
+              className="brutal-btn pl-helper-btn rtl-text"
+            >
+              <HelpCircle size={14} strokeWidth={2.5} />
+              <span>{showHint ? 'إخفاء التلميح' : 'تلميح'}</span>
             </button>
           )}
           {(isSolved || value) && (
