@@ -9,7 +9,7 @@ export const ARENA_LEVELS = [
   { id: 1, title: 'Level 1 · Junior Setup & Basics', range: '19 challenges', lessons: 'Lessons 01–04, 12–13' },
   { id: 2, title: 'Level 2 · Branching & Merging', range: '20 challenges', lessons: 'Lessons 05–06, 10, 13–14, 18–19' },
   { id: 3, title: 'Level 3 · GitHub & Collaboration', range: '18 challenges', lessons: 'Lessons 07–10, 14, 16–18, 21, 23' },
-  { id: 4, title: 'Level 4 · Rescue & Production', range: '19 challenges', lessons: 'Lessons 06, 13–18, 20, 22, 24' },
+  { id: 4, title: 'Level 4 · Rescue & Production', range: '21 challenges', lessons: 'Lessons 06, 13–20, 22, 24' },
 ];
 
 export const ARENA_CHALLENGES = [
@@ -22,8 +22,8 @@ export const ARENA_CHALLENGES = [
 ].sort((a, b) => Number(a.code) - Number(b.code));
 
 export function getArenaRank(solvedCount) {
-  if (solvedCount >= 62) return 'Git Master';
-  if (solvedCount >= 40) return 'Maintainer';
+  if (solvedCount >= 64) return 'Git Master';
+  if (solvedCount >= 42) return 'Maintainer';
   if (solvedCount >= 20) return 'Contributor';
   return 'Rookie';
 }

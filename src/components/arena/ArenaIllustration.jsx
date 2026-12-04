@@ -346,6 +346,43 @@ export default function ArenaIllustration({
             </>
           )}
 
+          {/* Scene: master-boss (Multi-Lane Production Rescue & Release Architecture) */}
+          {scene === 'master-boss' && (
+            <>
+              {/* Master Header Pill */}
+              <rect x="172" y="10" width="136" height="22" rx="3" fill="var(--color-border)" />
+              <text x="240" y="25" textAnchor="middle" fill="#FFD166" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">
+                ★ MASTER CAPSTONE
+              </text>
+
+              {/* Upper Feature / Rescue Arc */}
+              <path d="M96 86 C122 44, 178 44, 214 54 H278 C314 54, 338 68, 354 86" stroke="var(--color-accent-primary)" strokeWidth="3" strokeDasharray="6 4" className="ga-anim-flow" fill="none" />
+              <circle cx="216" cy="54" r="9" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <circle cx="278" cy="54" r="9" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="2.5" className="ga-anim-pulse" />
+
+              {/* Main Production Spine */}
+              <line x1="42" y1="86" x2="366" y2="86" stroke="var(--color-border)" strokeWidth="4" />
+              <circle cx="64" cy="86" r="10" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <circle cx="140" cy="86" r="11" fill="#FEE2E2" stroke="var(--color-accent-primary)" strokeWidth="2.5" />
+              <text x="140" y="90" textAnchor="middle" fill="var(--color-accent-primary)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">!</text>
+              <circle cx="240" cy="86" r="11" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="2.5" />
+
+              {/* Lower Parallel Worktree / Stash Lane */}
+              <path d="M96 86 C116 122, 168 122, 200 122 H276 C306 122, 336 108, 354 86" stroke="#16A34A" strokeWidth="2.75" strokeDasharray="5 4" fill="none" />
+              <rect x="206" y="111" width="66" height="20" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2" />
+              <text x="239" y="124" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="8.5">
+                {safeLabel}
+              </text>
+
+              {/* Final Release Crown Node */}
+              <rect x="356" y="58" width="96" height="56" rx="5" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <polygon points="404,67 408,75 417,76 410,82 412,91 404,86 396,91 398,82 391,76 400,75" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="1.8" />
+              <text x="404" y="104" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9">
+                {safeTarget}
+              </text>
+            </>
+          )}
+
           {/* Step progress nodes along the bottom */}
           {Array.from({ length: totalSteps }).map((_, idx) => {
             const spacing = 24;

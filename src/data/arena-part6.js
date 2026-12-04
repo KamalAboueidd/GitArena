@@ -206,4 +206,140 @@ export const ARENA_PART_6 = [
       },
     ],
   },
+  {
+    id: 'arena-77',
+    code: '77',
+    level: 4,
+    title: "Master I · The Midnight Payment Outage",
+    storyAr:
+      'الساعة 12 بالليل والإنتاج واقع! الدفع على الموقع اتكسر بعد آخر Commit اترفع على main، وفي نفس الوقت أنت فاتح شغل مش كامل على فرع تاني ومش عايز تبهدله. خطة الإنقاذ: افتح main في worktree جانبي ../prod-fix، راجع السجل بـ oneline، اعكس آخر Commit بأمان، اقطف تصليح الضريبة c7a91e2 من فرع التجارب، علم الإصدار بـ Tag v2.4.1، ارفع main والـ Tag، وامسح الفولدر المؤقت.',
+    repoState: {
+      branch: 'feature/ui (untouched)',
+      files: ['payment.js (broken on main)'],
+      remote: 'origin/main',
+    },
+    visual: { scene: 'master-boss', label: 'OUTAGE FIX', target: 'v2.4.1 LIVE ✓' },
+    lessonRef: {
+      number: 24,
+      slug: 'git-worktrees-and-submodules',
+      title: 'Git Worktrees & Submodules',
+    },
+    steps: [
+      {
+        instructionAr: 'الخطوة 1: افتح فرع main في فولدر جانبي ../prod-fix باستخدام worktree عشان ما تلمسش شغلك الحالي.',
+        acceptedAnswers: ['git worktree add ../prod-fix main'],
+        hintAr: 'استخدم git worktree add <path> <branch>.',
+        explanationAr: 'الـ worktree بيفتحلك نسخة تانية على main في ثانية من غير stash.',
+      },
+      {
+        instructionAr: 'الخطوة 2: راجع آخر الـ Commits في سطر واحد عشان تتأكد من الـ Commit اللي سبب العطل.',
+        acceptedAnswers: ['git log --oneline', 'git log --oneline -n 5'],
+        hintAr: 'استخدم git log --oneline.',
+        explanationAr: 'دايماً افحص التاريخ المختصر قبل أي تراجع على الإنتاج.',
+      },
+      {
+        instructionAr: 'الخطوة 3: الغي تأثير آخر Commit (HEAD) على main بأمان من غير ما تعيد كتابة التاريخ المشترك.',
+        acceptedAnswers: ['git revert HEAD'],
+        hintAr: 'على الفروع المشتركة بنستخدم revert مش reset.',
+        explanationAr: 'git revert HEAD بيعمل Commit عكسي نظيف وآمن على الفروع المشتركة.',
+      },
+      {
+        instructionAr: 'الخطوة 4: اقطف Commit تصليح الضريبة رقم c7a91e2 وحطه على main.',
+        acceptedAnswers: ['git cherry-pick c7a91e2'],
+        hintAr: 'استخدم git cherry-pick مع رقم الـ Commit.',
+        explanationAr: 'cherry-pick بينقل التعديل المطلوب بس من فرع تاني.',
+      },
+      {
+        instructionAr: 'الخطوة 5: أنشئ Tag للإصدار العاجل باسم v2.4.1 وارفع main والـ Tag لـ origin.',
+        acceptedAnswers: [
+          'git tag v2.4.1',
+          'git tag -a v2.4.1 -m "Hotfix v2.4.1"',
+        ],
+        hintAr: 'أنشئ الـ tag أولاً بأمر git tag v2.4.1.',
+        explanationAr: 'تعليم نقطة الإصدار بـ Tag بيسهل الرجوع ليها وتتبع النسخ.',
+      },
+      {
+        instructionAr: 'الخطوة 6: ارفع الـ Tag v2.4.1 على origin وبعدين امسح الفولدر الجانبي ../prod-fix.',
+        acceptedAnswers: ['git push origin v2.4.1', 'git push --tags'],
+        hintAr: 'ارفع الـ tag بأمر git push origin v2.4.1.',
+        explanationAr: 'ممتاز! الـ hotfix اتوثق واترفع على السيرفر — دلوقتي الإنتاج مستقر 100%.',
+      },
+    ],
+  },
+  {
+    id: 'arena-78',
+    code: '78',
+    level: 4,
+    title: "Master II · Operation Phoenix (Final Boss)",
+    storyAr:
+      'التحدي النهائي! أنت بتجهز لإطلاق v3.0.0: عندك تعديلات مش محفوظة في checkout.js، وفرع feature/checkout متأخر عن origin/main، والتيم شغال بـ Conventional Commits. مهمتك الكاملة: خبّي تعديلاتك المؤقتة بـ stash، انقل على feature/checkout، هات تحديثات origin، اعمل rebase فوق origin/main، ارفع الفرع بأمان بـ --force-with-lease، رجّع تعديلاتك المخبية بـ stash pop، جهّزها واعمل Commit قياسي "feat(checkout): finalize order guard"، وأخيراً أنشئ Tag v3.0.0!',
+    repoState: {
+      branch: 'main / feature/checkout',
+      files: ['checkout.js (WIP)', 'guard.test.js'],
+      remote: 'origin',
+    },
+    visual: { scene: 'master-boss', label: 'PHOENIX', target: 'v3.0.0 MASTER ★' },
+    lessonRef: {
+      number: 19,
+      slug: 'git-rebase-and-interactive-rebase',
+      title: 'Git Rebase & Interactive Rebase',
+    },
+    steps: [
+      {
+        instructionAr: 'الخطوة 1: خبّي تعديلاتك المؤقتة في checkout.js في المخزن المؤقت (Stash).',
+        acceptedAnswers: ['git stash', 'git stash push -m "wip checkout"'],
+        hintAr: 'استخدم git stash.',
+        explanationAr: 'git stash بينضف الـ Working Directory مؤقتاً عشان تقدر تتحرك بين الفروع بأمان.',
+      },
+      {
+        instructionAr: 'الخطوة 2: بدّل على فرع feature/checkout.',
+        acceptedAnswers: ['git switch feature/checkout', 'git checkout feature/checkout'],
+        hintAr: 'استخدم git switch feature/checkout.',
+        explanationAr: 'اتنقلت لفرع الميزة عشان تحدثه قبل الإطلاق.',
+      },
+      {
+        instructionAr: 'الخطوة 3: اسحب أحدث أخبار السيرفر (origin) من غير ما تدمج.',
+        acceptedAnswers: ['git fetch origin', 'git fetch'],
+        hintAr: 'استخدم git fetch origin.',
+        explanationAr: 'git fetch بيحدث فروع الـ remote المتتبعة زي origin/main.',
+      },
+      {
+        instructionAr: 'الخطوة 4: ركّب commits فرعك فوق أحدث نقطة في origin/main باستخدام rebase.',
+        acceptedAnswers: ['git rebase origin/main', 'git rebase main'],
+        hintAr: 'استخدم git rebase origin/main.',
+        explanationAr: 'التاريخ بقى خط مستقيم ونضيف فوق أحدث كود في الإنتاج.',
+      },
+      {
+        instructionAr: 'الخطوة 5: ارفع فرعك المنظم بعد الـ Rebase بأمان بـ --force-with-lease.',
+        acceptedAnswers: [
+          'git push --force-with-lease',
+          'git push --force-with-lease origin feature/checkout',
+        ],
+        hintAr: 'استخدم git push --force-with-lease.',
+        explanationAr: 'أأمن طريقة لرفع فرع بعد إعادة كتابة تاريخه المحلي.',
+      },
+      {
+        instructionAr: 'الخطوة 6: رجّع التعديلات اللي خبيتها من الـ Stash وامسحها من المخزن بـ pop.',
+        acceptedAnswers: ['git stash pop'],
+        hintAr: 'استخدم git stash pop.',
+        explanationAr: 'تعديلاتك رجعت في ملفاتك جاهزة للحفظ النهائي.',
+      },
+      {
+        instructionAr: 'الخطوة 7: احفظ تعديلاتك بعد التجهيز برسالة Conventional Commit: "feat(checkout): finalize order guard".',
+        acceptedAnswers: [
+          'git commit -am "feat(checkout): finalize order guard"',
+          'git commit -m "feat(checkout): finalize order guard"',
+          "git commit -m 'feat(checkout): finalize order guard'",
+        ],
+        hintAr: 'استخدم git commit -m "feat(checkout): finalize order guard".',
+        explanationAr: 'رسالة قياسية نظيفة جاهزة للـ Changelog.',
+      },
+      {
+        instructionAr: 'الخطوة 8 (الأخيرة!): أنشئ Tag الإطلاق الكبير باسم v3.0.0.',
+        acceptedAnswers: ['git tag v3.0.0', 'git tag -a v3.0.0 -m "Release v3.0.0"'],
+        hintAr: 'استخدم git tag v3.0.0.',
+        explanationAr: 'أسطورة! خلّصت التحدي النهائي Master Boss بالكامل واستخدمت كل مهارات مهندسي Git المحترفين!',
+      },
+    ],
+  },
 ];
