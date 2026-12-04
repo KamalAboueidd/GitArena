@@ -444,6 +444,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
               onClick={() => {
                 setIsComposing(false);
                 setEditingId(null);
+                setEditingIsHighlight(false);
                 setDraftError('');
               }}
             >
@@ -468,7 +469,9 @@ export default function NotesHub({ topics = [], challenges = [] }) {
         </div>
       ) : (
         <div className="kn-hub-grid">
-          {filteredNotes.map((note) => (
+          {filteredNotes
+            .filter((note) => !(isComposing && editingId && note.id === editingId))
+            .map((note) => (
             <article
               key={note.id}
               onClick={(e) => {

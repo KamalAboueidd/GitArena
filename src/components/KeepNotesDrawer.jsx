@@ -408,6 +408,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                   onClick={() => {
                     setIsComposing(false);
                     setEditingId(null);
+                    setEditingIsHighlight(false);
                     setDraftError('');
                   }}
                 >
@@ -432,7 +433,9 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
             </div>
           ) : (
             <div className="kn-notes-list">
-              {visibleNotes.map((note) => {
+              {visibleNotes
+                .filter((note) => !(isComposing && editingId && note.id === editingId))
+                .map((note) => {
                 const isLong =
                   (note.content && (note.content.length > 180 || note.content.split('\n').length > 4)) ||
                   (note.imageData && note.content && note.content.length > 60);

@@ -86,8 +86,8 @@ test('Practice Lab: 24 lessons x 8 questions = 192 valid, self-consistent questi
   assert.equal(total, 192);
 });
 
-test('GitArena: 78 challenges across 4 levels with valid steps & lessonRefs', () => {
-  assert.equal(ARENA_CHALLENGES.length, 78);
+test('GitArena: 85 challenges across 4 levels with valid steps & lessonRefs', () => {
+  assert.equal(ARENA_CHALLENGES.length, 85);
   assert.equal(ARENA_LEVELS.length, 4);
 
   const seenIds = new Set();
