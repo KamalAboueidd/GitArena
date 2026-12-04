@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Command, StickyNote, Trophy, User } from 'lucide-react';
 import AuthModal from './AuthModal';
+import CourseCompleteModal from './CourseCompleteModal';
 import KeepNotesDrawer from './KeepNotesDrawer';
 import { loadNotes, NOTES_EVENT, openKeepNotes } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState, initAuthAndSync, openAuthModal } from '../utils/sync-client';
@@ -125,6 +126,7 @@ export default function NavbarAppShell({
 
       <KeepNotesDrawer topics={topics} challenges={challenges} />
       <AuthModal />
+      <CourseCompleteModal totalTopics={topics.length || 18} />
     </>
   );
 }

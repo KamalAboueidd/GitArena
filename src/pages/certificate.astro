@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CertificateStudio from '../components/CertificateStudio';
+import { ALL_TOPICS } from '../data/topics';
+
+const topics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
+}));
+---
+
+<BaseLayout
+  title="Completion Certificate"
+  description="Claim and download your official GitArena Certificate of Mastery after completing all 18 Git & GitHub lessons."
+>
+  <main class="container cert-page-container">
+    <CertificateStudio client:load topics={topics} />
+  </main>
+</BaseLayout>

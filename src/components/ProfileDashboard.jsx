@@ -486,6 +486,34 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
             )}
           </section>
 
+          {/* Certificate CTA Banner */}
+          {isOwner && (
+            <section className="brutal-card pf-section-card pf-cert-banner">
+              <div className="pf-section-head" style={{ marginBottom: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                  <div className="cert-gate-icon" style={{ width: 46, height: 46, margin: 0 }}>
+                    <Award size={22} strokeWidth={2.4} />
+                  </div>
+                  <div>
+                    <h2 style={{ marginBottom: '0.15rem' }}>GitArena Completion Certificate</h2>
+                    <p>
+                      {completedSlugs.length >= (topics.length || 18)
+                        ? 'All 18 lessons completed! Claim and download your official certificate.'
+                        : `Complete all ${topics.length || 18} lessons (${completedSlugs.length}/${topics.length || 18}) to unlock your certificate.`}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="/certificate"
+                  className={`brutal-btn ${completedSlugs.length >= (topics.length || 18) ? 'brutal-btn-primary' : 'brutal-btn-secondary'} pf-sm-btn`}
+                >
+                  <span>{completedSlugs.length >= (topics.length || 18) ? 'Claim Certificate' : 'View Status'}</span>
+                  <ArrowRight size={14} strokeWidth={2.5} />
+                </a>
+              </div>
+            </section>
+          )}
+
           {/* 3. GitLabs 4-Level Breakdown */}
           <section className="brutal-card pf-section-card">
             <div className="pf-section-head">

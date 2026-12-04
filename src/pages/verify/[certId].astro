@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CertificateCard from '../../components/CertificateCard';
+import { getDb } from '../../lib/server/auth';
+import { getCertificateById } from '../../lib/server/certificates';
+
+export const prerender = false;
+
+const certId = String(Astro.params.certId || '').trim();
+const db = getDb(Astro.locals);
+const cert = db && certId ? await getCertificateById(db, certId) : null;
+const verifyUrl = Astro.url.href;
+---
+
+<BaseLayout
+  title={cert ? `Verified Certificate · ${cert.recipientName}` : 'Certificate Verification'}
+  description={
+    cert
+      ? `Official GitArena Certificate of Mastery (${cert.certId}) awarded to ${cert.recipientName}.`
+      : 'Verify an official GitArena Certificate of Mastery.'
+  }
+>
+  <main class="container cert-page-container">
+    {cert ? (
+      <div class="cert-verify-page">
+        <div class="brutal-card cert-verify-banner no-print">
+          <div class="cert-verify-status">
+            <span class="cert-verified-dot" aria-hidden="true" />
+            <div>
+              <h1>Verified GitArena Credential</h1>
+              <p>
+                Awarded to <strong>{cert.recipientName}</strong> · Certificate ID{' '}
+                <code>{cert.certId}</code>
+              </p>
+            </div>
+          </div>
+          <a href="/certificate" class="brutal-btn brutal-btn-secondary">
+            Get Yours
+          </a>
+        </div>
+
+        <CertificateCard
+          client:load
+          recipientName={cert.recipientName}
+          certId={cert.certId}
+          issuedAt={cert.issuedAt}
+          verifyUrl={verifyUrl}
+        />
+      </div>
+    ) : (
+      <section class="brutal-card cert-gate-card">
+        <h1>Certificate Not Found</h1>
+        <p>
+          No official GitArena certificate matches ID <code>{certId || '—'}</code>.
+        </p>
+        <a href="/" class="brutal-btn brutal-btn-primary">
+          Back to Home
+        </a>
+      </section>
+    )}
+  </main>
+</BaseLayout>

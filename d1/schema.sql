@@ -79,3 +79,13 @@ CREATE TABLE IF NOT EXISTS arena_progress (
   updated_at INTEGER NOT NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS certificates (
+  cert_id TEXT PRIMARY KEY,
+  user_id TEXT UNIQUE NOT NULL,
+  recipient_name TEXT NOT NULL,
+  issued_at INTEGER NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_certificates_user ON certificates (user_id);
