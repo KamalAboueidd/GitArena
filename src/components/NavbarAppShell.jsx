@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BookOpen, Command, StickyNote, Trophy, User } from 'lucide-react';
 import AuthModal from './AuthModal';
 import CourseCompleteModal from './CourseCompleteModal';
@@ -84,19 +85,22 @@ export default function NavbarAppShell({
         ))}
 
       {/* Desktop Floating Side Tab on Lessons, Quick Reference, and GitLabs */}
-      {showSideTab && (
-        <button
-          type="button"
-          className="kn-floating-side-tab hide-on-mobile"
-          onClick={() => openKeepNotes()}
-          aria-label="Open Keep Notes"
-          title="Open Keep Notes"
-        >
-          <StickyNote size={16} strokeWidth={2.5} />
-          <span>Notes</span>
-          {noteCount > 0 && <span className="kn-side-tab-count">{noteCount}</span>}
-        </button>
-      )}
+      {showSideTab &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <button
+            type="button"
+            className="kn-floating-side-tab hide-on-mobile"
+            onClick={() => openKeepNotes()}
+            aria-label="Open Keep Notes"
+            title="Open Keep Notes"
+          >
+            <StickyNote size={16} strokeWidth={2.5} />
+            <span>Notes</span>
+            {noteCount > 0 && <span className="kn-side-tab-count">{noteCount}</span>}
+          </button>,
+          document.body
+        )}
 
       {/* Clean Neo-Brutalist Mobile Bottom Navigation */}
       <nav className="ga-mobile-bottom-nav" aria-label="Mobile Navigation">

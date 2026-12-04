@@ -88,7 +88,7 @@ export const ARENA_PART_1 = [
     storyAr:
       'عمر عمل git add لملف Navbar.jsx، بس نسي هو عدّل إيه جواه بالظبط وعايز يراجع التعديلات اللي جوا الـ Staging Area قبل الـ Commit.',
     repoState: { branch: 'main', files: ['A src/Navbar.jsx'], remote: 'origin' },
-    visual: { scene: 'staging', label: 'Staging Area', target: 'git diff --staged' },
+    visual: { scene: 'staging', label: 'Staging Area', target: 'Staged Diff' },
     lessonRef: { number: 4, slug: 'basic-git-commands', title: 'Basic Git Commands' },
     steps: [
       {
@@ -192,7 +192,7 @@ export const ARENA_PART_1 = [
     storyAr:
       'سارة عايزة تشوف آخر التعديلات اللي اتعملت في المشروع بشكل مختصر (سطر لكل Commit)، وبعدين تشوف تفاصيل آخر Commit بالكامل.',
     repoState: { branch: 'main', files: ['clean'], remote: 'origin' },
-    visual: { scene: 'history', label: 'git log --oneline', target: 'git show' },
+    visual: { scene: 'history', label: 'Commits Log', target: 'Commit Details' },
     lessonRef: { number: 4, slug: 'basic-git-commands', title: 'Basic Git Commands' },
     steps: [
       {

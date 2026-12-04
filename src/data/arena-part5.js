@@ -128,7 +128,7 @@ export const ARENA_PART_5 = [
     storyAr:
       'زياد كان شغال على ميزة نص خلصانة، وطلبوا منه يرجع لـ main يشيك على حاجة بسرعة. خبي تعديلاتك في الـ Stash، ارجع لـ main، وبعدين ارجع للفرع بتاعك ورجّع شغلك.',
     repoState: { branch: 'feature/search', files: ['M src/Search.jsx'], remote: 'origin/main' },
-    visual: { scene: 'stash-branch', label: 'git stash', target: 'stash pop ✓' },
+    visual: { scene: 'stash-branch', label: 'Saved Stash', target: 'Restored ✓' },
     lessonRef: { number: 14, slug: 'git-stash', title: 'Git Stash' },
     steps: [
       {

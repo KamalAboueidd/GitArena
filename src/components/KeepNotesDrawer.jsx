@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   Cloud,
@@ -31,7 +32,6 @@ import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
 const NOTE_COLORS = [
   { id: 'default', label: 'Paper' },
   { id: 'yellow', label: 'Amber' },
-  { id: 'mint', label: 'Mint' },
   { id: 'coral', label: 'Coral' },
 ];
 
@@ -45,6 +45,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
   const [isComposing, setIsComposing] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingIsHighlight, setEditingIsHighlight] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
   const [draftImage, setDraftImage] = useState('');
@@ -99,7 +100,9 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
     const onNotes = (e) => setNotes(Array.isArray(e.detail) ? e.detail : loadNotes());
     const onAuth = (e) => setAuth(e.detail || getAuthState());
     const onOpen = (e) => {
-      const targetSlug = e.detail?.topicSlug || detectedSlug;
+      const liveMatch = window.location.pathname.match(/^\/topics\/([^/]+)/);
+      const liveSlug = liveMatch ? liveMatch[1] : detectedSlug;
+      const targetSlug = e.detail?.topicSlug || liveSlug;
       setCurrentSlug(targetSlug);
       setDraftTopic(targetSlug);
       if (targetSlug !== 'general' && e.detail?.scope === 'lesson') {
@@ -155,6 +158,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
   function startCreate() {
     setEditingId(null);
+    setEditingIsHighlight(false);
     setDraftTitle('');
     setDraftContent('');
     setDraftImage('');
@@ -165,11 +169,13 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
   }
 
   function startEdit(note) {
+    const isHl = parseHighlightNote(note).isHighlight;
     setEditingId(note.id);
+    setEditingIsHighlight(isHl);
     setDraftTitle(note.title || '');
     setDraftContent(note.content || '');
     setDraftImage(note.imageData || '');
-    setDraftColor(note.color || 'default');
+    setDraftColor(isHl ? 'mint' : note.color === 'mint' ? 'default' : note.color || 'default');
     setDraftTopic(note.topicSlug || 'general');
     setDraftError('');
     setIsComposing(true);
@@ -197,7 +203,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
         title: draftTitle.trim() || 'Untitled Note',
         content: draftContent.trim(),
         imageData: draftImage,
-        color: draftColor,
+        color: editingIsHighlight ? 'mint' : draftColor,
         topicSlug: draftTopic,
       });
     } else {
@@ -211,11 +217,12 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
     }
     setIsComposing(false);
     setEditingId(null);
+    setEditingIsHighlight(false);
   }
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       className="kn-backdrop"
       role="dialog"
@@ -375,18 +382,22 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                     }}
                   />
 
-                  <div className="kn-color-dots">
-                    {NOTE_COLORS.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
-                        onClick={() => setDraftColor(c.id)}
-                        title={c.label}
-                        aria-label={c.label}
-                      />
-                    ))}
-                  </div>
+                  {editingIsHighlight ? (
+                    <span className="kn-hl-badge">NOTE HIGHLIGHTED</span>
+                  ) : (
+                    <div className="kn-color-dots">
+                      {NOTE_COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
+                          onClick={() => setDraftColor(c.id)}
+                          title={c.label}
+                          aria-label={c.label}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -428,18 +439,23 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                 const isExpanded = Boolean(expandedIds[note.id]);
                 const hlInfo = parseHighlightNote(note);
                 const jumpUrl = getHighlightJumpUrl(note);
+                const cardColor = hlInfo.isHighlight
+                  ? 'mint'
+                  : note.color === 'mint'
+                    ? 'default'
+                    : note.color || 'default';
 
                 return (
                   <article
                     key={note.id}
-                    className={`brutal-card kn-note-card kn-color-${note.color || 'default'} ${
+                    className={`brutal-card kn-note-card kn-color-${cardColor} ${
                       note.pinned ? 'is-pinned-card' : ''
                     }`}
                   >
                     <div className="kn-note-head">
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
                         <h4 className="kn-note-title">{note.title}</h4>
-                        {hlInfo.isHighlight && <span className="kn-hl-badge">HIGHLIGHTED</span>}
+                        {hlInfo.isHighlight && <span className="kn-hl-badge">NOTE HIGHLIGHTED</span>}
                       </div>
                       <div className="kn-note-actions">
                         <button
@@ -576,6 +592,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

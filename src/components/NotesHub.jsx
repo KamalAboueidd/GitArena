@@ -34,7 +34,6 @@ import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
 const NOTE_COLORS = [
   { id: 'default', label: 'Paper' },
   { id: 'yellow', label: 'Amber' },
-  { id: 'mint', label: 'Mint' },
   { id: 'coral', label: 'Coral' },
 ];
 
@@ -46,6 +45,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
 
   const [isComposing, setIsComposing] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [editingIsHighlight, setEditingIsHighlight] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
   const [draftImage, setDraftImage] = useState('');
@@ -152,6 +152,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
 
   function startCreate() {
     setEditingId(null);
+    setEditingIsHighlight(false);
     setDraftTitle('');
     setDraftContent('');
     setDraftImage('');
@@ -162,11 +163,13 @@ export default function NotesHub({ topics = [], challenges = [] }) {
   }
 
   function startEdit(note) {
+    const isHl = parseHighlightNote(note).isHighlight;
     setEditingId(note.id);
+    setEditingIsHighlight(isHl);
     setDraftTitle(note.title || '');
     setDraftContent(note.content || '');
     setDraftImage(note.imageData || '');
-    setDraftColor(note.color || 'default');
+    setDraftColor(isHl ? 'mint' : note.color === 'mint' ? 'default' : note.color || 'default');
     setDraftTopic(note.topicSlug || 'general');
     setDraftError('');
     setIsComposing(true);
@@ -194,7 +197,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
         title: draftTitle.trim() || 'Untitled Note',
         content: draftContent.trim(),
         imageData: draftImage,
-        color: draftColor,
+        color: editingIsHighlight ? 'mint' : draftColor,
         topicSlug: draftTopic,
       });
     } else {
@@ -208,6 +211,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
     }
     setIsComposing(false);
     setEditingId(null);
+    setEditingIsHighlight(false);
   }
 
   function handleExportMarkdown() {
@@ -415,17 +419,21 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                 }}
               />
 
-              <div className="kn-color-dots">
-                {NOTE_COLORS.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
-                    onClick={() => setDraftColor(c.id)}
-                    title={c.label}
-                  />
-                ))}
-              </div>
+              {editingIsHighlight ? (
+                <span className="kn-hl-badge">NOTE HIGHLIGHTED</span>
+              ) : (
+                <div className="kn-color-dots">
+                  {NOTE_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`kn-color-dot kn-dot-${c.id} ${draftColor === c.id ? 'is-selected' : ''}`}
+                      onClick={() => setDraftColor(c.id)}
+                      title={c.label}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -467,7 +475,13 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                 if (e.target.closest('button, a')) return;
                 setReadingNoteId(note.id);
               }}
-              className={`brutal-card kn-note-card kn-hub-compact-card kn-color-${note.color || 'default'} ${
+              className={`brutal-card kn-note-card kn-hub-compact-card kn-color-${
+                parseHighlightNote(note).isHighlight
+                  ? 'mint'
+                  : note.color === 'mint'
+                    ? 'default'
+                    : note.color || 'default'
+              } ${
                 note.pinned ? 'is-pinned-card' : ''
               }`}
               title="Click to open full note"
@@ -475,7 +489,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
               <div className="kn-note-head">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
                   <h3 className="kn-note-title">{note.title}</h3>
-                  {parseHighlightNote(note).isHighlight && <span className="kn-hl-badge">HIGHLIGHTED</span>}
+                  {parseHighlightNote(note).isHighlight && <span className="kn-hl-badge">NOTE HIGHLIGHTED</span>}
                 </div>
                 <div className="kn-note-actions">
                   <button
@@ -557,12 +571,21 @@ export default function NotesHub({ topics = [], challenges = [] }) {
           }}
         >
           <article
-            className={`brutal-card kn-reader-modal kn-color-${readingNote.color || 'default'}`}
+            className={`brutal-card kn-reader-modal kn-color-${
+              parseHighlightNote(readingNote).isHighlight
+                ? 'mint'
+                : readingNote.color === 'mint'
+                  ? 'default'
+                  : readingNote.color || 'default'
+            }`}
           >
             <div className="kn-note-head kn-reader-head">
-              <h3 className="kn-note-title" style={{ fontSize: '1.05rem' }}>
-                {readingNote.title}
-              </h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', minWidth: 0 }}>
+                <h3 className="kn-note-title" style={{ fontSize: '1.05rem' }}>
+                  {readingNote.title}
+                </h3>
+                {parseHighlightNote(readingNote).isHighlight && <span className="kn-hl-badge">NOTE HIGHLIGHTED</span>}
+              </div>
               <div className="kn-note-actions">
                 <button
                   type="button"

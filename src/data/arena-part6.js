@@ -112,7 +112,7 @@ export const ARENA_PART_6 = [
     storyAr:
       'حسام اكتشف Bug في ملف src/auth.js ومش عارف ظهر في أي commit ما بين الإصدار السليم v1.0 والـ HEAD الحالي. محتاج يشوف تاريخ سطور الملف، وبعدين يبدأ جلسة bisect ويقفلها بـ reset.',
     repoState: { branch: 'main', files: ['src/auth.js'], remote: 'origin/main' },
-    visual: { scene: 'undo', label: 'git bisect', target: 'Bug Found ✓' },
+    visual: { scene: 'undo', label: 'Binary Search', target: 'Bug Found ✓' },
     lessonRef: {
       number: 22,
       slug: 'git-debugging-bisect-and-blame',

@@ -8,7 +8,7 @@ export const ARENA_PART_4 = [
     storyAr:
       'سارة فتحت مشروع جديد بعد إجازة الويك إند ونسيت هي عدلت في أنهي ملفات بالضبط. عايزة تشوف حالة المشروع بسرعة وبشكل مختصر، وبعدين تراجع التعديلات اللي لسه ماتعملهاش Stage.',
     repoState: { branch: 'main', files: ['M src/app.js', '?? notes.txt'], remote: 'origin/main' },
-    visual: { scene: 'staging', label: 'Working Tree', target: 'git status -s' },
+    visual: { scene: 'staging', label: 'Working Tree', target: 'Short Status' },
     lessonRef: { number: 4, slug: 'basic-git-commands', title: 'Basic Git Commands' },
     steps: [
       {
@@ -58,7 +58,7 @@ export const ARENA_PART_4 = [
     storyAr:
       'يوسف بيدور وسط 50 commit عشان يعرف مين غير ملف الدفع إمبارح، بس git log العادي طويل جداً. عايز يشوف آخر 5 commits كل واحد في سطر واحد، وبعدين يشوف تفاصيل آخر commit.',
     repoState: { branch: 'main', files: ['payment.js'], remote: 'origin/main' },
-    visual: { scene: 'undo', label: 'git log', target: '1-Line History' },
+    visual: { scene: 'undo', label: 'Commit Log', target: '1-Line History' },
     lessonRef: { number: 4, slug: 'basic-git-commands', title: 'Basic Git Commands' },
     steps: [
       {
@@ -417,7 +417,7 @@ export const ARENA_PART_4 = [
     storyAr:
       'كريم عنده commit واحد محلي على main، وزميله رفع commit على GitHub. بدل ما git pull يعمل merge commit شكله وحش، كريم عايز يسحب بـ rebase عشان يفضل التاريخ خط مستقيم.',
     repoState: { branch: 'main', files: ['api.ts'], remote: 'origin/main (ahead 1)' },
-    visual: { scene: 'rebase-clean', label: 'git pull', target: '--rebase' },
+    visual: { scene: 'rebase-clean', label: 'Pull Updates', target: 'Linear Sync' },
     lessonRef: { number: 18, slug: 'common-git-workflows', title: 'Common Git Workflows' },
     steps: [
       {
@@ -457,7 +457,7 @@ export const ARENA_PART_4 = [
     storyAr:
       'نور عملت git reset --hard HEAD~2 بالغلط ومسحت شغل يومين! بس لأنها كانت عاملة commits قبل الحذف، Git لسه محتفظ بنسخة في سجل التنقلات المخفي. ساعدها تلاقي الـ Hash المفقود وترجع عنده.',
     repoState: { branch: 'feat/auth', files: ['lost 2 commits'], remote: 'local' },
-    visual: { scene: 'undo', label: 'git reflog', target: 'HEAD@{1}' },
+    visual: { scene: 'undo', label: 'Lost Commit', target: 'HEAD@{1}' },
     lessonRef: { number: 13, slug: 'undoing-changes-and-fixing-mistakes', title: 'Undoing Changes & Fixing Mistakes' },
     steps: [
       {

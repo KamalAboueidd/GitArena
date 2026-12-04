@@ -1706,7 +1706,7 @@ mark.ga-user-highlight.is-jump-pulse {
 
 .ga-hl-btn:hover {
   background-color: #27272a;
-  color: #86efac;
+  color: var(--color-accent-primary);
 }
 
 .ga-hl-sep {
@@ -1802,6 +1802,12 @@ mark.ga-user-highlight.is-jump-pulse {
   font-family: inherit;
   font-size: 0.84rem;
   resize: vertical;
+  outline: none;
+}
+
+.ga-pn-input:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .ga-pn-foot {

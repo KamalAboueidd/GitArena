@@ -5,6 +5,8 @@ export default function ArenaIllustration({
   totalSteps,
 }) {
   const { scene = 'branch', label = 'main', target = 'Done ✓' } = visual || {};
+  const safeLabel = !solved && /\bgit\s+/i.test(label) ? 'Repo State' : label;
+  const safeTarget = !solved && /\bgit\s+/i.test(target) ? 'Target ✓' : target;
   const statusFill = solved ? 'var(--color-badge-beginner)' : 'var(--color-accent-secondary)';
   const accent = solved ? 'var(--color-badge-beginner)' : 'var(--color-accent-primary)';
 
@@ -39,8 +41,8 @@ export default function ArenaIllustration({
             <>
               <rect x="34" y="28" width="210" height="106" rx="4" fill="var(--color-code-bg)" stroke="var(--color-border)" strokeWidth="3" />
               <rect x="34" y="28" width="210" height="22" rx="3" fill="var(--color-surface-alt)" stroke="var(--color-border)" strokeWidth="2.5" />
-              <text x="48" y="72" fill="#B8E986" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="11">$ git config --global</text>
-              <text x="48" y="94" fill="#FFD166" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10.5">{label}</text>
+              <text x="48" y="72" fill="#B8E986" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="11">$ identity setup</text>
+              <text x="48" y="94" fill="#FFD166" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10.5">{safeLabel}</text>
               <path d="M254 81 H298" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="6 5" />
               <polygon points="294,74 308,81 294,88" fill={accent} />
               <rect x="314" y="34" width="132" height="94" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
@@ -59,11 +61,11 @@ export default function ArenaIllustration({
               <path d="M144 80 H180" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
               <rect x="184" y="38" width="112" height="84" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
               <text x="240" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">STAGING</text>
-              <text x="240" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">git add</text>
+              <text x="240" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">AREA</text>
               <path d="M302 80 H338" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
               <rect x="342" y="38" width="112" height="84" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" />
-              <text x="398" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">COMMIT</text>
-              <text x="398" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">{target}</text>
+              <text x="398" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">TARGET</text>
+              <text x="398" y="94" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="10">{safeTarget}</text>
             </>
           )}
 
