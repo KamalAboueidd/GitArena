@@ -55,7 +55,7 @@ function clearPendingOtp() {
 export default function AuthModal() {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
 
   const [step, setStep] = useState('email'); // 'email' | 'code'
   const [email, setEmail] = useState('');
@@ -354,7 +354,7 @@ export default function AuthModal() {
                 className="brutal-btn brutal-btn-primary ga-full-btn"
                 disabled={loading}
               >
-                {loading ? 'Sending Code...' : 'Send Verification Code'}
+                {loading ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
           ) : (

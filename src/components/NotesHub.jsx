@@ -38,7 +38,7 @@ const NOTE_COLORS = [
 
 export default function NotesHub({ topics = [], challenges = [] }) {
   const [notes, setNotes] = useState([]);
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [topicFilter, setTopicFilter] = useState('all');
   const [query, setQuery] = useState('');
 

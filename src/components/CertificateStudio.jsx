@@ -5,7 +5,7 @@ import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
 import { getCompletedSlugs, PROGRESS_EVENT } from '../utils/progress';
 
 export default function CertificateStudio({ topics = [] }) {
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [loading, setLoading] = useState(true);
   const [completedCount, setCompletedCount] = useState(0);
   const [totalTopics, setTotalTopics] = useState(topics.length || 18);

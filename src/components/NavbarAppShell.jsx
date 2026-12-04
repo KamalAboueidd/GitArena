@@ -12,7 +12,7 @@ export default function NavbarAppShell({
   hideNotesButton = false,
   initialPathname = '/',
 }) {
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [noteCount, setNoteCount] = useState(0);
   const [pathname, setPathname] = useState(initialPathname);
 

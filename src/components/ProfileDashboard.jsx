@@ -84,7 +84,7 @@ function ProviderBadge({ provider }) {
 }
 
 export default function ProfileDashboard({ topics = [], publicData = null }) {
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [completedSlugs, setCompletedSlugs] = useState(publicData?.completedTopics || []);
   const [practiceByLesson, setPracticeByLesson] = useState(publicData?.practiceByLesson || {});
   const [arenaState, setArenaState] = useState(publicData?.arenaState || { challenges: {} });

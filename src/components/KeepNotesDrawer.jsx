@@ -36,7 +36,7 @@ const NOTE_COLORS = [
 export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
   const [open, setOpen] = useState(false);
   const [notes, setNotes] = useState([]);
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [currentSlug, setCurrentSlug] = useState('general');
   const [scope, setScope] = useState('all'); // 'all' | 'lesson'
   const [query, setQuery] = useState('');

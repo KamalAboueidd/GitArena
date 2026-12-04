@@ -15,7 +15,7 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   const [answers, setAnswers] = useState({});
   const [hydrated, setHydrated] = useState(false);
   const [confirmMode, setConfirmMode] = useState(null); // 'lesson' | 'all' | null
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {

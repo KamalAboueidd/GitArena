@@ -4,16 +4,16 @@ import { Check, Copy, Download, Printer } from 'lucide-react';
 
 function formatIssuedShort(timestamp) {
   const date = timestamp ? new Date(timestamp) : new Date();
-  const month = date.toLocaleString('en-US', { month: 'short' });
-  const year = Math.max(2027, date.getFullYear());
+  const month = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  const year = Math.max(2027, date.getUTCFullYear());
   return `${month} ${year}`;
 }
 
 function formatIssuedFull(timestamp) {
   const date = timestamp ? new Date(timestamp) : new Date();
-  const month = date.toLocaleString('en-US', { month: 'long' });
-  const day = date.getDate();
-  const year = Math.max(2027, date.getFullYear());
+  const month = date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  const day = date.getUTCDate();
+  const year = Math.max(2027, date.getUTCFullYear());
   return `${month} ${day}, ${year}`;
 }
 

@@ -28,7 +28,7 @@ export default function UtilitySidebar({
 }) {
   const [completedSlugs, setCompletedSlugs] = useState([]);
   const [lessonNoteCount, setLessonNoteCount] = useState(0);
-  const [auth, setAuth] = useState(getAuthState);
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [pinnedCmd, setPinnedCmd] = useState('');
 
   useEffect(() => {
