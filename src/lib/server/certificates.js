@@ -27,7 +27,13 @@ export function generateCertId() {
 
 export async function getUserCourseCompletionCount(db, userId) {
   const row = await db
-    .prepare(`SELECT COUNT(DISTINCT topic_slug) AS cnt FROM topic_progress WHERE user_id = ?1`)
+    .prepare(
+      `SELECT COUNT(DISTINCT tp.topic_slug) AS cnt
+       FROM topic_progress tp
+       INNER JOIN lesson_scores ls
+         ON tp.user_id = ls.user_id AND tp.topic_slug = ls.topic_slug
+       WHERE tp.user_id = ?1 AND (ls.score * 2) > ls.total_questions`
+    )
     .bind(userId)
     .first();
   return Number(row?.cnt || 0);

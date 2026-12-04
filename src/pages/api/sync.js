@@ -12,7 +12,13 @@ async function readUserSnapshot(db, userId) {
       .bind(userId)
       .all(),
     db
-      .prepare(`SELECT topic_slug, completed_at FROM topic_progress WHERE user_id = ?1`)
+      .prepare(
+        `SELECT tp.topic_slug, tp.completed_at
+         FROM topic_progress tp
+         INNER JOIN lesson_scores ls
+           ON tp.user_id = ls.user_id AND tp.topic_slug = ls.topic_slug
+         WHERE tp.user_id = ?1 AND (ls.score * 2) > ls.total_questions`
+      )
       .bind(userId)
       .all(),
     db
@@ -154,29 +160,7 @@ export async function POST({ request, locals }) {
       }
     }
 
-    // 2. Sync Completed Topics
-    if (Array.isArray(body?.completedTopics)) {
-      const cleanSlugs = body.completedTopics
-        .filter((s) => typeof s === 'string' && s.length > 0)
-        .slice(0, 100);
-
-      if (syncMode === 'replace') {
-        await db.prepare(`DELETE FROM topic_progress WHERE user_id = ?1`).bind(user.id).run();
-      }
-
-      for (const slug of cleanSlugs) {
-        await db
-          .prepare(
-            `INSERT INTO topic_progress (user_id, topic_slug, completed_at)
-             VALUES (?1, ?2, ?3)
-             ON CONFLICT(user_id, topic_slug) DO NOTHING`
-          )
-          .bind(user.id, slug.slice(0, 120), now)
-          .run();
-      }
-    }
-
-    // 3. Sync Lesson Quiz Scores (Git Labs per lesson)
+    // 2. Sync Lesson Quiz Scores FIRST (Git Labs per lesson) so topic completion can be verified against scores
     if (body?.practiceByLesson && typeof body.practiceByLesson === 'object') {
       for (const [slug, lessonState] of Object.entries(body.practiceByLesson)) {
         if (!lessonState || typeof lessonState !== 'object') continue;
@@ -211,6 +195,41 @@ export async function POST({ request, locals }) {
             )
             .run();
         }
+      }
+    }
+
+    // 3. Sync Completed Topics (LAW: only allow completion if quiz score is strictly > 50%)
+    if (Array.isArray(body?.completedTopics)) {
+      const scoreRows = await db
+        .prepare(`SELECT topic_slug, score, total_questions FROM lesson_scores WHERE user_id = ?1`)
+        .bind(user.id)
+        .all();
+
+      const passedSlugs = new Set();
+      for (const row of scoreRows.results || []) {
+        const total = Math.max(8, Number(row.total_questions || 8));
+        if (Number(row.score || 0) * 2 > total) {
+          passedSlugs.add(row.topic_slug);
+        }
+      }
+
+      const cleanSlugs = body.completedTopics
+        .filter((s) => typeof s === 'string' && s.length > 0 && passedSlugs.has(s))
+        .slice(0, 100);
+
+      if (syncMode === 'replace') {
+        await db.prepare(`DELETE FROM topic_progress WHERE user_id = ?1`).bind(user.id).run();
+      }
+
+      for (const slug of cleanSlugs) {
+        await db
+          .prepare(
+            `INSERT INTO topic_progress (user_id, topic_slug, completed_at)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(user_id, topic_slug) DO NOTHING`
+          )
+          .bind(user.id, slug.slice(0, 120), now)
+          .run();
       }
     }
 

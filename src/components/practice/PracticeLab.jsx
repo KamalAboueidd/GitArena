@@ -72,10 +72,13 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
     persistState(activeIndex, nextAnswers);
 
     const wasAllCorrect = questions.every((q) => Boolean(answers[q.id]?.isCorrect));
-    const isDone = questions.every((q) => Boolean(nextAnswers[q.id]));
+    const nextCorrectCount = questions.filter((q) => Boolean(nextAnswers[q.id]?.isCorrect)).length;
+    const passed = nextCorrectCount * 2 > questions.length;
     const allCorrect = questions.every((q) => Boolean(nextAnswers[q.id]?.isCorrect));
-    if (isDone) {
+    if (passed) {
       markTopicCompleted(slug);
+    } else {
+      unmarkTopicCompleted(slug);
     }
     if (allCorrect && !wasAllCorrect) {
       setShowConfetti(true);
@@ -175,10 +178,25 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
 
             {allAnswered && (
               <>
-                <div className="pl-completed-pill rtl-text">
-                  <CheckCircle2 size={16} strokeWidth={2.5} />
-                  <span>مكتمل — {correctCount}/{questions.length}</span>
-                </div>
+                {correctCount * 2 > questions.length ? (
+                  <div className="pl-completed-pill rtl-text">
+                    <CheckCircle2 size={16} strokeWidth={2.5} />
+                    <span>مكتمل — {correctCount}/{questions.length}</span>
+                  </div>
+                ) : (
+                  <div
+                    className="pl-completed-pill rtl-text"
+                    style={{
+                      backgroundColor: '#FEE2E2',
+                      color: '#991B1B',
+                      borderColor: '#DC2626',
+                    }}
+                  >
+                    <span>
+                      غير مكتمل ({correctCount}/{questions.length}) — لازم تجيب أعلى من النص ({Math.floor(questions.length / 2) + 1}/{questions.length} على الأقل) عشان الدرس يتحسب مكتمل
+                    </span>
+                  </div>
+                )}
                 {!auth.authenticated && (
                   <div className="pl-sync-cta">
                     <button
