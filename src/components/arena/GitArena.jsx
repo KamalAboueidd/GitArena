@@ -146,7 +146,27 @@ export default function GitArena({ challenges, levels }) {
       }
     };
     window.addEventListener('gitarena-arena-changed', onArenaSync);
-    return () => window.removeEventListener('gitarena-arena-changed', onArenaSync);
+    const onPopState = () => {
+      const param = new URLSearchParams(window.location.search).get('challenge');
+      const current = loadArenaState();
+      if (!param) {
+        setArenaState({ ...current, activeId: null });
+        return;
+      }
+      const norm = param.trim().toLowerCase();
+      const pad = norm.padStart(2, '0');
+      const match = challenges.find(
+        (c) => c.id.toLowerCase() === norm || c.code.toLowerCase() === pad || c.id.toLowerCase() === `arena-${pad}`
+      );
+      if (match) {
+        setArenaState({ ...current, activeId: match.id });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('gitarena-arena-changed', onArenaSync);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, [challenges]);
 
   const activeChallenge = useMemo(
@@ -189,6 +209,12 @@ export default function GitArena({ challenges, levels }) {
     const next = { ...arenaState, activeId: id };
     setArenaState(next);
     saveArenaState(next);
+    if (typeof window !== 'undefined') {
+      const targetUrl = id ? `/arena?challenge=${id}` : '/arena';
+      if (window.location.pathname + window.location.search !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+    }
     setCommandInput('');
     setStepFeedback(null);
     setShowHint(false);
@@ -445,9 +471,7 @@ export default function GitArena({ challenges, levels }) {
                     type="button"
                     className="brutal-badge ga-hub-back-btn"
                     onClick={() => {
-                      const next = { ...arenaState, activeId: null };
-                      setArenaState(next);
-                      saveArenaState(next);
+                      selectChallenge(null);
                     }}
                     title="Back to GitLabs Hub"
                   >

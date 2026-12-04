@@ -263,7 +263,7 @@ code, pre, kbd {
   text-align: right;
   font-family: var(--font-arabic);
   line-height: 1.85;
-  unicode-bidi: plaintext;
+  unicode-bidi: embed;
   overflow-wrap: break-word;
 }
 

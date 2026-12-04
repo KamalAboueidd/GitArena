@@ -24,12 +24,17 @@ export default function NavbarAppShell({
 
     const onAuth = (e) => setAuth(e.detail || getAuthState());
     const onNotes = (e) => setNoteCount(Array.isArray(e.detail) ? e.detail.length : loadNotes().length);
+    const onPageLoad = () => {
+      setPathname(window.location.pathname || '/');
+    };
 
     window.addEventListener(AUTH_EVENT, onAuth);
     window.addEventListener(NOTES_EVENT, onNotes);
+    document.addEventListener('astro:page-load', onPageLoad);
     return () => {
       window.removeEventListener(AUTH_EVENT, onAuth);
       window.removeEventListener(NOTES_EVENT, onNotes);
+      document.removeEventListener('astro:page-load', onPageLoad);
     };
   }, []);
 
