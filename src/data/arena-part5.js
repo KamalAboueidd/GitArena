@@ -107,7 +107,7 @@ export const ARENA_PART_5 = [
         explanationAr: 'git switch -c بينشئ الفرع وينقلك عليه في أمر واحد.',
       },
       {
-        instructionAr: 'الخطوة 2: جهّز كل التعديلات في الـ Staging.',
+        instructionAr: 'الخطوة 2: جهّز كل التعديلات في الـ Staging Area.',
         acceptedAnswers: ['git add .', 'git add src/Header.jsx'],
         hintAr: 'استخدم git add .',
         explanationAr: 'تم تجهيز التعديل داخل فرع الهوتفيكس.',

@@ -103,7 +103,7 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'لأن 80% من شغلك اليومي بـ Git بيعتمد على الأوامر الأساسية دي: status و add و commit و log و diff.',
     conceptAr:
-      'الدرس ده هو القلب العملي لشغلك اليومي بـ Git؛ هتفهم فيه إزاي Git بيتعامل مع تعديلاتك من أول ما تكتب سطر كود لحد ما تحفظه في التاريخ للأبد. الفكرة كلها بتدور حوالين 3 مناطق: (1) الـ Working Directory ودي ملفات مشروعك العادية اللي بتعدل فيها، (2) الـ Staging Area ودي منطقة التجهيز اللي بتختار فيها إيه الملفات اللي جاهزة تتحفظ، و(3) الـ Local Repository وده التاريخ الدائم للـ Commits.\n\nقبل ما تحفظ أي حاجة، بتستخدم git status عشان تشوف إيه الملفات اللي اتغيرت، و git diff عشان تقرأ السطور اللي اتعدلت بالظبط سطر بسطر. بعدها بتختار الملفات بأمر git add (أو git add . لكل الملفات)، وتحفظ اللقطة برسالة واضحة بـ git commit -m "وصف التعديل". وفي أي وقت تقدر تراجع التاريخ كله بـ git log --oneline، أو تلغي تعديل لسه ما اتحفظش بـ git restore.',
+      'الدرس ده هو القلب العملي لشغلك اليومي بـ Git؛ هتفهم فيه كل الأوامر اللي بتستخدمها من أول ما تعدل ملف لحد ما تحفظه وتراجع تاريخه — وكل الأوامر دي بتكتبها وتشوف نتيجتها جوه نافذة سطر الأوامر (Terminal / Command Line Window). الفكرة كلها بتدور حوالين 3 مناطق: (1) الـ Working Directory ودي ملفات مشروعك العادية اللي بتعدل فيها، (2) الـ Staging Area ودي منطقة التجهيز اللي بتختار فيها إيه الملفات اللي جاهزة تتحفظ، و(3) الـ Local Repository وده التاريخ الدائم للـ Commits.\n\nأول ما تعدل ملفاتك، بتشغل git status في الـ Terminal عشان تشوف إيه الملفات الجديدة أو المتعدلة. ولو عايز تشوف إيه السطور اللي اتغيرت بالظبط قبل التجهيز اكتب git diff، ولو بعد ما جهزتها في الـ Staging Area اكتب git diff --staged. بعدها بتجهز كل الملفات بأمر git add . أو تحدد ملف أو أكتر في نفس السطر زي git add app.jsx index.jsx، وبعدين تحفظ اللقطة برسالة واضحة بأمر git commit -m "وصف التعديل".\n\nولما تحب تراجع التاريخ: أمر git log بيعرضلك كل الـ Commits بالتفصيل (المؤلف والتاريخ والرسالة)، وأمر git log --oneline بيختصرهم في سطر واحد لكل Commit عشان تقرأهم بسرعة، وأمر git show بيعرضلك تفاصيل وتغييرات آخر Commit بالكامل. أما لو حبيت ترجع أو تعدل ملفات: أمر git restore filename بيلغي تعديلاتك غير المحفوظة ويرجع الملف لآخر Commit، وأمر git reset HEAD filename بيطلع الملف من الـ Staging Area من غير ما يمسح تعديلاتك، وأمر git rm filename بيمسح الملف من المشروع ومن Git مع بعض، وأمر git mv old-name new-name بيغير اسم الملف أو ينقله مع الحفاظ على تاريخه.',
     practicalAr:
       'اتعود دايماً تشغل git status قبل وبعد كل خطوة، واستخدم git diff لو عايز تشوف السطور اللي اتغيرت بالظبط قبل ما تعمل Commit.',
     practicalStepsAr: [
@@ -113,9 +113,9 @@ export const ARABIC_CONTENT = {
       'راجع التاريخ المختصر بأمر git log --oneline.',
     ],
     commandDescriptionsAr: {
-      'git status': 'بيعرض الملفات المتعدلة واللي في الـ Staging والملفات الجديدة.',
+      'git status': 'بيعرض الملفات المتعدلة واللي في الـ Staging Area والملفات الجديدة.',
       'git add .': 'النقطة (.) معناها كل الملفات اللي اتعدلت أو اتضافت في الفولدر الحالي دفعة واحدة لمنطقة التجهيز (Staging).',
-      'git add filename': 'بيضيف ملف واحد بس محدد للـ Staging بدل ما يضيف كل الملفات.',
+      'git add filename': 'بيضيف ملف واحد بس محدد للـ Staging Area بدل ما يضيف كل الملفات، وكمان تقدر تكتب كذا ملف في نفس السطر بمسافة بينهم زي: git add app.jsx index.jsx.',
       'git commit -m "Initial commit"': 'حرف -m اختصار لـ message (رسالة)، بتكتب بعدها وصف التغيير بين علامات تنصيص عشان يتحفظ في تاريخ المشروع.',
       'git log': 'بيعرض تاريخ الـ Commits بالتفصيل.',
       'git log --oneline': 'بيعرض تاريخ الـ Commits بشكل مختصر سطر لكل Commit.',
@@ -123,7 +123,7 @@ export const ARABIC_CONTENT = {
       'git diff --staged': 'بيوريك التعديلات اللي اتعملها add ومستنية الـ Commit.',
       'git show': 'بيعرض تفاصيل وتغييرات آخر Commit.',
       'git restore filename': 'بيلغي التعديلات غير المحفوظة في ملف ويرجعه لآخر Commit.',
-      'git reset HEAD filename': 'بيشيل الملف من الـ Staging من غير ما يمسح تعديلاتك.',
+      'git reset HEAD filename': 'بيشيل الملف من الـ Staging Area من غير ما يمسح تعديلاتك.',
       'git rm filename': 'بيمسح ملف متتبع من المشروع ومن الـ Git Staging في خطوة واحدة.',
       'git mv old-name new-name': 'بيغير اسم الملف أو ينقله مع الحفاظ على تاريخه في Git.',
     },
@@ -386,21 +386,21 @@ export const ARABIC_CONTENT = {
     whyUseAr:
       'عشان أكبر ميزة في Git إنك تقدر تصلح غلطاتك من غير ما تضيع شغلك، بس لازم تختار الأمر الصح حسب المرحلة.',
     conceptAr:
-      'لو التعديل لسه على جهازك: git restore بيرجع الملف. لو في الـ Staging: git restore --staged بيشيله. لو عملت Commit ولسه ما رفعتهوش: git reset أو git commit --amend. لو رفعته على GitHub خلاص: استخدم git revert عشان تعكس التغيير بأمان.',
+      'لو التعديل لسه على جهازك: git restore بيرجع الملف. لو في الـ Staging Area: git restore --staged بيشيله. لو عملت Commit ولسه ما رفعتهوش: git reset أو git commit --amend. لو رفعته على GitHub خلاص: استخدم git revert عشان تعكس التغيير بأمان.',
     practicalAr:
       'افتكر القاعدة الذهبية: استعمل reset في شغلك المحلي قبل الـ Push، واستعمل revert لأي Commit اترفع خلاص عشان ما تبوظش تاريخ الفريق.',
     practicalStepsAr: [
       'لإلغاء تعديل في ملف قبل git add: استخدم git restore filename.',
-      'لإخراج ملف من الـ Staging: استخدم git restore --staged filename.',
+      'لإخراج ملف من الـ Staging Area: استخدم git restore --staged filename.',
       'لتعديل رسالة آخر Commit محلي: استخدم git commit --amend.',
       'لعكس Commit اترفع على GitHub: استخدم git revert <commit-id>.',
     ],
     commandDescriptionsAr: {
       'git restore filename': 'بيلغي تعديلاتك في الملف ويرجعه لآخر Commit.',
-      'git restore --staged filename': 'بيطلع الملف من الـ Staging من غير ما يمسح شغلك.',
+      'git restore --staged filename': 'بيطلع الملف من الـ Staging Area من غير ما يمسح شغلك.',
       'git commit --amend': 'بيعدل رسالة أو محتوى آخر Commit محلي.',
       'git revert <commit-id>': 'بيعمل Commit جديد يعكس تأثير Commit قديم بأمان.',
-      'git reset --soft HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات جاهزة في الـ Staging.',
+      'git reset --soft HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات جاهزة في الـ Staging Area.',
       'git reset --mixed HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات في ملفاتك عادي.',
       'git reset --hard HEAD~1': 'تحذير: بيمسح آخر Commit وكل التغييرات نهائياً من جهازك.',
     },

@@ -12,11 +12,11 @@ export const PRACTICE_PART_3 = {
     {
       id: 'l13-q2',
       type: 'write-command',
-      promptAr: 'عملت git add لملف index.html بالغلط وعايز تشيله من الـ Staging من غير ما تضيع تعديلاتك. تكتب إيه؟',
+      promptAr: 'عملت git add لملف index.html بالغلط وعايز تشيله من الـ Staging Area من غير ما تضيع تعديلاتك. تكتب إيه؟',
       acceptedAnswers: ['git restore --staged index.html', 'git reset HEAD index.html'],
       pathKeywords: ['index.html'],
       hintAr: 'استخدم git restore --staged أو git reset HEAD.',
-      explanationAr: 'git restore --staged بيفك الـ Staging بس ومش بيمسح تعديلاتك من الملف.',
+      explanationAr: 'git restore --staged بيفك الـ Staging Area بس ومش بيمسح تعديلاتك من الملف.',
     },
     {
       id: 'l13-q3',
@@ -55,7 +55,7 @@ export const PRACTICE_PART_3 = {
       promptAr: 'عايز تلغي آخر Commit محلي وتسيب التعديلات جاهزة في الـ Staging Area عشان تعيد كتابته. تكتب إيه؟',
       acceptedAnswers: ['git reset --soft HEAD~1'],
       hintAr: 'استخدم --soft مع HEAD~1.',
-      explanationAr: 'git reset --soft HEAD~1 بيلغي الكوميت ويسيب الملفات متجهزة في الـ Staging.',
+      explanationAr: 'git reset --soft HEAD~1 بيلغي الكوميت ويسيب الملفات متجهزة في الـ Staging Area.',
     },
     {
       id: 'l13-q7',

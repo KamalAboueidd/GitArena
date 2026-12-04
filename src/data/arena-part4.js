@@ -144,7 +144,7 @@ export const ARENA_PART_4 = [
     level: 1,
     title: "Huda's Unstage Before Commit",
     storyAr:
-      'هدى عملت git add . بسرعة، وبعدها اكتشفت إن ملف debug.log اتضاف للـ Staging Area بالغلط. عايزة تشيله من الـ Staging من غير ما تمسح التغييرات اللي فيه.',
+      'هدى عملت git add . بسرعة، وبعدها اكتشفت إن ملف debug.log اتضاف للـ Staging Area بالغلط. عايزة تشيله من الـ Staging Area من غير ما تمسح التغييرات اللي فيه.',
     repoState: { branch: 'main', files: ['A app.js', 'A debug.log'], remote: 'origin/main' },
     visual: { scene: 'staging', label: 'debug.log', target: 'Unstaged' },
     lessonRef: { number: 4, slug: 'basic-git-commands', title: 'Basic Git Commands' },

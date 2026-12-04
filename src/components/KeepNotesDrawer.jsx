@@ -19,9 +19,11 @@ import {
   compressNoteImage,
   createNote,
   deleteNote,
+  getHighlightJumpUrl,
   loadNotes,
   NOTES_EVENT,
   NOTES_OPEN_EVENT,
+  parseHighlightNote,
   updateNote,
 } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState, openAuthModal } from '../utils/sync-client';
@@ -265,7 +267,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
           <button
             type="button"
-            className="brutal-btn brutal-btn-primary kn-new-btn"
+            className={clsx('brutal-btn', 'brutal-btn-primary', 'kn-new-btn')}
             onClick={startCreate}
           >
             <Plus size={15} strokeWidth={2.6} />
@@ -391,7 +393,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
               <div className="kn-editor-actions">
                 <button
                   type="button"
-                  className="brutal-btn kn-sm-btn"
+                  className={clsx('brutal-btn', 'kn-sm-btn')}
                   onClick={() => {
                     setIsComposing(false);
                     setEditingId(null);
@@ -400,7 +402,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="brutal-btn brutal-btn-primary kn-sm-btn">
+                <button type="submit" className={clsx('brutal-btn', 'brutal-btn-primary', 'kn-sm-btn')}>
                   <Check size={14} strokeWidth={2.5} />
                   <span>Save</span>
                 </button>
@@ -412,7 +414,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
           {filteredNotes.length === 0 ? (
             <div className="kn-empty">
               <p>No notes match yet.</p>
-              <button type="button" className="brutal-btn kn-sm-btn" onClick={startCreate}>
+              <button type="button" className={clsx('brutal-btn', 'kn-sm-btn')} onClick={startCreate}>
                 <Plus size={14} strokeWidth={2.5} />
                 <span>Create Note</span>
               </button>
@@ -424,6 +426,8 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                   (note.content && (note.content.length > 180 || note.content.split('\n').length > 4)) ||
                   (note.imageData && note.content && note.content.length > 60);
                 const isExpanded = Boolean(expandedIds[note.id]);
+                const hlInfo = parseHighlightNote(note);
+                const jumpUrl = getHighlightJumpUrl(note);
 
                 return (
                   <article
@@ -433,7 +437,10 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                     }`}
                   >
                     <div className="kn-note-head">
-                      <h4 className="kn-note-title">{note.title}</h4>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
+                        <h4 className="kn-note-title">{note.title}</h4>
+                        {hlInfo.isHighlight && <span className="kn-hl-badge">HIGHLIGHTED</span>}
+                      </div>
                       <div className="kn-note-actions">
                         <button
                           type="button"
@@ -455,7 +462,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                         </button>
                         <button
                           type="button"
-                          className="kn-mini-btn kn-del-btn"
+                          className={clsx('kn-mini-btn', 'kn-del-btn')}
                           onClick={() => deleteNote(note.id)}
                           title="Delete note"
                           aria-label="Delete note"
@@ -494,11 +501,18 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                     )}
 
                     <div className="kn-note-foot">
-                      <span className="kn-note-topic-pill">
-                        {note.topicSlug === 'general'
-                          ? 'General'
-                          : topicTitlesMap[note.topicSlug] || note.topicSlug}
-                      </span>
+                      {jumpUrl ? (
+                        <a
+                          href={jumpUrl}
+                          className="kn-note-topic-pill is-link"
+                          onClick={() => setOpen(false)}
+                          title={hlInfo.isHighlight ? 'Go to highlighted line in lesson' : 'Open lesson'}
+                        >
+                          {topicTitlesMap[note.topicSlug] || note.topicSlug} {hlInfo.isHighlight ? '↗' : ''}
+                        </a>
+                      ) : (
+                        <span className="kn-note-topic-pill">General</span>
+                      )}
                     </div>
                   </article>
                 );
@@ -507,7 +521,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
               {filteredNotes.length > visibleCount && (
                 <button
                   type="button"
-                  className="brutal-btn kn-load-more-btn"
+                  className={clsx('brutal-btn', 'kn-load-more-btn')}
                   onClick={() => setVisibleCount((c) => c + 4)}
                 >
                   Load More ({filteredNotes.length - visibleCount} remaining)
@@ -521,7 +535,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
           {auth.authenticated && auth.user ? (
             <button
               type="button"
-              className="kn-sync-bar is-synced"
+              className={clsx('kn-sync-bar', 'is-synced')}
               onClick={() => openAuthModal()}
             >
               <Cloud size={14} strokeWidth={2.4} />

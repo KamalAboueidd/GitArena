@@ -1,0 +1,320 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Highlighter, Lock, Send, X } from 'lucide-react';
+import {
+  createNote,
+  HIGHLIGHT_NOTE_TITLE,
+  loadNotes,
+  NOTES_EVENT,
+  openKeepNotes,
+  parseHighlightNote,
+} from '../utils/notes-storage';
+import { AUTH_EVENT, getAuthState } from '../utils/sync-client';
+
+function clearDomHighlights(container) {
+  const marks = container.querySelectorAll('mark.ga-user-highlight');
+  marks.forEach((mark) => {
+    const parent = mark.parentNode;
+    if (!parent) return;
+    while (mark.firstChild) {
+      parent.insertBefore(mark.firstChild, mark);
+    }
+    parent.removeChild(mark);
+    parent.normalize();
+  });
+}
+
+function highlightQuoteInContainer(container, quote, noteId) {
+  const needle = quote.replace(/\s+/g, ' ').trim();
+  if (!needle || needle.length < 3) return null;
+
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const el = node.parentElement;
+      if (!el) return NodeFilter.FILTER_REJECT;
+      if (
+        el.closest(
+          'mark.ga-user-highlight, script, style, textarea, input, button, .pl-section, .ls-sim-card'
+        )
+      ) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    nodes.push(n);
+  }
+
+  for (const textNode of nodes) {
+    const text = textNode.nodeValue;
+    const idx = text.indexOf(needle);
+    if (idx !== -1) {
+      try {
+        const range = document.createRange();
+        range.setStart(textNode, idx);
+        range.setEnd(textNode, idx + needle.length);
+        const mark = document.createElement('mark');
+        mark.className = 'ga-user-highlight';
+        mark.dataset.hlQuote = needle;
+        if (noteId) mark.dataset.hlId = noteId;
+        mark.title = 'Highlighted Note — اضغط لعرض الملاحظات';
+        range.surroundContents(mark);
+        return mark;
+      } catch {
+        // Ignore cross-node ranges
+      }
+    }
+  }
+  return null;
+}
+
+export default function LessonHighlighter({ slug }) {
+  const [toolbar, setToolbar] = useState(null); // { quote, top, left }
+  const [composer, setComposer] = useState(null); // { quote, top }
+  const [comment, setComment] = useState('');
+  const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
+  const inputRef = useRef(null);
+  const jumpedRef = useRef(false);
+
+  const applySavedHighlights = () => {
+    const container = document.querySelector('.lesson-main');
+    if (!container) return;
+    clearDomHighlights(container);
+
+    const notes = loadNotes().filter((n) => n.topicSlug === slug);
+    const createdMarks = [];
+    for (const note of notes) {
+      const { isHighlight, quote } = parseHighlightNote(note);
+      if (isHighlight && quote) {
+        const mark = highlightQuoteInContainer(container, quote, note.id);
+        if (mark) createdMarks.push({ mark, quote });
+      }
+    }
+
+    if (!jumpedRef.current && typeof window !== 'undefined') {
+      const targetQuote = new URLSearchParams(window.location.search).get('highlight');
+      if (targetQuote) {
+        const normTarget = targetQuote.replace(/\s+/g, ' ').trim();
+        let targetEl = createdMarks.find((m) => m.quote === normTarget)?.mark || null;
+        if (!targetEl) {
+          targetEl = highlightQuoteInContainer(container, normTarget, 'jump-preview');
+        }
+        if (targetEl) {
+          jumpedRef.current = true;
+          setTimeout(() => {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.classList.add('is-jump-pulse');
+            setTimeout(() => targetEl.classList.remove('is-jump-pulse'), 2800);
+          }, 180);
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    setAuth(getAuthState());
+    jumpedRef.current = false;
+    applySavedHighlights();
+
+    const onAuth = (e) => setAuth(e.detail || getAuthState());
+    const onNotes = () => applySavedHighlights();
+    window.addEventListener(AUTH_EVENT, onAuth);
+    window.addEventListener(NOTES_EVENT, onNotes);
+    return () => {
+      window.removeEventListener(AUTH_EVENT, onAuth);
+      window.removeEventListener(NOTES_EVENT, onNotes);
+    };
+  }, [slug]);
+
+  useEffect(() => {
+    const handleSelectionCheck = () => {
+      const container = document.querySelector('.lesson-main');
+      if (!container) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+        setToolbar(null);
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      if (!container.contains(range.commonAncestorContainer)) {
+        setToolbar(null);
+        return;
+      }
+      const ancestorEl =
+        range.commonAncestorContainer.nodeType === 1
+          ? range.commonAncestorContainer
+          : range.commonAncestorContainer.parentElement;
+      if (ancestorEl?.closest('input, textarea, button, .pl-section, .ls-sim-card')) {
+        setToolbar(null);
+        return;
+      }
+
+      const quote = sel.toString().replace(/\s+/g, ' ').trim();
+      if (quote.length < 3 || quote.length > 420) {
+        setToolbar(null);
+        return;
+      }
+
+      const rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        setToolbar(null);
+        return;
+      }
+
+      const centerX = Math.min(Math.max(rect.left + rect.width / 2, 110), window.innerWidth - 110);
+      const topY = Math.max(rect.top - 48, 12);
+      setToolbar({ quote, top: topY, left: centerX });
+    };
+
+    const onDocClick = (e) => {
+      const mark = e.target?.closest?.('mark.ga-user-highlight');
+      if (mark) {
+        openKeepNotes({ topicSlug: slug, scope: 'lesson' });
+        return;
+      }
+      if (!e.target?.closest?.('.ga-hl-toolbar, .ga-private-note-card')) {
+        setTimeout(handleSelectionCheck, 10);
+      }
+    };
+
+    document.addEventListener('mouseup', handleSelectionCheck);
+    document.addEventListener('touchend', () => setTimeout(handleSelectionCheck, 60));
+    document.addEventListener('click', onDocClick);
+    return () => {
+      document.removeEventListener('mouseup', handleSelectionCheck);
+      document.removeEventListener('click', onDocClick);
+    };
+  }, [slug]);
+
+  const handleHighlightOnly = () => {
+    if (!toolbar?.quote) return;
+    const saved = createNote({
+      topicSlug: slug,
+      title: HIGHLIGHT_NOTE_TITLE,
+      content: `«${toolbar.quote}»`,
+      color: 'mint',
+    });
+    if (saved) {
+      window.getSelection()?.removeAllRanges();
+      setToolbar(null);
+      applySavedHighlights();
+    }
+  };
+
+  const handleOpenPrivateNote = () => {
+    if (!toolbar?.quote) return;
+    setComposer({
+      quote: toolbar.quote,
+      top: Math.min(Math.max(toolbar.top + 54, 80), window.innerHeight - 230),
+    });
+    setComment('');
+    setToolbar(null);
+    setTimeout(() => inputRef.current?.focus(), 40);
+  };
+
+  const handleSavePrivateNote = (e) => {
+    e.preventDefault();
+    if (!composer?.quote) return;
+    const body = comment.trim()
+      ? `«${composer.quote}»\n\n${comment.trim()}`
+      : `«${composer.quote}»`;
+    const saved = createNote({
+      topicSlug: slug,
+      title: HIGHLIGHT_NOTE_TITLE,
+      content: body,
+      color: 'mint',
+    });
+    if (saved) {
+      window.getSelection()?.removeAllRanges();
+      setComposer(null);
+      setComment('');
+      applySavedHighlights();
+    }
+  };
+
+  if (typeof document === 'undefined') return null;
+
+  const email = auth.user?.email || '';
+  const displayName = auth.user?.username || (email ? email.split('@')[0] : 'Your Note');
+  const avatarUrl = auth.user?.avatarUrl || '';
+  const initial = displayName[0]?.toUpperCase() || 'U';
+
+  return createPortal(
+    <>
+      {toolbar && (
+        <div
+          className="ga-hl-toolbar"
+          style={{ top: `${toolbar.top}px`, left: `${toolbar.left}px` }}
+          role="toolbar"
+          aria-label="Highlight or add private note"
+        >
+          <button type="button" className="ga-hl-btn" onClick={handleHighlightOnly}>
+            <Highlighter size={14} strokeWidth={2.5} />
+            <span>Highlight</span>
+          </button>
+          <span className="ga-hl-sep" aria-hidden="true" />
+          <button type="button" className="ga-hl-btn" onClick={handleOpenPrivateNote}>
+            <Lock size={14} strokeWidth={2.5} />
+            <span>Private note</span>
+          </button>
+        </div>
+      )}
+
+      {composer && (
+        <aside
+          className="brutal-card ga-private-note-card"
+          style={{ top: `${composer.top}px` }}
+          aria-label="Add a private note"
+        >
+          <div className="ga-pn-head">
+            <div className="ga-pn-user">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="" className="ga-pn-avatar" />
+              ) : (
+                <span className="ga-pn-avatar-fallback">{initial}</span>
+              )}
+              <div className="ga-pn-user-meta">
+                <div className="ga-pn-username">{displayName}</div>
+                <div className="ga-pn-quote">
+                  On “{composer.quote.length > 52 ? `${composer.quote.slice(0, 52)}…` : composer.quote}”
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="ga-icon-close"
+              onClick={() => setComposer(null)}
+              aria-label="Close private note"
+            >
+              <X size={15} strokeWidth={2.5} />
+            </button>
+          </div>
+
+          <form onSubmit={handleSavePrivateNote} className="ga-pn-form">
+            <textarea
+              ref={inputRef}
+              rows={2}
+              className="ga-pn-input"
+              placeholder="Add a private note..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+            <div className="ga-pn-foot">
+              <span className="ga-pn-tag">Note Highlighted</span>
+              <button type="submit" className="brutal-btn brutal-btn-primary ga-pn-save-btn">
+                <Send size={13} strokeWidth={2.5} />
+                <span>Save</span>
+              </button>
+            </div>
+          </form>
+        </aside>
+      )}
+    </>,
+    document.body
+  );
+}

@@ -133,13 +133,13 @@ export const MINI_PRACTICE = {
   },
   'undoing-changes-and-fixing-mistakes': {
     title: 'Mini Practice — تراجع عن تعديل محلي أو آخر Commit',
-    scenario: 'عملت git add لملف غلط وعايز تطلعه من الـ Staging من غير ما تضيع تعديلاتك جواه.',
+    scenario: 'عملت git add لملف غلط وعايز تطلعه من الـ Staging Area من غير ما تضيع تعديلاتك جواه.',
     tasks: [
       'طلع ملف src/styles.css من الـ Staging Area.',
       'اتأكد إن تعديلاتك لسه موجودة في الـ Working Directory.',
     ],
     solutionCommands: 'git restore --staged src/styles.css\ngit status',
-    explanationAr: 'git restore --staged بيفك الـ Staging بس ومش بيمسح شغلك من الملف.',
+    explanationAr: 'git restore --staged بيفك الـ Staging Area بس ومش بيمسح شغلك من الملف.',
   },
   'git-stash': {
     title: 'Mini Practice — خبّي شغلك مؤقتاً وارجعله',

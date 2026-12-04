@@ -4,6 +4,34 @@ import { AUTH_OPEN_EVENT } from './sync-client';
 export const NOTES_STORAGE_KEY = 'gitarena-keep-notes-v1';
 export const NOTES_EVENT = 'gitarena-notes-changed';
 export const NOTES_OPEN_EVENT = 'gitarena-notes-open';
+export const HIGHLIGHT_NOTE_TITLE = 'Note Highlighted';
+
+export function parseHighlightNote(note) {
+  const raw = String(note?.content || '');
+  const match = raw.match(/^«([\s\S]+?)»(?:\s*([\s\S]*))?$/);
+  if (match) {
+    return {
+      isHighlight: true,
+      quote: match[1].trim(),
+      comment: (match[2] || '').trim(),
+    };
+  }
+  return {
+    isHighlight: note?.title === HIGHLIGHT_NOTE_TITLE,
+    quote: '',
+    comment: raw,
+  };
+}
+
+export function getHighlightJumpUrl(note) {
+  if (!note?.topicSlug || note.topicSlug === 'general') return '';
+  if (note.topicSlug.startsWith('arena-')) return `/arena?challenge=${note.topicSlug}`;
+  const { isHighlight, quote } = parseHighlightNote(note);
+  if (isHighlight && quote) {
+    return `/topics/${note.topicSlug}?highlight=${encodeURIComponent(quote)}`;
+  }
+  return `/topics/${note.topicSlug}`;
+}
 
 function promptSignIn(reason) {
   if (typeof window === 'undefined') return;

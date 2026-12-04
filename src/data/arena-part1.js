@@ -111,17 +111,17 @@ export const ARENA_PART_1 = [
     level: 1,
     title: "Nour's Accidental Staging",
     storyAr:
-      'نور شغالة على موقع Astro وعملت git add . بالغلط فدخلت ملف notes.txt الشخصي في الـ Staging. عايزة تطلعه من غير ما تمسحه من جهازها.',
+      'نور شغالة على موقع Astro وعملت git add . بالغلط فدخلت ملف notes.txt الشخصي في الـ Staging Area. عايزة تطلعه من غير ما تمسحه من جهازها.',
     repoState: { branch: 'main', files: ['A notes.txt', 'A index.astro'], remote: 'origin' },
     visual: { scene: 'undo', label: 'notes.txt', target: 'Unstaged ✓' },
     lessonRef: { number: 13, slug: 'undoing-changes-and-fixing-mistakes', title: 'Undoing Changes & Fixing Mistakes' },
     steps: [
       {
-        instructionAr: 'الخطوة 1: فك الـ Staging عن ملف notes.txt من غير ما تضيع محتواه.',
+        instructionAr: 'الخطوة 1: فك الـ Staging Area عن ملف notes.txt من غير ما تضيع محتواه.',
         acceptedAnswers: ['git restore --staged notes.txt', 'git reset HEAD notes.txt'],
         pathKeywords: ['notes.txt'],
         hintAr: 'استخدم git restore --staged notes.txt.',
-        explanationAr: 'notes.txt طلع من الـ Staging ولسه محفوظ على جهاز نور.',
+        explanationAr: 'notes.txt طلع من الـ Staging Area ولسه محفوظ على جهاز نور.',
       },
     ],
   },
@@ -174,7 +174,7 @@ export const ARENA_PART_1 = [
         acceptedAnswers: ['git mv old-header.jsx Header.jsx'],
         pathKeywords: ['old-header.jsx', 'Header.jsx'],
         hintAr: 'استخدم git mv.',
-        explanationAr: 'git mv غير الاسم وجهزه في الـ Staging مع الحفاظ على الـ History.',
+        explanationAr: 'git mv غير الاسم وجهزه في الـ Staging Area مع الحفاظ على الـ History.',
       },
       {
         instructionAr: 'الخطوة 2: اعمل Commit للتغيير برسالة "Rename header".',

@@ -40,7 +40,7 @@ export const ARENA_PART_3 = [
         acceptedAnswers: ['git add .', 'git add src/pages/about.astro'],
         pathKeywords: ['src/pages/about.astro'],
         hintAr: 'git add .',
-        explanationAr: 'الملف اتجهز في الـ Staging.',
+        explanationAr: 'الملف اتجهز في الـ Staging Area.',
       },
       {
         instructionAr: 'الخطوة 2: اعمل Commit برسالة "Update about page (Closes #12)".',
@@ -293,7 +293,7 @@ export const ARENA_PART_3 = [
         instructionAr: 'الخطوة 1: فك آخر Commit مع إبقاء التعديلات في الـ Staging Area (--soft).',
         acceptedAnswers: ['git reset --soft HEAD~1'],
         hintAr: 'git reset --soft HEAD~1',
-        explanationAr: 'الـ Commit اتفك والملفات فضلت جاهزة في الـ Staging.',
+        explanationAr: 'الـ Commit اتفك والملفات فضلت جاهزة في الـ Staging Area.',
       },
       {
         instructionAr: 'الخطوة 2: اعمل Commit جديد برسالة "Improve hero spacing".',

@@ -22,8 +22,10 @@ import {
   createNote,
   deleteNote,
   exportNotesAsMarkdown,
+  getHighlightJumpUrl,
   loadNotes,
   NOTES_EVENT,
+  parseHighlightNote,
   replaceAllNotes,
   updateNote,
 } from '../utils/notes-storage';
@@ -471,7 +473,10 @@ export default function NotesHub({ topics = [], challenges = [] }) {
               title="Click to open full note"
             >
               <div className="kn-note-head">
-                <h3 className="kn-note-title">{note.title}</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
+                  <h3 className="kn-note-title">{note.title}</h3>
+                  {parseHighlightNote(note).isHighlight && <span className="kn-hl-badge">HIGHLIGHTED</span>}
+                </div>
                 <div className="kn-note-actions">
                   <button
                     type="button"
@@ -515,12 +520,17 @@ export default function NotesHub({ topics = [], challenges = [] }) {
                 {note.topicSlug === 'general' ? (
                   <span className="kn-note-topic-pill">General</span>
                 ) : note.topicSlug?.startsWith('arena-') ? (
-                  <a href="/arena" className="kn-note-topic-pill is-link">
+                  <a href={`/arena?challenge=${note.topicSlug}`} className="kn-note-topic-pill is-link">
                     {topicTitlesMap[note.topicSlug] || note.topicSlug}
                   </a>
                 ) : (
-                  <a href={`/topics/${note.topicSlug}`} className="kn-note-topic-pill is-link">
-                    {topicTitlesMap[note.topicSlug] || note.topicSlug}
+                  <a
+                    href={getHighlightJumpUrl(note) || `/topics/${note.topicSlug}`}
+                    className="kn-note-topic-pill is-link"
+                    title={parseHighlightNote(note).isHighlight ? 'Jump to highlighted line' : 'Open lesson'}
+                  >
+                    {topicTitlesMap[note.topicSlug] || note.topicSlug}{' '}
+                    {parseHighlightNote(note).isHighlight ? '↗' : ''}
                   </a>
                 )}
                 <button

@@ -112,6 +112,27 @@ export default function LessonSimulator({ simulation }) {
           ))}
         </div>
 
+        <div className="ls-sim-legend rtl-text" aria-label="دليل ألوان المحاكاة">
+          <span className="ls-sim-legend-item">
+            <span className="ls-sim-legend-swatch is-active" aria-hidden="true" />
+            <span>برتقالي: شغال هنا دلوقتي</span>
+          </span>
+          <span className="ls-sim-legend-item">
+            <span className="ls-sim-legend-swatch is-done" aria-hidden="true" />
+            <span>أخضر: خلص وجاهز</span>
+          </span>
+          {current.stages.some((st) => st.status === 'warn') && (
+            <span className="ls-sim-legend-item">
+              <span className="ls-sim-legend-swatch is-warn" aria-hidden="true" />
+              <span>أصفر: تعديل أو تحذير</span>
+            </span>
+          )}
+          <span className="ls-sim-legend-item">
+            <span className="ls-sim-legend-swatch is-idle" aria-hidden="true" />
+            <span>رمادي: مستني دوره</span>
+          </span>
+        </div>
+
         <p className="ls-sim-explain rtl-text">{current.explainAr}</p>
 
         <div className="ls-sim-nav" dir="ltr">

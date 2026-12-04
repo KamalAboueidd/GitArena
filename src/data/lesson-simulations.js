@@ -25,7 +25,7 @@ export const LESSON_SIMULATIONS = {
       },
       {
         cmd: 'git commit -m "Add home page"',
-        explainAr: 'أمر commit بياخد لقطة دائمة (Save Point) لكل اللي في الـ Staging ويحفظها جوا جهازك بالوقت واسمك.',
+        explainAr: 'أمر commit بياخد لقطة دائمة (Save Point) لكل اللي في الـ Staging Area ويحفظها جوا جهازك بالوقت واسمك.',
         stages: [
           { name: 'Working Dir', status: 'done', detail: 'نضيف ومستقر' },
           { name: 'Staging Area', status: 'done', detail: 'اتفرغت بعد الحفظ' },
@@ -109,7 +109,7 @@ export const LESSON_SIMULATIONS = {
       },
       {
         cmd: 'git add .',
-        explainAr: 'النقطة (.) معناها "كل الملفات اللي في الفولدر". بتلم كل ملفاتك (App.js و styles.css) وتحطها في الـ Staging عشان تضمن إنها تدخل الحفظ الجاي.',
+        explainAr: 'النقطة (.) معناها "كل الملفات اللي في الفولدر". بتلم كل ملفاتك (App.js و styles.css) وتحطها في الـ Staging Area عشان تضمن إنها تدخل الحفظ الجاي.',
         stages: [
           { name: '1. Project Folder', status: 'done', detail: 'App.js, styles.css' },
           { name: '2. Staging Area', status: 'active', detail: 'كل الملفات اتجهزت!' },
@@ -166,7 +166,7 @@ export const LESSON_SIMULATIONS = {
     steps: [
       {
         cmd: 'git status',
-        explainAr: 'دايماً ابدأ بـ status: بيقولك إيه الملفات اللي اتعدلت (بالأحمر) وإيه اللي جاهز في الـ Staging (بالأخضر).',
+        explainAr: 'دايماً ابدأ بـ status: بيقولك إيه الملفات اللي اتعدلت (بالأحمر) وإيه اللي جاهز في الـ Staging Area (بالأخضر).',
         stages: [
           { name: 'app.js', status: 'warn', detail: 'Modified (أحمر)' },
           { name: 'README.md', status: 'warn', detail: 'Modified (أحمر)' },

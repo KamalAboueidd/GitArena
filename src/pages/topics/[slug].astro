@@ -10,6 +10,7 @@ import LessonSimulator from '../../components/LessonSimulator';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
 import PracticeLab from '../../components/practice/PracticeLab';
+import LessonHighlighter from '../../components/LessonHighlighter';
 import { getPracticeForSlug } from '../../data/practice-questions.js';
 import { getSimulationForTopic } from '../../data/lesson-simulations.js';
 import {
@@ -38,6 +39,33 @@ const relatedTopics = topic.relatedSlugs
   .map((s) => getTopicBySlug(s))
   .filter((t): t is NonNullable<typeof t> => Boolean(t))
   .map((t) => ({ number: t.number, slug: t.slug, title: t.title }));
+
+function escapeHtml(str: string) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function highlightCommandsHtml(raw?: string) {
+  if (!raw) return '';
+  const escaped = escapeHtml(raw);
+  const cmdRegex =
+    /\b(git\s+[a-z-]+(?:\s+(?:--?[a-zA-Z0-9-]+|&quot;[^&]*?&quot;|'[^']*'|&lt;[a-zA-Z0-9_-]+&gt;|[a-zA-Z0-9_/~^*.-]+|\.(?=\s|$|[،؛)])))*)/g;
+  return escaped.replace(cmdRegex, (match) => {
+    let clean = match;
+    let trailing = '';
+    if (clean !== 'git add .' && /[.)]+$/.test(clean)) {
+      const m = clean.match(/([.)]+)$/);
+      if (m) {
+        trailing = m[1];
+        clean = clean.slice(0, -trailing.length);
+      }
+    }
+    return `<code class="inline-cmd-highlight" dir="ltr">${clean}</code>${trailing}`;
+  });
+}
 
 const sidebarTopics = ALL_TOPICS.map((t) => ({
   number: t.number,
@@ -119,7 +147,7 @@ const tables = topic.sections.filter((s) => s.table);
             </div>
             <div class="why-content rtl-text">
               <div class="why-title">{ar.whyTitleAr || 'ليه الدرس ده مهم؟'}</div>
-              <p class="why-desc">{ar.whyUseAr}</p>
+              <p class="why-desc" set:html={highlightCommandsHtml(ar.whyUseAr)} />
             </div>
           </div>
         )}
@@ -133,7 +161,7 @@ const tables = topic.sections.filter((s) => s.table);
             </div>
             <div class="ar-body-stack">
               {conceptParagraphs.map((para) => (
-                <p class="rtl-text ar-body">{para}</p>
+                <p class="rtl-text ar-body" set:html={highlightCommandsHtml(para)} />
               ))}
             </div>
           </section>
@@ -174,14 +202,14 @@ const tables = topic.sections.filter((s) => s.table);
               <span class="ar-square" aria-hidden="true"></span>
               <h2>التطبيق العملي</h2>
             </div>
-            <p class="rtl-text ar-body">{ar.practicalAr}</p>
+            <p class="rtl-text ar-body" set:html={highlightCommandsHtml(ar.practicalAr)} />
 
             {ar.practicalStepsAr && ar.practicalStepsAr.length > 0 && (
               <ol class="steps-list">
                 {ar.practicalStepsAr.map((step, index) => (
                   <li class="step-item brutal-card-sm">
                     <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
-                    <span class="step-text rtl-text">{step}</span>
+                    <span class="step-text rtl-text" set:html={highlightCommandsHtml(step)} />
                   </li>
                 ))}
               </ol>
@@ -260,8 +288,8 @@ const tables = topic.sections.filter((s) => s.table);
               {ar.mistakesAr.map((m) => (
                 <div class="brutal-card mistake-card rtl-text">
                   <span class="brutal-badge">COMMON MISTAKE</span>
-                  <h3 class="mistake-title">{m.title}</h3>
-                  <p class="mistake-desc">{m.description}</p>
+                  <h3 class="mistake-title" set:html={highlightCommandsHtml(m.title)} />
+                  <p class="mistake-desc" set:html={highlightCommandsHtml(m.description)} />
                 </div>
               ))}
             </div>
@@ -276,8 +304,8 @@ const tables = topic.sections.filter((s) => s.table);
               <h2 class="bonus-title rtl-text">{bonus.title}</h2>
             </div>
             <div class="bonus-body">
-              <p class="rtl-text ar-body">{bonus.conceptAr}</p>
-              <p class="rtl-text ar-body">{bonus.practicalAr}</p>
+              <p class="rtl-text ar-body" set:html={highlightCommandsHtml(bonus.conceptAr)} />
+              <p class="rtl-text ar-body" set:html={highlightCommandsHtml(bonus.practicalAr)} />
               {bonus.comparison && (
                 <div class="brutal-card-sm table-wrap">
                   <table class="brutal-table">
@@ -320,6 +348,7 @@ const tables = topic.sections.filter((s) => s.table);
             questions={practiceQuestions}
           />
         )}
+        <LessonHighlighter client:load slug={topic.slug} />
 
         <!-- Previous / Next Lesson Pagination -->
         <nav class="pager-nav" aria-label="Lesson navigation">

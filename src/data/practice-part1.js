@@ -324,7 +324,7 @@ export const PRACTICE_PART_1 = {
       acceptedAnswers: ['git mv Header.jsx Navbar.jsx'],
       pathKeywords: ['Header.jsx', 'Navbar.jsx'],
       hintAr: 'استخدم أمر git mv.',
-      explanationAr: 'أمر git mv بينقل أو يعيد تسمية الملف ويسجل ده في الـ Staging مباشرة.',
+      explanationAr: 'أمر git mv بينقل أو يعيد تسمية الملف ويسجل ده في الـ Staging Area مباشرة.',
     },
     {
       id: 'l04-q7',
