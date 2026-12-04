@@ -89,3 +89,23 @@ CREATE TABLE IF NOT EXISTS certificates (
 );
 
 CREATE INDEX IF NOT EXISTS idx_certificates_user ON certificates (user_id);
+
+CREATE TABLE IF NOT EXISTS opinions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  author_avatar TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at INTEGER NOT NULL,
+  reviewed_at INTEGER,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_opinions_status_created ON opinions (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS admin_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OpinionAdminPanel from '../../../components/OpinionAdminPanel';
+---
+
+<BaseLayout title="Opinion Review" description="GitArena community opinion moderation.">
+  <main class="container cert-page-container">
+    <OpinionAdminPanel client:load />
+  </main>
+</BaseLayout>
