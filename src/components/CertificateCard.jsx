@@ -186,7 +186,7 @@ export default function CertificateCard({
 
       ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#1C1D1F';
-      ctx.fillText('Kamal Abou Eid — Co-Founder, GitArena', 136, 1122);
+      ctx.fillText('Creator of GitArena', 136, 1122);
       ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = '#6A6F73';
       ctx.fillText('Credential: Verified GitArena Course Graduate', 136, 1166);
@@ -279,7 +279,7 @@ export default function CertificateCard({
             <div className="cert-udemy-sig-block">
               <div className="cert-udemy-sig-script">Kamal Abou Eid</div>
               <div className="cert-udemy-sig-line" />
-              <div className="cert-udemy-sig-name">Kamal Abou Eid — Co-Founder, GitArena</div>
+              <div className="cert-udemy-sig-name">Creator of GitArena</div>
               <div className="cert-udemy-credential">
                 Credential: Verified GitArena Course Graduate
               </div>
