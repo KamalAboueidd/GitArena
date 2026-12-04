@@ -288,6 +288,268 @@ export const LESSON_SIMULATIONS = {
       },
     ],
   },
+
+  'git-rebase-and-interactive-rebase': {
+    titleAr: 'محاكاة حية: إزاي Rebase بينقل شغلك فوق أحدث main؟',
+    scenarioAr: 'تخيل إنك عملت 2 commits على feature/auth وفي نفس الوقت زميلك رفع commit جديد على main.',
+    steps: [
+      {
+        cmd: 'git switch feature/auth && git fetch origin',
+        explainAr: 'تتأكد إنك واقف على فرعك الشخصي وبتسحب آخر أخبار origin/main من غير ما تلمس شغلك.',
+        stages: [
+          { name: 'main', status: 'active', detail: 'C1 -> C2 -> C3 (جديد)' },
+          { name: 'feature/auth', status: 'idle', detail: 'متفرع من C2 (قديم)' },
+          { name: 'History Shape', status: 'idle', detail: 'متفرع' },
+        ],
+      },
+      {
+        cmd: 'git rebase origin/main',
+        explainAr: 'Git بيشيل commits فرعك مؤقتاً، يمشي لحد C3، ويركب commits فرعك فوق C3 بخط مستقيم.',
+        stages: [
+          { name: 'main', status: 'done', detail: 'C1 -> C2 -> C3' },
+          { name: 'feature/auth', status: 'active', detail: 'اتنقل فوق C3!' },
+          { name: 'History Shape', status: 'active', detail: 'خط مستقيم نظيف' },
+        ],
+      },
+      {
+        cmd: 'git rebase -i HEAD~2',
+        explainAr: 'تفتح الـ Interactive Rebase وتغير تاني commit لـ squash عشان تدمج التعديلات في Commit واحد شيك.',
+        stages: [
+          { name: 'main', status: 'done', detail: 'C3' },
+          { name: 'feature/auth', status: 'active', detail: '1 Clean Commit!' },
+          { name: 'History Shape', status: 'done', detail: 'جاهز للـ PR' },
+        ],
+      },
+      {
+        cmd: 'git push --force-with-lease',
+        explainAr: 'ترفع الفرع المنظم بأمان بـ --force-with-lease عشان ما تضربش شغل أي زميل بالصدفة.',
+        stages: [
+          { name: 'main', status: 'done', detail: 'ثابت' },
+          { name: 'feature/auth', status: 'done', detail: 'اترفع بنجاح' },
+          { name: 'GitHub PR', status: 'active', detail: 'نضيف 100% للمراجعة' },
+        ],
+      },
+    ],
+  },
+
+  'git-cherry-pick-and-reflog': {
+    titleAr: 'محاكاة حية: قطف Commit واحد وإنقاذ الشغل من Reflog',
+    scenarioAr: 'محتاج تصلح خطأ على main بتعديل واحد من feature، وبعدها ترجع شغل اتمسح بـ reset --hard.',
+    steps: [
+      {
+        cmd: 'git log --oneline feature/pay',
+        explainAr: 'تفتش على رقم الـ Commit اللي فيه تصليح الدفع (مثلاً a3f91c2).',
+        stages: [
+          { name: 'feature/pay', status: 'active', detail: 'a3f91c2: fix tax' },
+          { name: 'main', status: 'idle', detail: 'مستني التصليح' },
+          { name: 'Reflog', status: 'idle', detail: 'بيسجل كل حركة' },
+        ],
+      },
+      {
+        cmd: 'git switch main && git cherry-pick a3f91c2',
+        explainAr: 'Git يقطف تعديل a3f91c2 لوحده وينسخه على main من غير ما يجيب بقية فرع feature/pay.',
+        stages: [
+          { name: 'feature/pay', status: 'done', detail: 'زي ما هو' },
+          { name: 'main', status: 'active', detail: 'أخد a3f91c2 لوحده!' },
+          { name: 'Reflog', status: 'done', detail: 'اتسجل HEAD@{1}' },
+        ],
+      },
+      {
+        cmd: 'git reflog',
+        explainAr: 'لو مسحت شغل بالغلط بـ reset --hard، git reflog يعرضلك الكاميرا الخلفية بكل الحركات القديمة.',
+        stages: [
+          { name: 'feature/pay', status: 'done', detail: 'آمن' },
+          { name: 'main', status: 'done', detail: 'شغال' },
+          { name: 'Reflog', status: 'active', detail: 'لقينا 9d4e21a قبل الغلطة!' },
+        ],
+      },
+      {
+        cmd: 'git switch -c rescue 9d4e21a',
+        explainAr: 'ترجع الـ Commit المفقود في فرع إنقاذ جديد في ثانية واحدة من غير أي خسارة.',
+        stages: [
+          { name: 'rescue', status: 'active', detail: 'الشغل رجع بالكامل!' },
+          { name: 'main', status: 'done', detail: 'مستقر' },
+          { name: 'Reflog', status: 'done', detail: 'تم الإنقاذ ✓' },
+        ],
+      },
+    ],
+  },
+
+  'github-actions-and-cicd': {
+    titleAr: 'محاكاة حية: إزاي GitHub Actions بيختبر كودك لوحده؟',
+    scenarioAr: 'ضفت ملف .github/workflows/ci.yml وعملت push؛ شوف الروبوت بيعمل إيه على سيرفر GitHub.',
+    steps: [
+      {
+        cmd: 'git push origin feature/login',
+        explainAr: 'أول ما ترفع كودك، GitHub بيسمع حدث push/pull_request ويصحّي Runner جديد.',
+        stages: [
+          { name: 'Trigger (on)', status: 'active', detail: 'تم استقبال push' },
+          { name: 'Checkout', status: 'idle', detail: 'السيرفر لسه فاضي' },
+          { name: 'Install & Test', status: 'idle', detail: 'مستني' },
+          { name: 'PR Status', status: 'idle', detail: 'Pending' },
+        ],
+      },
+      {
+        cmd: 'uses: actions/checkout@v4',
+        explainAr: 'أول خطوة دايماً إن السيرفر الافتراضي (ubuntu-latest) يسحب ملفات الـ repo.',
+        stages: [
+          { name: 'Trigger (on)', status: 'done', detail: 'شغال' },
+          { name: 'Checkout', status: 'active', detail: 'تم سحب الكود' },
+          { name: 'Install & Test', status: 'idle', detail: 'جاهز يبدأ' },
+          { name: 'PR Status', status: 'idle', detail: 'Running...' },
+        ],
+      },
+      {
+        cmd: 'run: npm ci && npm test',
+        explainAr: 'الـ Runner يثبت المكتبات ويشغل كل الاختبارات أوتوماتيكياً.',
+        stages: [
+          { name: 'Trigger (on)', status: 'done', detail: 'تمام' },
+          { name: 'Checkout', status: 'done', detail: 'تمام' },
+          { name: 'Install & Test', status: 'active', detail: 'كل التستات نجحت!' },
+          { name: 'PR Status', status: 'idle', detail: 'جاري التحديث' },
+        ],
+      },
+      {
+        cmd: 'All checks have passed ✓',
+        explainAr: 'يظهر علامة صح خضراء على الـ Pull Request وتقدر تعمل Merge وأنت مطمئن.',
+        stages: [
+          { name: 'Trigger (on)', status: 'done', detail: 'مكتمل' },
+          { name: 'Checkout', status: 'done', detail: 'مكتمل' },
+          { name: 'Install & Test', status: 'done', detail: 'Passed ✓' },
+          { name: 'PR Status', status: 'active', detail: 'Ready to Merge!' },
+        ],
+      },
+    ],
+  },
+
+  'git-debugging-bisect-and-blame': {
+    titleAr: 'محاكاة حية: صيد Bug وسط 100 Commit في ثواني بـ Bisect',
+    scenarioAr: 'ظهرت مشكلة في الموقع ومش عارف دخلت في أي Commit ما بين v1.0 السليم و HEAD البايظ.',
+    steps: [
+      {
+        cmd: 'git bisect start',
+        explainAr: 'تشغل وضع التحقيق والبحث الثنائي في Git.',
+        stages: [
+          { name: 'Range', status: 'active', detail: '100 Commits' },
+          { name: 'HEAD Check', status: 'idle', detail: 'مستني' },
+          { name: 'Culprit', status: 'idle', detail: 'مجهول' },
+        ],
+      },
+      {
+        cmd: 'git bisect bad HEAD && git bisect good v1.0',
+        explainAr: 'تحدد آخر نقطة شغالة ونقطة الخراب؛ Git ينط تلقائياً لنص المسافة (Commit #50).',
+        stages: [
+          { name: 'Range', status: 'done', detail: 'اتقسم للنص (#50)' },
+          { name: 'HEAD Check', status: 'active', detail: 'اختبر Commit #50' },
+          { name: 'Culprit', status: 'idle', detail: 'جاري التضييق' },
+        ],
+      },
+      {
+        cmd: 'git bisect bad (أو good)',
+        explainAr: 'في كل خطوة بترمّي نص التاريخ السليم لحد ما توصل في ~7 خطوات للـ Commit السبب بالظبط!',
+        stages: [
+          { name: 'Range', status: 'done', detail: 'اتبقى Commit واحد!' },
+          { name: 'HEAD Check', status: 'done', detail: 'لقينا السبب!' },
+          { name: 'Culprit', status: 'active', detail: 'Commit #37 is the bad commit' },
+        ],
+      },
+      {
+        cmd: 'git bisect reset',
+        explainAr: 'ترجع لفرعك الطبيعي وتصلح السطر اللي سبّب المشكلة.',
+        stages: [
+          { name: 'Range', status: 'done', detail: 'منتهي' },
+          { name: 'HEAD Check', status: 'done', detail: 'رجع لـ main' },
+          { name: 'Culprit', status: 'done', detail: 'اتحل المشكلة ✓' },
+        ],
+      },
+    ],
+  },
+
+  'git-hooks-and-conventional-commits': {
+    titleAr: 'محاكاة حية: حارس الـ Pre-Commit والرسايل القياسية',
+    scenarioAr: 'حاولت تعمل commit برسالة عشوائية أو كود فيه خطأ تست؛ شوف الحارس بيعمل إيه.',
+    steps: [
+      {
+        cmd: 'git commit -m "fix stuff"',
+        explainAr: 'كتبت أمر الـ commit؛ قبل ما يتحفظ، Git بيشغّل pre-commit و commit-msg hooks تلقائياً.',
+        stages: [
+          { name: 'pre-commit Hook', status: 'active', detail: 'بيشغل npm test' },
+          { name: 'commit-msg Hook', status: 'idle', detail: 'مستني' },
+          { name: 'Local Repo', status: 'idle', detail: 'معلق' },
+        ],
+      },
+      {
+        cmd: 'Tests failed -> exit 1',
+        explainAr: 'الـ Hook اكتشف خطأ أو رسالة غير مطابقة فوقّف الـ commit فوراً ومنع الكود البايظ يدخل التاريخ.',
+        stages: [
+          { name: 'pre-commit Hook', status: 'active', detail: 'رفض الحفظ (exit 1)' },
+          { name: 'commit-msg Hook', status: 'idle', detail: 'لازم feat: أو fix:' },
+          { name: 'Local Repo', status: 'idle', detail: 'محمي ونضيف' },
+        ],
+      },
+      {
+        cmd: 'تصلح الكود + git commit -m "fix(auth): validate OTP"',
+        explainAr: 'تصلح المشكلة وتكتب رسالة Conventional Commit واضحة.',
+        stages: [
+          { name: 'pre-commit Hook', status: 'done', detail: 'Tests Passed ✓' },
+          { name: 'commit-msg Hook', status: 'active', detail: 'صيغة fix(auth) سليمة ✓' },
+          { name: 'Local Repo', status: 'idle', detail: 'جاري الحفظ' },
+        ],
+      },
+      {
+        cmd: 'Commit Saved!',
+        explainAr: 'تم الحفظ بنجاح بتاريخ نظيف ومنظم 100%.',
+        stages: [
+          { name: 'pre-commit Hook', status: 'done', detail: 'Passed ✓' },
+          { name: 'commit-msg Hook', status: 'done', detail: 'Valid ✓' },
+          { name: 'Local Repo', status: 'active', detail: 'Commit مسجل بنجاح' },
+        ],
+      },
+    ],
+  },
+
+  'git-worktrees-and-submodules': {
+    titleAr: 'محاكاة حية: فتح فرعين في نفس الوقت بـ git worktree',
+    scenarioAr: 'أنت شغال في فولدر المشروع على feature/ui وجالك عطل فوري لازم تصلحه على main.',
+    steps: [
+      {
+        cmd: 'شغال في /project على feature/ui',
+        explainAr: 'ملفاتك مفتوحة ولسه ما عملتش commit، ومش عايز تبوظ تركيزك بالـ stash.',
+        stages: [
+          { name: '/project (feature/ui)', status: 'active', detail: 'شغال فيه دلوقتي' },
+          { name: '../hotfix (main)', status: 'idle', detail: 'لسه مش موجود' },
+          { name: 'Shared .git', status: 'done', detail: 'قاعدة البيانات' },
+        ],
+      },
+      {
+        cmd: 'git worktree add ../hotfix main',
+        explainAr: 'Git بينشئ فولدر جديد جنبه مربوط بنفس الـ .git، بس فاتح فرع main!',
+        stages: [
+          { name: '/project (feature/ui)', status: 'done', detail: 'مفتوح وسليم زي ما هو' },
+          { name: '../hotfix (main)', status: 'active', detail: 'اتفتح على main!' },
+          { name: 'Shared .git', status: 'done', detail: 'مربوطين ببعض' },
+        ],
+      },
+      {
+        cmd: 'cd ../hotfix && git commit -am "fix bug" && git push',
+        explainAr: 'بتصلح العطل وترفعه من الفولدر التاني من غير ما تقرب لشغلك الأصلي.',
+        stages: [
+          { name: '/project (feature/ui)', status: 'done', detail: 'لسه مفتوح في نافذتك' },
+          { name: '../hotfix (main)', status: 'active', detail: 'اتصلح واترفع!' },
+          { name: 'Shared .git', status: 'done', detail: 'محدث' },
+        ],
+      },
+      {
+        cmd: 'git worktree remove ../hotfix',
+        explainAr: 'بعد ما تخلص بتشيل الفولدر المؤقت بنضافة وترجع تكمل شغلك فوراً.',
+        stages: [
+          { name: '/project (feature/ui)', status: 'active', detail: 'كمل شغلك عادي' },
+          { name: '../hotfix (main)', status: 'done', detail: 'اتشال بنضافة ✓' },
+          { name: 'Shared .git', status: 'done', detail: 'نضيف' },
+        ],
+      },
+    ],
+  },
 };
 
 const DEFAULT_FALLBACK_STEPS = (slug, topicTitle) => ({

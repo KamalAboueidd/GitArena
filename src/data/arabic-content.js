@@ -1,3 +1,5 @@
+import { ARABIC_CONTENT_PART_4 } from './arabic-content-part4.js';
+
 export const ARABIC_CONTENT = {
   'introduction-to-git-and-github': {
     whyTitleAr: 'إيه المشكلة اللي Git بيحلها؟',
@@ -563,5 +565,6 @@ export const ARABIC_CONTENT = {
     proTipAr:
       'خليها عادة يومية: أول أمر تكتبه الصبح قبل أي كود هو git pull origin main!',
   },
+  ...ARABIC_CONTENT_PART_4,
 };
 

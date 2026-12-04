@@ -5,6 +5,7 @@ import { MINI_PRACTICE } from './mini-practice.js';
 import { TOPICS_PART_1 } from './topics-part1.js';
 import { TOPICS_PART_2 } from './topics-part2.js';
 import { TOPICS_PART_3 } from './topics-part3.js';
+import { TOPICS_PART_4 } from './topics-part4.js';
 
 export { CATEGORIES };
 
@@ -12,6 +13,7 @@ export const ALL_TOPICS = [
   ...TOPICS_PART_1,
   ...TOPICS_PART_2,
   ...TOPICS_PART_3,
+  ...TOPICS_PART_4,
 ]
   .map((topic) => ({
     ...topic,

@@ -8,8 +8,8 @@ import { getPracticeForSlug } from '../src/data/practice-questions.js';
 import { ARENA_CHALLENGES, ARENA_LEVELS } from '../src/data/arena-challenges.js';
 import { validateCommandAnswer } from '../src/utils/command-validator.js';
 
-test('Curriculum: 18 topics numbered 1..18 with complete Arabic content', () => {
-  assert.equal(ALL_TOPICS.length, 18);
+test('Curriculum: 24 topics numbered 1..24 with complete Arabic content', () => {
+  assert.equal(ALL_TOPICS.length, 24);
   assert.equal(CATEGORIES.length, 5);
 
   const seenSlugs = new Set();
@@ -42,7 +42,7 @@ test('Quick Reference: 79+ commands with valid examples and descriptions', () =>
   }
 });
 
-test('Practice Lab: 18 lessons x 8 questions = 144 valid, self-consistent questions', () => {
+test('Practice Lab: 24 lessons x 8 questions = 192 valid, self-consistent questions', () => {
   const seenIds = new Set();
   let total = 0;
 
@@ -83,7 +83,7 @@ test('Practice Lab: 18 lessons x 8 questions = 144 valid, self-consistent questi
       }
     }
   }
-  assert.equal(total, 144);
+  assert.equal(total, 192);
 });
 
 test('GitArena: 70 challenges across 4 levels with valid steps & lessonRefs', () => {
@@ -112,7 +112,7 @@ test('GitArena: 70 challenges across 4 levels with valid steps & lessonRefs', ()
   });
 });
 
-test('SVG Components: balanced <svg> tags and full coverage of all 18 topics & 17 Arena scenes', () => {
+test('SVG Components: balanced <svg> tags and full coverage of all 24 topics & 17 Arena scenes', () => {
   const svgFiles = [
     'src/components/HeroIllustration.astro',
     'src/components/TopicIllustration.astro',
