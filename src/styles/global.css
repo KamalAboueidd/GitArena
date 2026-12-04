@@ -2840,6 +2840,24 @@ body.ga-modal-open .kn-floating-side-tab {
   max-width: 1020px;
 }
 
+.cert-gate-plain {
+  max-width: 580px;
+  margin: 2.5rem auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.cert-plain-lock {
+  color: var(--color-accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .cert-gate-card,
 .cert-claim-card {
   max-width: 600px;
@@ -2989,8 +3007,7 @@ body.ga-modal-open .kn-floating-side-tab {
   margin-top: 0.25rem;
 }
 
-.cert-issued-banner,
-.cert-verify-banner {
+.cert-issued-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2998,6 +3015,18 @@ body.ga-modal-open .kn-floating-side-tab {
   gap: 1rem;
   padding: 0.75rem 1.1rem;
   margin-bottom: 1rem;
+}
+
+.cert-verify-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  margin-bottom: 1rem;
+  max-width: 960px;
+  margin-inline: auto;
 }
 
 .cert-issued-pill {

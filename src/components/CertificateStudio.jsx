@@ -129,33 +129,30 @@ export default function CertificateStudio({ topics = [] }) {
   }
 
   if (!eligible && !certificate) {
+    const nextTopic = remainingTopics[0] || topics[0];
     return (
-      <section className="brutal-card cert-gate-card">
-        <div className="cert-gate-icon is-locked">
-          <Lock size={30} strokeWidth={2.4} />
+      <section className="cert-gate-plain">
+        <div className="cert-plain-lock" aria-hidden="true">
+          <Lock size={44} strokeWidth={2.2} />
         </div>
         <h1>Complete All {totalTopics} Lessons to Unlock</h1>
         <p className="rtl-text cert-gate-desc">
-          خلصت حتى الآن <strong>{completedCount} من {totalTopics}</strong> درس ({pct}%). كمّل الدروس المتبقية وهتفتحلك صفحة استلام الشهادة فوراً!
+          {completedCount === 0
+            ? `لسه ما بدأتش أي درس — ابدأ دلوقتي وخلص الـ ${totalTopics} درس (بدرجة أعلى من النص في كل درس) عشان تستلم شهادتك الرسمية.`
+            : `خلصت ${completedCount} من ${totalTopics} درس (${pct}%). كمّل باقي الدروس وهتفتحلك صفحة استلام الشهادة فوراً!`}
         </p>
 
-        <div className="cert-progress-bar">
+        <div className="cert-progress-bar" style={{ maxWidth: '460px' }}>
           <div className="cert-progress-fill" style={{ width: `${pct}%` }} />
         </div>
 
-        {remainingTopics.length > 0 && (
-          <div className="cert-remaining-wrap">
-            <div className="cert-remaining-title">Remaining Lessons ({remainingTopics.length})</div>
-            <div className="cert-remaining-list">
-              {remainingTopics.slice(0, 6).map((t) => (
-                <a key={t.slug} href={`/topics/${t.slug}`} className="cert-remaining-pill">
-                  <span>{String(t.number).padStart(2, '0')} · {t.title}</span>
-                  <ArrowRight size={14} strokeWidth={2.5} />
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
+        <a
+          href={nextTopic ? `/topics/${nextTopic.slug}` : '/topics/introduction-to-git-and-github'}
+          className="brutal-btn brutal-btn-primary"
+        >
+          <span>{completedCount === 0 ? 'ابدأ التعلم دلوقتي' : 'كمّل باقي الدروس'}</span>
+          <ArrowRight size={16} strokeWidth={2.5} />
+        </a>
       </section>
     );
   }

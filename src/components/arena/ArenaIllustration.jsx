@@ -383,6 +383,56 @@ export default function ArenaIllustration({
             </>
           )}
 
+          {/* Scene: cicd-deploy (Automated Pipeline & Release Gate) */}
+          {scene === 'cicd-deploy' && (
+            <>
+              <rect x="28" y="42" width="94" height="72" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="75" y="72" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="9.5">BUILD</text>
+              <text x="75" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{safeLabel}</text>
+              <path d="M128 78 H172" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
+              <rect x="176" y="34" width="120" height="88" rx="4" fill="var(--color-accent-secondary)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="236" y="66" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">CI PIPELINE</text>
+              <rect x="196" y="78" width="80" height="24" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2" />
+              <text x="236" y="94" textAnchor="middle" fill="#16A34A" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">TESTS PASS</text>
+              <path d="M302 78 H346" stroke={accent} strokeWidth="3.5" className="ga-anim-flow" strokeDasharray="5 4" />
+              <rect x="350" y="42" width="102" height="72" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="401" y="72" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">DEPLOY</text>
+              <text x="401" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">{safeTarget}</text>
+            </>
+          )}
+
+          {/* Scene: bisect-hunt (Binary Search Regression Finder) */}
+          {scene === 'bisect-hunt' && (
+            <>
+              <line x1="44" y1="84" x2="436" y2="84" stroke="var(--color-border)" strokeWidth="3.5" />
+              <circle cx="64" cy="84" r="11" fill="var(--color-badge-beginner)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <circle cx="144" cy="84" r="11" fill="var(--color-badge-beginner)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <circle cx="240" cy="84" r="18" fill="var(--color-accent-primary)" stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="240" y="89" textAnchor="middle" fill="var(--color-surface)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="13">?</text>
+              <circle cx="336" cy="84" r="11" fill="#FEE2E2" stroke="var(--color-accent-primary)" strokeWidth="2.5" />
+              <circle cx="416" cy="84" r="11" fill="#FEE2E2" stroke="var(--color-accent-primary)" strokeWidth="2.5" />
+              <path d="M64 56 H224 M416 56 H256" stroke="var(--color-border)" strokeWidth="2.5" strokeDasharray="4 4" />
+              <rect x="172" y="20" width="136" height="24" rx="3" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="2.5" />
+              <text x="240" y="36" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">{safeLabel} → {safeTarget}</text>
+            </>
+          )}
+
+          {/* Scene: team-sync (Upstream Fork & Rebase Sync) */}
+          {scene === 'team-sync' && (
+            <>
+              <rect x="34" y="36" width="124" height="86" rx="4" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />
+              <text x="96" y="70" textAnchor="middle" fill="var(--color-muted)" fontFamily="JetBrains Mono, monospace" fontWeight="700" fontSize="9.5">UPSTREAM</text>
+              <text x="96" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{safeLabel}</text>
+              <path d="M164 68 H312" stroke="var(--color-accent-primary)" strokeWidth="3.5" strokeDasharray="6 4" className="ga-anim-flow" />
+              <polygon points="308,61 322,68 308,75" fill="var(--color-accent-primary)" />
+              <path d="M316 96 H168" stroke="#16A34A" strokeWidth="3.5" strokeDasharray="6 4" className="ga-anim-flow" />
+              <polygon points="172,89 158,96 172,103" fill="#16A34A" />
+              <rect x="324" y="36" width="124" height="86" rx="4" fill={statusFill} stroke="var(--color-border)" strokeWidth="3" className="ga-anim-pulse" />
+              <text x="386" y="70" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="9.5">TEAM SYNC</text>
+              <text x="386" y="92" textAnchor="middle" fill="var(--color-border)" fontFamily="JetBrains Mono, monospace" fontWeight="800" fontSize="10">{safeTarget}</text>
+            </>
+          )}
+
           {/* Step progress nodes along the bottom */}
           {Array.from({ length: totalSteps }).map((_, idx) => {
             const spacing = 24;
