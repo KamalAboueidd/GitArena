@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, Printer } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 
 function formatIssuedShort(timestamp) {
   const date = timestamp ? new Date(timestamp) : new Date();
@@ -310,16 +310,7 @@ export default function CertificateCard({
             disabled={downloading}
           >
             <Download size={16} strokeWidth={2.5} />
-            <span>{downloading ? 'Generating PNG...' : 'Download PNG'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="brutal-btn brutal-btn-secondary"
-            onClick={handlePrint}
-          >
-            <Printer size={16} strokeWidth={2.5} />
-            <span>Print / Save PDF</span>
+            <span>{downloading ? 'Downloading...' : 'Download'}</span>
           </button>
 
           <button type="button" className="brutal-btn" onClick={handleCopyLink}>

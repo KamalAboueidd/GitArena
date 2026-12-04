@@ -2836,8 +2836,8 @@ body.ga-modal-open .kn-floating-side-tab {
    GitArena Completion Certificate & Verification
    ============================================================ */
 .cert-page-container {
-  padding: 2rem 1rem 4rem;
-  max-width: 1060px;
+  padding: 1.25rem 1rem 2.5rem;
+  max-width: 1020px;
 }
 
 .cert-gate-card,
@@ -2996,8 +2996,8 @@ body.ga-modal-open .kn-floating-side-tab {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: 0.75rem 1.1rem;
+  margin-bottom: 1rem;
 }
 
 .cert-issued-pill {
@@ -3071,12 +3071,12 @@ body.ga-modal-open .kn-floating-side-tab {
 
 .cert-udemy-frame {
   border: 1px solid #e5e7eb;
-  padding: 2.5rem 3rem;
+  padding: 2rem 2.65rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2.25rem;
-  min-height: 500px;
+  gap: 1.75rem;
+  min-height: 440px;
 }
 
 .cert-udemy-header {

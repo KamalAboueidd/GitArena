@@ -15,20 +15,17 @@ import OpinionsSection from '../components/OpinionsSection';
       <div class="container hero-stage">
         <div class="hero-copy">
           <h1 class="hero-headline">
-            Learn{' '}
-            <span class="hero-brand-token">
-              Git
-              <svg class="hero-title-icon is-git" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.546 10.93L13.067.452a1.55 1.55 0 0 0-2.188 0L8.708 2.627l2.76 2.76a1.838 1.838 0 0 1 2.327 2.341l2.66 2.66a1.838 1.838 0 1 1-1.102 1.036l-2.48-2.48v6.53a1.839 1.839 0 1 1-1.515-.056V8.817a1.842 1.842 0 0 1-.999-2.416L7.63 3.671.454 10.846a1.55 1.55 0 0 0 0 2.189l10.48 10.478a1.55 1.55 0 0 0 2.186 0l10.426-10.425a1.55 1.55 0 0 0 0-2.158z" />
-              </svg>
-            </span>{' '}
-            &amp;{' '}
-            <span class="hero-brand-token">
-              GitHub
-              <svg class="hero-title-icon is-github" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-              </svg>
-            </span>.
+            <span class="hero-line-one">
+              Learn{' '}
+              <span class="hero-brand-token is-git-word">
+                Git
+                <svg class="hero-title-icon is-git" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M23.546 10.93L13.067.452a1.55 1.55 0 0 0-2.188 0L8.708 2.627l2.76 2.76a1.838 1.838 0 0 1 2.327 2.341l2.66 2.66a1.838 1.838 0 1 1-1.102 1.036l-2.48-2.48v6.53a1.839 1.839 0 1 1-1.515-.056V8.817a1.842 1.842 0 0 1-.999-2.416L7.63 3.671.454 10.846a1.55 1.55 0 0 0 0 2.189l10.48 10.478a1.55 1.55 0 0 0 2.186 0l10.426-10.425a1.55 1.55 0 0 0 0-2.158z" />
+                </svg>
+              </span>
+              {' '}&amp;{' '}
+              <span class="hero-brand-token">GitHub<svg class="hero-title-icon is-github" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>.</span>
+            </span>
             <br />
             <span class="hero-accent-box">The Easy Way.</span>
           </h1>
@@ -75,7 +72,12 @@ import OpinionsSection from '../components/OpinionsSection';
     padding: 1.5rem 0;
   }
 
+  .hero-line-one {
+    display: inline-block;
+  }
+
   .hero-brand-token {
+    position: relative;
     display: inline-block;
     white-space: nowrap;
   }
@@ -83,18 +85,25 @@ import OpinionsSection from '../components/OpinionsSection';
   .hero-title-icon {
     display: inline-block;
     vertical-align: middle;
-    width: 0.46em;
-    height: 0.46em;
-    margin-left: 0.06em;
-    opacity: 0.92;
+    width: 0.44em;
+    height: 0.44em;
+    opacity: 0.94;
+    pointer-events: none;
   }
 
   .hero-title-icon.is-git {
+    position: absolute;
+    top: -0.36em;
+    left: 50%;
+    width: 0.42em;
+    height: 0.42em;
     color: #f05032;
-    transform: rotate(-10deg) translateY(-0.1em);
+    transform: translateX(-50%) rotate(-12deg);
   }
 
   .hero-title-icon.is-github {
+    margin-left: 0.06em;
+    margin-right: 0.02em;
     color: var(--color-foreground);
     transform: rotate(9deg) translateY(-0.1em);
   }
