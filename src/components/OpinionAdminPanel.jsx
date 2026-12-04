@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Check, Lock, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react';
 
-export default function OpinionAdminPanel() {
-  const [hasPassword, setHasPassword] = useState(true);
+export default function OpinionAdminPanel({ initialHasPassword = true }) {
+  const [hasPassword, setHasPassword] = useState(initialHasPassword);
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState('');
   const [opinions, setOpinions] = useState([]);
   const [tab, setTab] = useState('pending');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   async function checkStatus(savedPw = '') {
@@ -33,8 +33,8 @@ export default function OpinionAdminPanel() {
   }
 
   useEffect(() => {
-    checkStatus('');
-  }, []);
+    setHasPassword(initialHasPassword);
+  }, [initialHasPassword]);
 
   async function handleUnlockOrSetup(e) {
     e.preventDefault();

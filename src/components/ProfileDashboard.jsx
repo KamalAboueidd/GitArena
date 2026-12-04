@@ -256,7 +256,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
           <p className="pf-email-line">
             {isOwner
               ? auth.authenticated && email
-                ? `${email} · /profile/${username}`
+                ? email
                 : 'Local session — Sign in to get your shareable profile link and sync progress.'
               : `Public GitArena Profile · /profile/${username}`}
           </p>
@@ -277,7 +277,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
               <>
                 <button
                   type="button"
-                  className="brutal-btn pf-sm-btn"
+                  className="brutal-btn pf-sm-btn pf-sync-btn"
                   onClick={() => syncWithCloud('pull')}
                   disabled={auth.syncing}
                 >

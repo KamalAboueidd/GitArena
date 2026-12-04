@@ -1611,6 +1611,29 @@ body.ga-modal-open .kn-floating-side-tab {
   font-size: 0.8rem;
 }
 
+@media (max-width: 767px) {
+  .pf-sync-btn {
+    display: none !important;
+  }
+
+  .pf-identity {
+    width: 100%;
+  }
+
+  .pf-identity-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+  }
+
+  .pf-identity-actions .pf-sm-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .pf-rank-box {
   padding: 1rem 1.15rem;
   border: 2px solid var(--color-border);
@@ -3334,9 +3357,8 @@ body.ga-modal-open .kn-floating-side-tab {
    Community Opinions Section (Home Page)
    ============================================================ */
 .op-section {
-  padding: 2.5rem 0 4.5rem;
-  border-top: 2px solid var(--color-border);
-  background-color: var(--color-background);
+  padding: 2rem 0 4.5rem;
+  background-color: transparent;
 }
 
 .op-container {

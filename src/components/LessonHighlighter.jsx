@@ -237,7 +237,7 @@ export default function LessonHighlighter({ slug }) {
     }
   };
 
-  if (typeof document === 'undefined') return null;
+  if ((!toolbar && !composer) || typeof document === 'undefined') return null;
 
   const email = auth.user?.email || '';
   const displayName = auth.user?.username || (email ? email.split('@')[0] : 'Your Note');

@@ -57,7 +57,8 @@ import OpinionsSection from '../components/OpinionsSection';
       </div>
     </section>
 
-    <OpinionsSection client:load />
+    {/* Temporarily hidden until reviews are ready */}
+    {/* <OpinionsSection client:load /> */}
   </main>
 </BaseLayout>
 
@@ -75,27 +76,27 @@ import OpinionsSection from '../components/OpinionsSection';
   }
 
   .hero-brand-token {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.14em;
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .hero-title-icon {
-    width: 0.56em;
-    height: 0.56em;
-    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    width: 0.46em;
+    height: 0.46em;
+    margin-left: 0.06em;
     opacity: 0.92;
   }
 
   .hero-title-icon.is-git {
     color: #f05032;
-    transform: rotate(-10deg) translateY(-0.08em);
+    transform: rotate(-10deg) translateY(-0.1em);
   }
 
   .hero-title-icon.is-github {
     color: var(--color-foreground);
-    transform: rotate(9deg) translateY(-0.08em);
+    transform: rotate(9deg) translateY(-0.1em);
   }
 
   .hero-stage {

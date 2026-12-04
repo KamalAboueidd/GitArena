@@ -274,7 +274,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
           <button
             type="button"
-            className={clsx('brutal-btn', 'brutal-btn-primary', 'kn-new-btn')}
+            className="brutal-btn brutal-btn-primary kn-new-btn"
             onClick={startCreate}
           >
             <Plus size={15} strokeWidth={2.6} />
@@ -404,7 +404,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
               <div className="kn-editor-actions">
                 <button
                   type="button"
-                  className={clsx('brutal-btn', 'kn-sm-btn')}
+                  className="brutal-btn kn-sm-btn"
                   onClick={() => {
                     setIsComposing(false);
                     setEditingId(null);
@@ -413,7 +413,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                 >
                   Cancel
                 </button>
-                <button type="submit" className={clsx('brutal-btn', 'brutal-btn-primary', 'kn-sm-btn')}>
+                <button type="submit" className="brutal-btn brutal-btn-primary kn-sm-btn">
                   <Check size={14} strokeWidth={2.5} />
                   <span>Save</span>
                 </button>
@@ -425,7 +425,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
           {filteredNotes.length === 0 ? (
             <div className="kn-empty">
               <p>No notes match yet.</p>
-              <button type="button" className={clsx('brutal-btn', 'kn-sm-btn')} onClick={startCreate}>
+              <button type="button" className="brutal-btn kn-sm-btn" onClick={startCreate}>
                 <Plus size={14} strokeWidth={2.5} />
                 <span>Create Note</span>
               </button>
@@ -478,7 +478,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
                         </button>
                         <button
                           type="button"
-                          className={clsx('kn-mini-btn', 'kn-del-btn')}
+                          className="kn-mini-btn kn-del-btn"
                           onClick={() => deleteNote(note.id)}
                           title="Delete note"
                           aria-label="Delete note"
@@ -537,7 +537,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
               {filteredNotes.length > visibleCount && (
                 <button
                   type="button"
-                  className={clsx('brutal-btn', 'kn-load-more-btn')}
+                  className="brutal-btn kn-load-more-btn"
                   onClick={() => setVisibleCount((c) => c + 4)}
                 >
                   Load More ({filteredNotes.length - visibleCount} remaining)
@@ -551,7 +551,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
           {auth.authenticated && auth.user ? (
             <button
               type="button"
-              className={clsx('kn-sync-bar', 'is-synced')}
+              className="kn-sync-bar is-synced"
               onClick={() => openAuthModal()}
             >
               <Cloud size={14} strokeWidth={2.4} />

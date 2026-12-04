@@ -85,7 +85,7 @@ export default function OpinionsSection() {
         setMyOpinion(data.opinion);
         setDraft('');
         setComposing(false);
-        setSubmittedMsg('شكراً يا بطل! تم استلام رأيك وهيتم مراجعته ونشره قريباً.');
+        setSubmittedMsg('شكراً لمشاركتك رأيك في GitArena!');
       }
     } catch {
       setError('مشكلة في الاتصال، حاول مرة تانية.');
@@ -120,13 +120,6 @@ export default function OpinionsSection() {
           <div className="brutal-card-sm op-status-banner rtl-text" role="status">
             <CheckCircle2 size={17} strokeWidth={2.5} style={{ color: '#16a34a', flexShrink: 0 }} />
             <span>{submittedMsg}</span>
-          </div>
-        )}
-
-        {!submittedMsg && myOpinion?.status === 'pending' && (
-          <div className="brutal-card-sm op-status-banner rtl-text">
-            <CheckCircle2 size={17} strokeWidth={2.5} style={{ color: 'var(--color-accent-primary)', flexShrink: 0 }} />
-            <span>رأيك الأخير قيد المراجعة حالياً وهيتنشر بعد الموافقة: “{myOpinion.content}”</span>
           </div>
         )}
 

@@ -1,10 +1,18 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import OpinionAdminPanel from '../../../components/OpinionAdminPanel';
+import { getDb } from '../../../lib/server/auth';
+import { getAdminPasswordHash } from '../../../lib/server/opinions';
+
+export const prerender = false;
+
+const db = getDb(Astro.locals);
+const hasPassword = db ? Boolean(await getAdminPasswordHash(db)) : true;
+Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 <BaseLayout title="Opinion Review" description="GitArena community opinion moderation.">
   <main class="container cert-page-container">
-    <OpinionAdminPanel client:load />
+    <OpinionAdminPanel client:load initialHasPassword={hasPassword} />
   </main>
 </BaseLayout>
