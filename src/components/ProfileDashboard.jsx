@@ -493,7 +493,10 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
                 <h2>GitLabs Skill Levels</h2>
                 <p>Hands-on team simulation progress across all 4 tiers.</p>
               </div>
-              <a href="/arena" className="brutal-btn brutal-btn-secondary pf-sm-btn">
+              <a
+                href={stats.solvedArenaCount === 0 ? '/arena?challenge=arena-01' : '/arena'}
+                className="brutal-btn brutal-btn-secondary pf-sm-btn"
+              >
                 <span>Open GitLabs</span>
                 <ArrowRight size={14} strokeWidth={2.5} />
               </a>
@@ -520,7 +523,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
                 <div className="pf-solved-label">Solved GitLabs Challenges ({stats.solvedList.length})</div>
                 <div className="pf-solved-pills">
                   {stats.solvedList.map((ch) => (
-                    <a key={ch.id} href="/arena" className="pf-solved-pill">
+                    <a key={ch.id} href={`/arena?challenge=${ch.id}`} className="pf-solved-pill">
                       <CheckCircle2 size={13} strokeWidth={2.5} style={{ color: '#16a34a' }} />
                       <span>
                         {ch.code} · {ch.title}
@@ -591,7 +594,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
           {stats.recentSolutions.length === 0 && stats.recentQuizzes.length === 0 ? (
             <div className="pf-empty-solutions">
               <p>No submissions yet.</p>
-              <a href="/arena" className="brutal-btn brutal-btn-primary pf-sm-btn">
+              <a href="/arena?challenge=arena-01" className="brutal-btn brutal-btn-primary pf-sm-btn">
                 <span>Start Challenge #01</span>
                 <ArrowRight size={14} strokeWidth={2.5} />
               </a>

@@ -190,8 +190,8 @@ export default function ArenaIllustration({
             </>
           )}
 
-          {/* Scene: tag / workflow */}
-          {(scene === 'tag' || scene === 'workflow') && (
+          {/* Scene: tag / workflow / release */}
+          {(scene === 'tag' || scene === 'workflow' || scene === 'release') && (
             <>
               <line x1="56" y1="88" x2="424" y2="88" stroke="var(--color-border)" strokeWidth="4" strokeDasharray="6 5" className="ga-anim-flow" />
               <circle cx="96" cy="88" r="13" fill="var(--color-surface)" stroke="var(--color-border)" strokeWidth="3" />

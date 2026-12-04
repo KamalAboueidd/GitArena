@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, Cloud, LogOut, Mail, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import {
   AUTH_EVENT,
@@ -135,7 +136,7 @@ export default function AuthModal() {
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   async function handleSendOtp(e) {
     e?.preventDefault();
@@ -209,7 +210,7 @@ export default function AuthModal() {
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="ga-modal-backdrop"
       role="dialog"
@@ -460,6 +461,7 @@ export default function AuthModal() {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

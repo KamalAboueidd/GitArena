@@ -112,15 +112,44 @@ export default function GitArena({ challenges, levels }) {
 
   useEffect(() => {
     const saved = loadArenaState();
-    setArenaState(saved);
+    let requestedChallengeId = null;
+    if (typeof window !== 'undefined') {
+      const param = new URLSearchParams(window.location.search).get('challenge');
+      if (param) {
+        const normalized = param.trim().toLowerCase();
+        const padded = normalized.padStart(2, '0');
+        const matched = challenges.find(
+          (c) =>
+            c.id.toLowerCase() === normalized ||
+            c.code.toLowerCase() === padded ||
+            c.id.toLowerCase() === `arena-${padded}`
+        );
+        if (matched) {
+          requestedChallengeId = matched.id;
+        }
+      }
+    }
+
+    if (requestedChallengeId) {
+      const next = { ...saved, activeId: requestedChallengeId };
+      setArenaState(next);
+      saveArenaState(next);
+    } else {
+      setArenaState(saved);
+    }
     setHydrated(true);
 
     const onArenaSync = () => {
-      setArenaState(loadArenaState());
+      const synced = loadArenaState();
+      if (requestedChallengeId && !synced.activeId) {
+        setArenaState({ ...synced, activeId: requestedChallengeId });
+      } else {
+        setArenaState(synced);
+      }
     };
     window.addEventListener('gitarena-arena-changed', onArenaSync);
     return () => window.removeEventListener('gitarena-arena-changed', onArenaSync);
-  }, []);
+  }, [challenges]);
 
   const activeChallenge = useMemo(
     () => (arenaState.activeId ? challenges.find((c) => c.id === arenaState.activeId) || null : null),
