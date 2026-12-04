@@ -9,7 +9,6 @@ import {
   HelpCircle,
   RotateCcw,
   Send,
-  StickyNote,
   Terminal,
   XCircle,
 } from 'lucide-react';
@@ -21,7 +20,6 @@ import {
   resetArenaChallenge,
   saveArenaState,
 } from '../../utils/arena-storage';
-import { openKeepNotes } from '../../utils/notes-storage';
 import { getAuthState, openAuthModal } from '../../utils/sync-client';
 import { getArenaRank } from '../../data/arena-challenges';
 
@@ -457,15 +455,6 @@ export default function GitArena({ challenges, levels }) {
                   </button>
                   <span className="brutal-badge">CHALLENGE {activeChallenge.code}</span>
                   <span className="brutal-badge">LEVEL {activeChallenge.level}</span>
-                  <button
-                    type="button"
-                    className="brutal-badge ga-hub-back-btn"
-                    onClick={() => openKeepNotes({ topicSlug: activeChallenge.id, scope: 'lesson' })}
-                    title="Take a note for this challenge"
-                  >
-                    <StickyNote size={12} strokeWidth={2.5} />
-                    <span>Note</span>
-                  </button>
               {activeChallenge.lessonRef && (
                 <a
                   href={`/topics/${activeChallenge.lessonRef.slug}`}
