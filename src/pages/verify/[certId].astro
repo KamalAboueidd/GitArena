@@ -8,20 +8,35 @@ export const prerender = false;
 
 const certId = String(Astro.params.certId || '').trim();
 const db = getDb(Astro.locals);
-const cert = db && certId ? await getCertificateById(db, certId) : null;
+
+// TEMP TEST CERT — remove when done testing
+const TEMP_TEST_CERTS: Record<string, { certId: string; recipientName: string; issuedAt: number }> = {
+  'GA-2027-TEST-9901': {
+    certId: 'GA-2027-TEST-9901',
+    recipientName: 'Mohamed Osama',
+    issuedAt: Date.UTC(2027, 11, 4),
+  },
+};
+
+const normalizedId = certId.toUpperCase();
+const cert =
+  TEMP_TEST_CERTS[normalizedId] ||
+  (db && certId ? await getCertificateById(db, certId) : null);
 const verifyUrl = Astro.url.href;
 ---
 
 <BaseLayout
-  title={cert ? `Verified Certificate · ${cert.recipientName}` : 'Certificate Verification'}
+  title={cert ? `Verified Certificate · ${cert.recipientName}` : 'Certificate Not Found'}
   description={
     cert
       ? `Official GitArena Certificate of Mastery (${cert.certId}) awarded to ${cert.recipientName}.`
-      : 'Verify an official GitArena Certificate of Mastery.'
+      : 'No official GitArena certificate matched this verification ID.'
   }
+  hideFooter={!cert}
+  hideNotesButton={!cert}
 >
-  <main class="container cert-page-container">
-    {cert ? (
+  {cert ? (
+    <main class="container cert-page-container">
       <div class="cert-verify-page">
         <div class="brutal-card cert-verify-banner no-print">
           <div class="cert-verify-status">
@@ -47,16 +62,106 @@ const verifyUrl = Astro.url.href;
           verifyUrl={verifyUrl}
         />
       </div>
-    ) : (
-      <section class="brutal-card cert-gate-card">
-        <h1>Certificate Not Found</h1>
-        <p>
-          No official GitArena certificate matches ID <code>{certId || '—'}</code>.
-        </p>
-        <a href="/" class="brutal-btn brutal-btn-primary">
-          Back to Home
-        </a>
-      </section>
-    )}
-  </main>
+    </main>
+  ) : (
+    <section class="cert-nf-shell bg-swiss-grid">
+      <div class="cert-nf-inner">
+        <img
+          src="/images/cert-not-found.jpg"
+          alt="Developer searching for a missing certificate"
+          class="cert-nf-img"
+          width="360"
+          height="270"
+        />
+
+        <p class="cert-nf-code">CERTIFICATE NOT FOUND</p>
+
+        <h1 class="cert-nf-title">
+          <span class="cert-nf-accent">Certificate Not Found.</span>
+          <span class="cert-nf-sub">No official credential matches ID <code>{certId || '—'}</code>.</span>
+        </h1>
+
+        <div class="cert-nf-actions">
+          <a href="/" class="brutal-btn brutal-btn-primary">
+            <span>← Back to Home</span>
+          </a>
+          <a href="/certificate" class="brutal-btn">
+            <span>Claim Certificate →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
+
+<style>
+  .cert-nf-shell {
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem 3.5rem;
+  }
+
+  .cert-nf-inner {
+    max-width: 580px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cert-nf-img {
+    width: clamp(230px, 34vw, 340px);
+    height: auto;
+    display: block;
+    margin-bottom: 1rem;
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+
+  .cert-nf-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: var(--color-accent-primary);
+    margin-bottom: 0.55rem;
+  }
+
+  .cert-nf-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.55rem, 3.4vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--color-foreground);
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .cert-nf-accent {
+    color: var(--color-accent-primary);
+  }
+
+  .cert-nf-sub {
+    font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .cert-nf-sub code {
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+  }
+
+  .cert-nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>
