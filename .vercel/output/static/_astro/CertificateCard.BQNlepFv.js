@@ -1,1 +1,0 @@
-export{t as default}from"./CertificateCard.Dsh-4CDv.js";
