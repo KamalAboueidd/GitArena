@@ -586,11 +586,7 @@ body.ga-modal-open .kn-floating-side-tab {
 }
 
 .ga-form-error {
-  padding: 0.5rem 0.7rem;
-  border: 2px solid #dc2626;
-  border-radius: var(--radius-sm);
-  background-color: #fef2f2;
-  color: #b91c1c;
+  color: #dc2626;
   font-size: 0.8rem;
   font-weight: 600;
 }
