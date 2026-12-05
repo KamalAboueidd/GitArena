@@ -87,8 +87,64 @@ export function buildClearSessionCookie(isSecure = true) {
   return parts.join('; ');
 }
 
+function createD1HttpClient({ accountId, databaseId, apiToken }) {
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+
+  async function execQuery(sql, params) {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ sql, params }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      const msg = data?.errors?.[0]?.message || `D1 HTTP error (${res.status})`;
+      throw new Error(msg);
+    }
+    const firstResult = Array.isArray(data.result) ? data.result[0] : data.result;
+    return {
+      results: firstResult?.results || [],
+      meta: firstResult?.meta || {},
+      success: true,
+    };
+  }
+
+  return {
+    prepare(sql) {
+      let boundParams = [];
+      const stmt = {
+        bind(...args) {
+          boundParams = args;
+          return stmt;
+        },
+        async all() {
+          return execQuery(sql, boundParams);
+        },
+        async first() {
+          const out = await execQuery(sql, boundParams);
+          return out.results?.[0] || null;
+        },
+        async run() {
+          return execQuery(sql, boundParams);
+        },
+      };
+      return stmt;
+    },
+  };
+}
+
 export function getDb(_locals) {
-  return env?.DB || null;
+  if (env?.DB) return env.DB;
+  const accountId = process.env?.CF_ACCOUNT_ID;
+  const databaseId = process.env?.CF_D1_DATABASE_ID;
+  const apiToken = process.env?.CF_API_TOKEN;
+  if (accountId && databaseId && apiToken) {
+    return createD1HttpClient({ accountId, databaseId, apiToken });
+  }
+  return null;
 }
 
 export function getEnv(_locals, key, fallback = '') {
