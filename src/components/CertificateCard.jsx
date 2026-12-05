@@ -32,7 +32,7 @@ export default function CertificateCard({
     verifyUrl ||
     (typeof window !== 'undefined'
       ? `${window.location.origin}/verify/${certId}`
-      : `https://gitarena.kamalaboueid.workers.dev/verify/${certId}`);
+      : `https://gitarena.kamaal.online/verify/${certId}`);
 
   const issuedShort = formatIssuedShort(issuedAt);
   const issuedFull = formatIssuedFull(issuedAt);
