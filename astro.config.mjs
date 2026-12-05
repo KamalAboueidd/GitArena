@@ -20,6 +20,9 @@ export default defineConfig({
   integrations: [react(), mdx()],
   vite: isVercel
     ? {
+        ssr: {
+          noExternal: ['clsx'],
+        },
         resolve: {
           alias: {
             'cloudflare:workers': fileURLToPath(
