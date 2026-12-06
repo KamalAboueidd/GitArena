@@ -3,6 +3,7 @@
    ========================================================================== */
 
 .ga-page {
+  min-height: calc(100vh - var(--nav-height));
   padding: 1.5rem 0 1.25rem;
 }
 
@@ -56,7 +57,10 @@
 }
 
 .ga-stats-bar {
-  padding: 0.85rem 1.1rem;
+  padding: 0.25rem 0;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,7 +130,7 @@
   .ga-list-panel {
     position: sticky;
     top: calc(var(--nav-height) + 1rem);
-    max-height: calc(100vh - var(--nav-height) - 2rem);
+    min-height: calc(100vh - var(--nav-height) - 2rem);
     display: flex;
     flex-direction: column;
   }
