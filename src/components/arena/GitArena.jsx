@@ -577,23 +577,8 @@ export default function GitArena({ challenges, levels }) {
                       </button>
 
                       {!showHint && activeStep.hintAr && (
-                        <button
-                          type="button"
-                          onClick={() => setShowHint(true)}
-                          className="brutal-btn pl-helper-btn rtl-text"
-                        >
-                          <HelpCircle size={14} strokeWidth={2.5} />
-                          <span>تلميح</span>
-                        </button>
-                      )}
                     </div>
                   </form>
-
-                  {showHint && activeStep.hintAr && (
-                    <div className="pl-hint-box rtl-text">
-                      <strong>تلميح:</strong> {activeStep.hintAr}
-                    </div>
-                  )}
 
                   {stepFeedback && (
                     <div
@@ -692,16 +677,18 @@ export default function GitArena({ challenges, levels }) {
                   </div>
                 </div>
               ) : (
-                <div className="pl-reset-btns" style={{ justifyContent: 'flex-end' }}>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset('challenge')}
-                    className="pl-reset-link"
-                  >
-                    <RotateCcw size={13} strokeWidth={2.5} />
-                    <span>Reset Challenge</span>
-                  </button>
-                </div>
+                (activeStepIndex > 0 || isChallengeSolved) && (
+                  <div className="pl-reset-btns" style={{ justifyContent: 'flex-end' }}>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset('challenge')}
+                      className="pl-reset-link"
+                    >
+                      <RotateCcw size={13} strokeWidth={2.5} />
+                      <span>Reset Challenge</span>
+                    </button>
+                  </div>
+                )
               )}
             </div>
           </div>

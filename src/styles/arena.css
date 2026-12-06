@@ -2,6 +2,12 @@
    GitCamp — GitArena Interactive Problem-Solving Styles
    ========================================================================== */
 
+.navbar,
+header.navbar {
+  position: relative !important;
+  top: auto !important;
+}
+
 .ga-page {
   min-height: calc(100vh - var(--nav-height));
   padding: 1.5rem 0 1.25rem;
@@ -130,10 +136,14 @@
 
   .ga-list-panel {
     position: sticky;
-    top: calc(var(--nav-height) + 1rem);
-    height: calc(100vh - var(--nav-height) - 2rem);
+    top: 1rem;
+    height: calc(100vh - 2rem);
     display: flex;
     flex-direction: column;
+  }
+
+  .ga-work-panel {
+    min-height: calc(100vh - 2rem);
   }
 }
 
