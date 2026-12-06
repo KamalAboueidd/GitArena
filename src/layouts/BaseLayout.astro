@@ -58,7 +58,7 @@ const ogImageUrl = 'https://gitarena.kamaal.online/og-image.png';
     />
     <ClientRouter />
   </head>
-  <body>
+  <body class={Astro.url.pathname === '/' || Astro.url.pathname === '/index.html' ? 'is-home' : ''}>
     <Navbar showSidebarToggle={showSidebarToggle} hideSearch={hideSearch} hideNotesButton={hideNotesButton} />
     <div class="ga-main-slot">
       <slot />

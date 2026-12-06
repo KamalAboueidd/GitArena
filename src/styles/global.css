@@ -90,15 +90,18 @@ body {
   flex-direction: column;
   font-family: var(--font-body);
   background-color: var(--color-background);
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
   color: var(--color-foreground);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.is-home {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 8%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 h1, h2, h3, h4, h5, h6 {
