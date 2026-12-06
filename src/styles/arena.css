@@ -125,12 +125,13 @@
 @media (min-width: 980px) {
   .ga-grid {
     grid-template-columns: 310px minmax(0, 1fr);
+    align-items: stretch;
   }
 
   .ga-list-panel {
     position: sticky;
     top: calc(var(--nav-height) + 1rem);
-    min-height: calc(100vh - var(--nav-height) - 2rem);
+    height: calc(100vh - var(--nav-height) - 2rem);
     display: flex;
     flex-direction: column;
   }
@@ -260,7 +261,9 @@
 
 @media (min-width: 980px) {
   .ga-list-scroll {
-    max-height: 620px;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
   }
 }
 
