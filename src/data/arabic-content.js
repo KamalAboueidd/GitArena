@@ -177,22 +177,22 @@ export const ARABIC_CONTENT = {
     conceptAr:
       'تخيل إن main هو الطريق السريع الأساسي اللي عليه النسخة الشغالة من الموقع. لما تحب تضيف ميزة جديدة (مثلاً صفحة Login) أو تجرب فكرة، بدل ما تعدل على الطريق الرئيسي وتعرضه للعطل، بتفتح حارة جانبية مستقلة (Branch) تاخد نسخة من الكود وتشتغل فيها براحتك. لو غلطت، main سليم 100%! ولما تخلص وتختبر شغلك، بتدمجه (Merge) تاني في main وتمسح الحارة الجانبية. الميزة في Git إن الـ Branch خفيف جداً وبيتعمل في جزء من الثانية لأنه مجرد مؤشر (Pointer) بيشاور على آخر Commit.',
     practicalAr:
-      'استخدم git switch -c عشان تعمل Branch جديد وتتنقل ليه في خطوة واحدة، ولما تخلص ارجع لـ main واعمل git merge.',
+      'استخدم git switch -c <branch-name> (واستبدل <branch-name> باسم الميزة اللي بتشتغل عليها، زي feature-login) عشان تعمل Branch جديد وتتنقل ليه في خطوة واحدة، ولما تخلص ارجع لـ main واعمل git merge.',
     practicalStepsAr: [
-      'اعمل Branch جديد واتنقل ليه فوراً: git switch -c feature-login.',
+      'اعمل Branch جديد واتنقل ليه فوراً: git switch -c feature-login (حيث feature-login هو اسم الميزة أو البرانش، تقدر تغيره لأي اسم يناسب شغلك).',
       'اشتغل واعمل Commits عادي جوا البرانش الجديد.',
       'لما تخلص، ارجع للـ main بأمر git switch main.',
-      'ادمج شغلك في main بأمر git merge feature-login وامسح البرانش بأمر git branch -d.',
+      'ادمج شغلك في main بأمر git merge feature-login وامسح البرانش بأمر git branch -d feature-login.',
     ],
     commandDescriptionsAr: {
       'git branch': 'بيعرض كل الـ Branches الموجودة وبيعلم على البرانش الحالي.',
-      'git branch feature-login': 'بينشئ Branch جديد من غير ما ينقلك ليه.',
-      'git switch feature-login': 'بينقلك لـ Branch موجود بالفعل (الأمر الحديث).',
-      'git checkout feature-login': 'الأمر الكلاسيكي للتنقل بين الـ Branches (أو checkout -b للإنشاء).',
-      'git switch -c feature-login': 'بينشئ Branch جديد وينقلك ليه في أمر واحد.',
-      'git branch -m new-name': 'بيغير اسم البرانش الحالي.',
-      'git branch -d feature-login': 'بيمسح Branch بعد ما يكون اتدمج خلاص.',
-      'git merge feature-login': 'بيدمج تعديلات feature-login جوا البرانش الحالي.',
+      'git branch feature-login': 'بينشئ Branch جديد باسم feature-login (مثال لاسم الميزة) من غير ما ينقلك ليه.',
+      'git switch feature-login': 'بينقلك لـ Branch موجود بالفعل اسمه feature-login (الأمر الحديث).',
+      'git checkout feature-login': 'الأمر الكلاسيكي للتنقل لـ Branch اسمه feature-login (أو checkout -b للإنشاء).',
+      'git switch -c feature-login': 'بينشئ Branch جديد باسم feature-login (مثال لاسم الميزة) وينقلك ليه في أمر واحد.',
+      'git branch -m new-name': 'بيغير اسم البرانش الحالي للاسم الجديد new-name.',
+      'git branch -d feature-login': 'بيمسح Branch اسمه feature-login بعد ما يكون اتدمج خلاص.',
+      'git merge feature-login': 'بيدمج تعديلات برانش feature-login جوا البرانش الحالي.',
       'git cherry-pick <commit-id>': 'بينقل Commit واحد محدد من برانش تاني للبرانش الحالي.',
     },
     mistakesAr: [
