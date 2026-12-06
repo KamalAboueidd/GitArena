@@ -575,8 +575,6 @@ export default function GitArena({ challenges, levels }) {
                         <Send size={15} strokeWidth={2.5} />
                         <span>تحقق من الخطوة</span>
                       </button>
-
-                      {!showHint && activeStep.hintAr && (
                     </div>
                   </form>
 
@@ -677,7 +675,7 @@ export default function GitArena({ challenges, levels }) {
                   </div>
                 </div>
               ) : (
-                (activeStepIndex > 0 || isChallengeSolved) && (
+                (currentStepIndex > 0 || challengeProgress.solved) && (
                   <div className="pl-reset-btns" style={{ justifyContent: 'flex-end' }}>
                     <button
                       type="button"
