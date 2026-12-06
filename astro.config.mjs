@@ -18,6 +18,10 @@ export default defineConfig({
         },
       }),
   integrations: [react(), mdx()],
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   vite: isVercel
     ? {
         ssr: {

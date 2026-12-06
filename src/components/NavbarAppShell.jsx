@@ -102,8 +102,9 @@ export default function NavbarAppShell({
           document.body
         )}
 
-      {/* Clean Neo-Brutalist Mobile Bottom Navigation */}
-      <nav className="ga-mobile-bottom-nav" aria-label="Mobile Navigation">
+      {/* Clean Neo-Brutalist Mobile Bottom Navigation (only when signed in) */}
+      {auth?.authenticated && (
+        <nav className="ga-mobile-bottom-nav" aria-label="Mobile Navigation">
         <a
           href="/topics/introduction-to-git-and-github"
           className={`ga-mbn-item ${isTopics ? 'is-active' : ''}`}
@@ -131,7 +132,8 @@ export default function NavbarAppShell({
             </a>
           </>
         )}
-      </nav>
+        </nav>
+      )}
 
       <KeepNotesDrawer topics={topics} challenges={challenges} />
       <AuthModal />
