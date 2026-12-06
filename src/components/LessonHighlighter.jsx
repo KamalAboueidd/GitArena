@@ -24,7 +24,7 @@ function clearDomHighlights(container) {
   });
 }
 
-function highlightQuoteInContainer(container, quote, noteId) {
+function highlightQuoteInContainer(container, quote, noteId, hlColor = 'green') {
   const needle = quote.replace(/\s+/g, ' ').trim();
   if (!needle || needle.length < 3) return null;
 
@@ -60,6 +60,7 @@ function highlightQuoteInContainer(container, quote, noteId) {
         range.setEnd(textNode, idx + needle.length);
         const mark = document.createElement('mark');
         mark.className = 'ga-user-highlight';
+        mark.dataset.hlColor = hlColor;
         mark.dataset.hlQuote = needle;
         if (noteId) mark.dataset.hlId = noteId;
         mark.title = 'Highlighted Note — اضغط لعرض الملاحظات';
@@ -91,7 +92,8 @@ export default function LessonHighlighter({ slug }) {
     for (const note of notes) {
       const { isHighlight, quote } = parseHighlightNote(note);
       if (isHighlight && quote) {
-        const mark = highlightQuoteInContainer(container, quote, note.id);
+        const hlColor = note.color === 'yellow' || note.color === 'blue' || note.color === 'pink' ? note.color : 'green';
+        const mark = highlightQuoteInContainer(container, quote, note.id, hlColor);
         if (mark) createdMarks.push({ mark, quote });
       }
     }
@@ -191,13 +193,13 @@ export default function LessonHighlighter({ slug }) {
     };
   }, [slug]);
 
-  const handleHighlightOnly = () => {
+  const handleHighlightOnly = (hlColor = 'mint') => {
     if (!toolbar?.quote) return;
     const saved = createNote({
       topicSlug: slug,
       title: HIGHLIGHT_NOTE_TITLE,
       content: `«${toolbar.quote}»`,
-      color: 'mint',
+      color: hlColor,
     });
     if (saved) {
       window.getSelection()?.removeAllRanges();
@@ -253,10 +255,35 @@ export default function LessonHighlighter({ slug }) {
           role="toolbar"
           aria-label="Highlight or add private note"
         >
-          <button type="button" className="ga-hl-btn" onClick={handleHighlightOnly}>
+          <button type="button" className="ga-hl-btn" onClick={() => handleHighlightOnly('mint')}>
             <Highlighter size={14} strokeWidth={2.5} />
             <span>Highlight</span>
           </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '0 4px' }}>
+            {[
+              { id: 'mint', bg: '#bbf7d0', label: 'Green' },
+              { id: 'yellow', bg: '#fef08a', label: 'Yellow' },
+              { id: 'blue', bg: '#bfdbfe', label: 'Blue' },
+              { id: 'pink', bg: '#fbcfe8', label: 'Pink' },
+            ].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-label={`Highlight ${c.label}`}
+                title={`Highlight ${c.label}`}
+                onClick={() => handleHighlightOnly(c.id)}
+                style={{
+                  width: '15px',
+                  height: '15px',
+                  borderRadius: '999px',
+                  backgroundColor: c.bg,
+                  border: '1.5px solid #111',
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              />
+            ))}
+          </div>
           <span className="ga-hl-sep" aria-hidden="true" />
           <button type="button" className="ga-hl-btn" onClick={handleOpenPrivateNote}>
             <Lock size={14} strokeWidth={2.5} />

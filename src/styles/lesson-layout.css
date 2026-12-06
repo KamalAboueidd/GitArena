@@ -92,7 +92,21 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    scrollbar-color: #111111 transparent;
     z-index: 10;
+  }
+
+  .ls-aside::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .ls-aside::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .ls-aside::-webkit-scrollbar-thumb {
+    background-color: #111111;
+    border-radius: 999px;
   }
 
   .ls-backdrop {
@@ -1658,7 +1672,6 @@ mark.ga-user-highlight {
   color: #111111;
   padding: 0.05rem 0.18rem;
   border-radius: 2px;
-  border-bottom: 2px solid #16a34a;
   cursor: pointer;
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -1667,9 +1680,29 @@ mark.ga-user-highlight:hover {
   background-color: #86efac;
 }
 
+mark.ga-user-highlight[data-hl-color="yellow"] {
+  background-color: #fef08a;
+}
+mark.ga-user-highlight[data-hl-color="yellow"]:hover {
+  background-color: #fde047;
+}
+
+mark.ga-user-highlight[data-hl-color="blue"] {
+  background-color: #bfdbfe;
+}
+mark.ga-user-highlight[data-hl-color="blue"]:hover {
+  background-color: #93c5fd;
+}
+
+mark.ga-user-highlight[data-hl-color="pink"] {
+  background-color: #fbcfe8;
+}
+mark.ga-user-highlight[data-hl-color="pink"]:hover {
+  background-color: #f9a8d4;
+}
+
 mark.ga-user-highlight.is-jump-pulse {
   background-color: #fde047;
-  border-bottom-color: #ca8a04;
   box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
 }
 

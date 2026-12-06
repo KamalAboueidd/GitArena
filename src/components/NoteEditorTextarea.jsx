@@ -38,7 +38,7 @@ export default function NoteEditorTextarea({
     } else if (kind === 'italic') {
       replacement = `*${selected}*`;
     } else if (kind === 'highlight') {
-      replacement = `==${selected}==`;
+      replacement = selected;
     } else if (kind === 'code') {
       replacement = `\`${selected}\``;
     } else if (kind === 'command') {
