@@ -264,14 +264,4 @@ function bindSyncListeners() {
   window.addEventListener(PROGRESS_EVENT, () => scheduleBackgroundSync(true));
   window.addEventListener(PRACTICE_SYNC_EVENT, () => scheduleBackgroundSync(true));
   window.addEventListener(ARENA_SYNC_EVENT, () => scheduleBackgroundSync(true));
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && currentAuthState.authenticated) {
-      const now = Date.now();
-      if (now - lastFocusSyncAt > 8000) {
-        lastFocusSyncAt = now;
-        fetchFromCloud();
-      }
-    }
-  });
 }
