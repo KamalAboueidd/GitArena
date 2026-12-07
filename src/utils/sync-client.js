@@ -136,7 +136,6 @@ export async function syncWithCloud(syncMode = 'replace') {
       const res = await fetch('/api/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
         body: JSON.stringify(payload),
       });
 
