@@ -24,7 +24,7 @@ export const BONUS_LESSONS = {
     conceptAr:
       'بدل ما git merge يعمل Merge Commit إضافي يجمع البرانشين، git rebase بياخد الـ Commits بتاعتك اللي على الـ Feature Branch ويرصها من جديد فوق آخر Commit في main، فيخلي التاريخ كله خط مستقيم نضيف! وعندنا كمان Interactive Rebase (git rebase -i) اللي بيخليك تدمج أو تعيد ترتيب Commits محلية قبل ما ترفعها.',
     practicalAr:
-      'تحذير مهم: استخدم git rebase على البرانش الشخصي بتاعك قبل ما ترفعه بس! أوعى تعمل Rebase لبرانش مشترك (زي main) عشان بيعيد كتابة التاريخ وهيسبب تعارضات لفريقك.',
+      'شرح الخطوات الموجودة في الكود تحت واحدة واحدة:\n• git switch feature/login : بتتنقل للبرانش الشخصي بتاعك (feature/login).\n• git fetch origin : origin هو اسم الريبو البعيد على GitHub، والأمر ده بيجيبلك آخر تحديثات زمايلك من GitHub من غير ما يغير ملفاتك.\n• git rebase origin/main : بياخد شغلك اللي على feature/login ويرصه فوق آخر تحديث وصل على main في GitHub (origin/main).\n• git rebase -i HEAD~3 : HEAD هو آخر Commit أنت واقف عليه، و HEAD~3 معناها "آخر 3 Commits عملتهم". الـ -i بتفتحلك شاشة تعدل أو تدمج بيها آخر 3 Commits قبل ما ترفعهم.\n\nتحذير مهم: استخدم git rebase على البرانش الشخصي بتاعك قبل ما ترفعه بس! أوعى تعمل Rebase لبرانش مشترك (زي main) عشان بيعيد كتابة التاريخ وهيسبب تعارضات لفريقك.',
     comparison: {
       headers: ['Comparison', 'git merge', 'git rebase'],
       rows: [
