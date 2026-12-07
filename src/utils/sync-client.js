@@ -52,6 +52,8 @@ export function openAuthModal(reason = '') {
   window.dispatchEvent(new CustomEvent(AUTH_OPEN_EVENT, { detail: { reason } }));
 }
 
+let lastDispatchedProgressJson = '';
+
 function applyServerSnapshot(snapshot) {
   if (typeof window === 'undefined' || !snapshot) return;
   isApplyingSnapshot = true;
@@ -62,7 +64,12 @@ function applyServerSnapshot(snapshot) {
         detail: (getCloudStore().notes || []).filter((n) => n && !n.deleted),
       })
     );
-    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: getCloudStore().completedTopics }));
+    const nextProgress = getCloudStore().completedTopics;
+    const nextProgressJson = JSON.stringify(nextProgress || []);
+    if (nextProgressJson !== lastDispatchedProgressJson) {
+      lastDispatchedProgressJson = nextProgressJson;
+      window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: nextProgress }));
+    }
     window.dispatchEvent(
       new CustomEvent(PRACTICE_SYNC_EVENT, { detail: getCloudStore().practiceByLesson })
     );
