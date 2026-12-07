@@ -190,8 +190,28 @@ export function scheduleBackgroundSync(immediate = false) {
     return;
   }
   syncTimer = setTimeout(() => {
+    syncTimer = null;
     syncWithCloud('replace');
   }, 350);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (syncTimer && currentAuthState.authenticated) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+      try {
+        fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSyncPayload('replace')),
+          keepalive: true,
+        });
+      } catch {
+        // Ignore unload flush errors
+      }
+    }
+  });
 }
 
 export async function initAuthAndSync() {
