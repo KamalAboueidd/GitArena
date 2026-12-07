@@ -93,6 +93,11 @@ export function toggleTopicCompleted(slug) {
     ? store.completedTopics.filter((s) => s !== slug)
     : [...store.completedTopics, slug];
   store.completedTopics = next;
+  if (exists) {
+    if (!store.removedTopics.includes(slug)) store.removedTopics.push(slug);
+  } else {
+    store.removedTopics = (store.removedTopics || []).filter((s) => s !== slug);
+  }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
   }
@@ -106,6 +111,7 @@ export function markTopicCompleted(slug) {
   if (store.completedTopics.includes(slug)) return store.completedTopics;
   const next = [...store.completedTopics, slug];
   store.completedTopics = next;
+  store.removedTopics = (store.removedTopics || []).filter((s) => s !== slug);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
   }
@@ -118,6 +124,7 @@ export function unmarkTopicCompleted(slug) {
   if (!store.completedTopics.includes(slug)) return store.completedTopics;
   const next = store.completedTopics.filter((s) => s !== slug);
   store.completedTopics = next;
+  if (!store.removedTopics.includes(slug)) store.removedTopics.push(slug);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: next }));
   }

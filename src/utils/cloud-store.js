@@ -9,6 +9,7 @@ const state = {
   authenticated: false,
   initialLoaded: false,
   completedTopics: [],
+  removedTopics: [],
   practiceByLesson: {},
   arenaState: {
     version: 1,
@@ -37,6 +38,7 @@ export function resetCloudStore() {
   state.authenticated = false;
   state.initialLoaded = false;
   state.completedTopics = [];
+  state.removedTopics = [];
   state.practiceByLesson = {};
   state.arenaState = { version: 1, activeId: null, challenges: {} };
   state.notes = [];

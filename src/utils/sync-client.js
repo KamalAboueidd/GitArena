@@ -52,28 +52,43 @@ export function openAuthModal(reason = '') {
   window.dispatchEvent(new CustomEvent(AUTH_OPEN_EVENT, { detail: { reason } }));
 }
 
+let lastDispatchedNotesJson = '';
 let lastDispatchedProgressJson = '';
+let lastDispatchedPracticeJson = '';
+let lastDispatchedArenaJson = '';
 
 function applyServerSnapshot(snapshot) {
   if (typeof window === 'undefined' || !snapshot) return;
   isApplyingSnapshot = true;
   try {
     hydrateCloudStore(snapshot);
-    window.dispatchEvent(
-      new CustomEvent(NOTES_EVENT, {
-        detail: (getCloudStore().notes || []).filter((n) => n && !n.deleted),
-      })
-    );
-    const nextProgress = getCloudStore().completedTopics;
-    const nextProgressJson = JSON.stringify(nextProgress || []);
+    const activeNotes = (getCloudStore().notes || []).filter((n) => n && !n.deleted);
+    const nextNotesJson = JSON.stringify(activeNotes);
+    if (nextNotesJson !== lastDispatchedNotesJson) {
+      lastDispatchedNotesJson = nextNotesJson;
+      window.dispatchEvent(new CustomEvent(NOTES_EVENT, { detail: activeNotes }));
+    }
+
+    const nextProgress = getCloudStore().completedTopics || [];
+    const nextProgressJson = JSON.stringify(nextProgress);
     if (nextProgressJson !== lastDispatchedProgressJson) {
       lastDispatchedProgressJson = nextProgressJson;
       window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: nextProgress }));
     }
-    window.dispatchEvent(
-      new CustomEvent(PRACTICE_SYNC_EVENT, { detail: getCloudStore().practiceByLesson })
-    );
-    window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: getCloudStore().arenaState }));
+
+    const nextPractice = getCloudStore().practiceByLesson || {};
+    const nextPracticeJson = JSON.stringify(nextPractice);
+    if (nextPracticeJson !== lastDispatchedPracticeJson) {
+      lastDispatchedPracticeJson = nextPracticeJson;
+      window.dispatchEvent(new CustomEvent(PRACTICE_SYNC_EVENT, { detail: nextPractice }));
+    }
+
+    const nextArena = getCloudStore().arenaState;
+    const nextArenaJson = JSON.stringify(nextArena);
+    if (nextArenaJson !== lastDispatchedArenaJson) {
+      lastDispatchedArenaJson = nextArenaJson;
+      window.dispatchEvent(new CustomEvent(ARENA_SYNC_EVENT, { detail: nextArena }));
+    }
   } finally {
     isApplyingSnapshot = false;
   }
@@ -131,11 +146,13 @@ export async function syncWithCloud(syncMode = 'replace') {
     const startSeq = localMutationSeq;
     setAuthState({ syncing: true });
     try {
+      const removedTopics = [...(getCloudStore().removedTopics || [])];
       const payload = {
         syncMode,
         explicitArenaReset: true,
         notes: loadAllNotesIncludingDeleted(),
         completedTopics: getCompletedSlugs(),
+        removedTopics,
         practiceByLesson: loadAllPracticeData().byLesson || {},
         arenaState: loadArenaState(),
       };
@@ -157,10 +174,16 @@ export async function syncWithCloud(syncMode = 'replace') {
 
       const data = await res.json();
       if (data?.ok) {
+        if (removedTopics.length > 0) {
+          const syncedSet = new Set(removedTopics);
+          getCloudStore().removedTopics = (getCloudStore().removedTopics || []).filter(
+            (s) => !syncedSet.has(s)
+          );
+        }
         if (localMutationSeq === startSeq) {
           applyServerSnapshot(data);
         } else {
-          setTimeout(() => syncWithCloud('replace'), 80);
+          scheduleBackgroundSync(true);
         }
         setAuthState({
           checked: true,
@@ -191,14 +214,14 @@ export function scheduleBackgroundSync(immediate = false) {
   localMutationSeq += 1;
   if (!currentAuthState.authenticated) return;
   if (syncTimer) clearTimeout(syncTimer);
-  if (immediate) {
-    syncWithCloud('replace');
-    return;
-  }
-  syncTimer = setTimeout(() => {
-    syncTimer = null;
-    syncWithCloud('replace');
-  }, 350);
+  // Coalesce back-to-back synchronous events (e.g. practice + progress) into a single request
+  syncTimer = setTimeout(
+    () => {
+      syncTimer = null;
+      syncWithCloud('replace');
+    },
+    immediate ? 120 : 350
+  );
 }
 
 if (typeof window !== 'undefined') {

@@ -88,7 +88,6 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
 
   const handleSelectIndex = (idx) => {
     setActiveIndex(idx);
-    persistState(idx, answers);
   };
 
   const handleConfirmReset = () => {
