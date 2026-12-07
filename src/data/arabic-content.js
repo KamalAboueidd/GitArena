@@ -221,11 +221,11 @@ export const ARABIC_CONTENT = {
       'احفظ الملف، وبعدين بلّغ Git إنك حليت المشكلة بأمر git add . ثم اقفل الدمج بأمر git commit -m "Resolve merge conflict".',
     ],
     commandDescriptionsAr: {
-      'git merge branch-name': 'بيدمج البرانش المحدد (مثل feature-login) جوا البرانش اللي أنت واقف عليه حالياً.',
-      'git status': 'بيوضحلك حالة الدمج وأسماء الملفات اللي لسه فيها تعارض (both modified).',
-      'git add .': 'بيبلغ Git إنك خلاص صلحت الملفات وحليت التعارض.',
-      'git commit -m "Resolve merge conflict"': 'بيقفل عملية الدمج ويسجلها في تاريخ المشروع.',
-      'git rebase main': 'بيرص الـ Commits بتاعتك فوق آخر تحديث في main في خط مستقيم (بديل أنضف للـ Merge).',
+      'git merge branch-name': 'بيدمج البرانش اللي اسمه branch-name (مثلاً feature-login) جوا البرانش اللي أنت واقف عليه دلوقتي.',
+      'git status': 'بيوريك حالة الدمج دلوقتي، ولو فيه تعارض بيكتبلك اسم الملف وجنبه both modified.',
+      'git add .': 'بعد ما تمسح علامات التعارض وتظبط الملف، الأمر ده بيقول لـ Git: "أنا خلاص صلحت الملف ده".',
+      'git commit -m "Resolve merge conflict"': 'بيقفل عملية الدمج بشكل رسمي ويسجلها في تاريخ المشروع.',
+      'git rebase main': 'تخيل إنك بدل ما تدمج شغلك في main وتعمل نقطة دمج، بتشيل الـ Commits بتاعتك وتحطها فوق آخر تحديث في main في خط واحد نضيف ومستقيم (معلومة إضافية للمستوى المتوسط).',
     },
     mistakesAr: [
       {
