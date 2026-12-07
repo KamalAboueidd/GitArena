@@ -41,6 +41,7 @@ import OpinionsSection from '../components/OpinionsSection';
             أوامر سريعة
           </a>
           <a
+            id="hero-start-cta"
             href="/topics/introduction-to-git-and-github"
             class="brutal-btn brutal-btn-primary hero-cta-main rtl-text"
           >
@@ -58,6 +59,62 @@ import OpinionsSection from '../components/OpinionsSection';
     {/* <OpinionsSection client:load /> */}
   </main>
 </BaseLayout>
+
+<script>
+  import { ALL_TOPICS } from '../data/topics';
+  import { getCloudStore } from '../utils/cloud-store';
+  import { AUTH_EVENT, PRACTICE_SYNC_EVENT } from '../utils/sync-client';
+  import { PROGRESS_EVENT } from '../utils/progress';
+
+  function updateHeroContinueCta() {
+    const cta = document.getElementById('hero-start-cta');
+    if (!cta) return;
+
+    const store = getCloudStore();
+    const completed = Array.isArray(store.completedTopics) ? store.completedTopics : [];
+    const practiceByLesson = store.practiceByLesson || {};
+    const validSlugs = new Set(ALL_TOPICS.map((t) => t.slug));
+
+    const practicedUncompleted = Object.entries(practiceByLesson)
+      .filter(
+        ([slug, data]) =>
+          validSlugs.has(slug) &&
+          !completed.includes(slug) &&
+          data &&
+          Object.keys(data.answers || {}).length > 0
+      )
+      .sort((a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0));
+
+    const hasProgress =
+      Boolean(store.authenticated) &&
+      (completed.length > 0 || practicedUncompleted.length > 0);
+
+    if (!hasProgress) {
+      cta.textContent = 'يلا نبدأ →';
+      cta.setAttribute('href', '/topics/introduction-to-git-and-github');
+      return;
+    }
+
+    let nextHref = '/topics/introduction-to-git-and-github';
+    if (practicedUncompleted.length > 0) {
+      nextHref = `/topics/${practicedUncompleted[0][0]}`;
+    } else {
+      const nextUncompleted = ALL_TOPICS.find((t) => !completed.includes(t.slug));
+      nextHref = nextUncompleted ? `/topics/${nextUncompleted.slug}` : '/certificate';
+    }
+
+    cta.textContent = 'يلا نكمل →';
+    cta.setAttribute('href', nextHref);
+  }
+
+  if (typeof window !== 'undefined') {
+    document.addEventListener('astro:page-load', updateHeroContinueCta);
+    window.addEventListener(AUTH_EVENT, updateHeroContinueCta);
+    window.addEventListener(PROGRESS_EVENT, updateHeroContinueCta);
+    window.addEventListener(PRACTICE_SYNC_EVENT, updateHeroContinueCta);
+    updateHeroContinueCta();
+  }
+</script>
 
 <style>
   .home-page {
