@@ -65,16 +65,6 @@ export default function CommandInput({
               <span>تحقق من الإجابة</span>
             </button>
           )}
-          {canShowHint && (
-            <button
-              type="button"
-              onClick={onToggleHint}
-              className="brutal-btn pl-helper-btn rtl-text"
-            >
-              <HelpCircle size={14} strokeWidth={2.5} />
-              <span>{showHint ? 'إخفاء التلميح' : 'تلميح'}</span>
-            </button>
-          )}
           {(isSolved || value) && (
             <button
               type="button"
