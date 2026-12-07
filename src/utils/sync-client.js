@@ -197,19 +197,10 @@ export function scheduleBackgroundSync(immediate = false) {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {
-    if (syncTimer && currentAuthState.authenticated) {
+    if (syncTimer && currentAuthState.authenticated && getCloudStore().initialLoaded) {
       clearTimeout(syncTimer);
       syncTimer = null;
-      try {
-        fetch('/api/sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildSyncPayload('replace')),
-          keepalive: true,
-        });
-      } catch {
-        // Ignore unload flush errors
-      }
+      syncWithCloud('replace');
     }
   });
 }
