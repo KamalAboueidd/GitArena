@@ -19,6 +19,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import AvatarCropModal from './AvatarCropModal';
+import ProfileRoadmap from './ProfileRoadmap';
 import { ARENA_CHALLENGES, ARENA_LEVELS, getArenaRank } from '../data/arena-challenges';
 import { loadArenaState } from '../utils/arena-storage';
 import { loadNotes, NOTES_EVENT } from '../utils/notes-storage';
@@ -563,50 +564,12 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
             )}
           </section>
 
-          {/* 4. Course Topics & Lesson Quiz Scores */}
-          <section className="brutal-card pf-section-card">
-            <div className="pf-section-head">
-              <div>
-                <h2>Git &amp; GitHub Course Roadmap</h2>
-                <p>Studied lessons and Git Labs quiz scores.</p>
-              </div>
-            </div>
-
-            <div className="pf-topics-grid">
-              {topics.map((topic) => {
-                const isStudied = completedSlugs.includes(topic.slug);
-                const lessonData = practiceByLesson[topic.slug];
-                const answers = Object.values(lessonData?.answers || {});
-                const correct = answers.filter((a) => a && a.isCorrect).length;
-                const totalAttempted = answers.length;
-
-                return (
-                  <a
-                    key={topic.slug}
-                    href={`/topics/${topic.slug}`}
-                    className={`pf-topic-row ${isStudied ? 'is-studied' : ''}`}
-                  >
-                    <div className="pf-topic-left">
-                      <span className="pf-topic-num">{String(topic.number).padStart(2, '0')}</span>
-                      <span className="pf-topic-title">{topic.title}</span>
-                    </div>
-
-                    <div className="pf-topic-badges">
-                      {totalAttempted > 0 && <span className="pf-score-badge">{correct}/8</span>}
-                      {isStudied ? (
-                        <span className="pf-status-badge is-done">
-                          <CheckCircle2 size={13} strokeWidth={2.6} />
-                          <span>Studied</span>
-                        </span>
-                      ) : (
-                        <span className="pf-status-badge">Pending</span>
-                      )}
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-          </section>
+          {/* 4. Winding Serpentine Course Roadmap */}
+          <ProfileRoadmap
+            topics={topics}
+            completedSlugs={completedSlugs}
+            practiceByLesson={practiceByLesson}
+          />
         </>
       )}
 

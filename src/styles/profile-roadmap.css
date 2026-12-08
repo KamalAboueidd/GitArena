@@ -1,0 +1,455 @@
+/* ==========================================================================
+   GitArena — Winding Serpentine Course Roadmap & Mascot Styles
+   ========================================================================== */
+
+.rm-section {
+  overflow: visible;
+}
+
+.rm-head {
+  align-items: center;
+  gap: 1rem;
+}
+
+.rm-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rm-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  background-color: #ffd60a;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.rm-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Trail Container */
+.rm-trail {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  position: relative;
+}
+
+/* Mascot Styling & Bounce */
+.rm-mascot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 6;
+}
+
+.rm-speech {
+  margin-bottom: 0.15rem;
+  padding: 0.18rem 0.55rem;
+  background-color: #ffd60a;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.rm-mascot-bob {
+  animation: rm-mascot-bob 1.9s ease-in-out infinite;
+  line-height: 0;
+}
+
+.rm-bear-svg {
+  display: block;
+  filter: drop-shadow(0 3px 0 rgba(17, 17, 17, 0.18));
+}
+
+.rm-mascot-shadow {
+  width: 38px;
+  height: 7px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.22);
+  animation: rm-shadow-pulse 1.9s ease-in-out infinite;
+}
+
+@keyframes rm-mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes rm-shadow-pulse {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: scaleX(0.78);
+    opacity: 0.14;
+  }
+}
+
+@keyframes rm-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.55), 3px 3px 0px #111111;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 90, 54, 0), 3px 3px 0px #111111;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 54, 0), 3px 3px 0px #111111;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-mascot-bob,
+  .rm-mascot-shadow,
+  .rm-node.is-current .rm-marker {
+    animation: none !important;
+  }
+}
+
+/* Marker Circle */
+.rm-marker {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 2.5px solid #111111;
+  background-color: #fffdf8;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 3px 3px 0px #111111;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 3;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.rm-node.is-done .rm-marker {
+  background-color: #22c55e;
+  color: #ffffff;
+}
+
+.rm-node.is-cert .rm-marker {
+  background-color: #ffd60a;
+  color: #111111;
+}
+
+.rm-node.is-current .rm-marker {
+  background-color: #ff5a36;
+  color: #ffffff;
+  animation: rm-pulse-ring 2s infinite;
+}
+
+/* Lesson Card */
+.rm-card {
+  width: 100%;
+  background-color: #fffdf8;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  padding: 0.6rem 0.72rem;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.rm-node.is-done .rm-card {
+  background-color: #ecfdf5;
+}
+
+.rm-node.is-cert .rm-card {
+  background-color: #fffbeb;
+  border-color: #111111;
+  box-shadow: 3px 3px 0px #ffd60a, 3px 3px 0px #111111;
+}
+
+.rm-node.is-cert.is-done .rm-card {
+  background-color: #fef9c3;
+  box-shadow: 4px 4px 0px #111111;
+}
+
+.rm-node.is-current .rm-card {
+  background-color: #fff4ed;
+  border-color: #111111;
+  box-shadow: 4px 4px 0px #ff5a36;
+}
+
+.rm-node:hover .rm-card {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px #111111;
+}
+
+.rm-node:hover .rm-marker {
+  transform: scale(1.07);
+}
+
+.rm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.rm-card-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #555555;
+}
+
+.rm-node.is-current .rm-card-num {
+  color: #c2410c;
+}
+
+.rm-node.is-done .rm-card-num {
+  color: #15803d;
+}
+
+.rm-node.is-cert .rm-card-num {
+  color: #b45309;
+}
+
+.rm-score-pill {
+  padding: 0.08rem 0.4rem;
+  border-radius: 4px;
+  border: 1.5px solid #111111;
+  background-color: #ffd60a;
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.rm-score-pill.is-pass {
+  background-color: #bbf7d0;
+}
+
+.rm-card-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   DESKTOP (>= 960px): Serpentine 6x4 Winding Road with U-Turns
+   ========================================================================== */
+@media (min-width: 960px) {
+  .rm-trail {
+    padding: 0.5rem 2.25rem 0.5rem 1.25rem;
+    gap: 1.2rem;
+  }
+
+  .rm-row-wrap {
+    position: relative;
+    padding-top: 5.5rem;
+  }
+
+  .rm-row-road {
+    position: absolute;
+    top: calc(5.5rem + 15px);
+    left: 12.5%;
+    right: 12.5%;
+    height: 12px;
+    background-color: #e7e2d8;
+    border: 2px solid #111111;
+    border-radius: 999px;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .rm-row-road::after {
+    content: '';
+    position: absolute;
+    inset: 4px 6px;
+    border-top: 2px dashed rgba(17, 17, 17, 0.25);
+    pointer-events: none;
+  }
+
+  .rm-row-road-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background-color: #22c55e;
+    transition: width 0.3s ease;
+  }
+
+  .rm-row-road-fill.is-rtl {
+    left: auto;
+    right: 0;
+  }
+
+  /* U-Turn Curved Connector to Next Row */
+  .rm-uturn {
+    position: absolute;
+    top: calc(5.5rem + 20px);
+    bottom: calc(-5.5rem - 20px - 1.2rem);
+    width: 46px;
+    border: 3px solid #111111;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .rm-uturn.is-right {
+    right: calc(12.5% - 46px);
+    border-left: none;
+    border-radius: 0 34px 34px 0;
+  }
+
+  .rm-uturn.is-left {
+    left: calc(12.5% - 46px);
+    border-right: none;
+    border-radius: 34px 0 0 34px;
+  }
+
+  .rm-uturn.is-done {
+    border-color: #16a34a;
+    border-width: 4px;
+  }
+
+  .rm-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.9rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .rm-row.is-rtl {
+    flex-direction: row-reverse;
+  }
+
+  .rm-row.rm-row-single .rm-node-slot {
+    flex: 0 0 calc((100% - 2.7rem) / 4);
+  }
+
+  .rm-node-slot {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .rm-mascot-anchor {
+    position: absolute;
+    top: -5.45rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+  }
+
+  .rm-node {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: inherit;
+  }
+}
+
+/* ==========================================================================
+   TABLET & MOBILE (< 960px): Clean Vertical Sequential Road
+   ========================================================================== */
+@media (max-width: 959px) {
+  .rm-trail {
+    gap: 0.85rem;
+    padding-left: 0.25rem;
+  }
+
+  .rm-trail::before {
+    content: '';
+    position: absolute;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    left: 22px;
+    width: 6px;
+    background-color: #e7e2d8;
+    border: 1.5px solid #111111;
+    border-radius: 999px;
+    z-index: 1;
+  }
+
+  .rm-row-road,
+  .rm-uturn {
+    display: none;
+  }
+
+  .rm-row-wrap {
+    position: relative;
+  }
+
+  .rm-row,
+  .rm-row.is-rtl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .rm-node-slot {
+    position: relative;
+    z-index: 2;
+  }
+
+  .rm-node-slot.is-current {
+    padding-top: 0.25rem;
+  }
+
+  .rm-mascot-anchor {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 3.35rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .rm-bear-svg {
+    width: 56px;
+    height: 61px;
+  }
+
+  .rm-node {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+  }
+}
