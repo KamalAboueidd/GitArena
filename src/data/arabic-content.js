@@ -139,34 +139,39 @@ export const ARABIC_CONTENT = {
   },
   'working-with-github-repositories': {
     introAr:
-      'اتعلم إزاي تنزل أي مشروع من GitHub لجهازك بـ git clone، وإزاي ترفع وتنزل التعديلات بـ push و pull و fetch.',
+      'هنا هتتعلم إزاي تتعامل مع أي مشروع موجود على GitHub: تنزله لأول مرة على جهازك بـ git clone، وتتابع تحديثات فريقك بـ fetch و pull، وترفع شغلك بـ push بخطوات واضحة للمبتدئين.',
     whyUseAr:
-      'عشان تقدر تشتغل على مشاريعك من أي جهاز، أو تنزل مشاريع Open Source وتشارك في تطويرها مع فريق.',
+      'عشان Git لوحده على جهازك، لكن الشغل الحقيقي بيحصل على GitHub! لما تربط جهازك بـ GitHub، تقدر تفتح مشروعك من أي لابتوب، وتحمي كودك لو الهارد اتحرق، وتشتغل مع فريقك في نفس المشروع.',
     conceptAr:
-      'الـ Clone بينزل نسخة كاملة من الريبو اللي على GitHub لجهازك لأول مرة. بعد كده: git push بيرفع الـ Commits بتاعتك لـ GitHub، و git fetch بيشيك لو فيه جديد من غير ما يعدل ملفاتك، و git pull بينزل الجديد ويدمجه مع شغلك.',
+      'احكيها كأنها قصة بسيطة:\nعندك نسخة من المشروع مرفوعة على السحابة (GitHub)، وأنت قاعد قدام جهازك عايز تشتغل عليها.\n\n١) git clone <url> (تنزيل لأول مرة):\nلو المشروع ده مش على جهازك أصلاً، بتنسخ رابطه من زرار Code الأخضر على GitHub وتعمله Clone. Git بينزلك المشروع كله (الملفات + تاريخ الـ Commits كلها) جوا فولدر جديد باسم المشروع.\n\n٢) الفرق بين git fetch و git pull:\n• git fetch: عامل زي ما تبص من الشباك وتشوف زمايلك رفعوا إيه جديد على GitHub — بيجيبلك أخبار التحديثات بس من غير ما يغير أي حرف في ملفاتك.\n• git pull: بينزل التحديثات الجديدة ويدمجها فوراً في ملفاتك الحالية (يعني git pull = git fetch + git merge).\n\n٣) git push origin main (رفع شغلك):\nبعد ما تعدل ملفاتك وتعمل git add ثم git commit محلياً، الـ Commit ده لسه على جهازك بس! لما تكتب git push، بتبعته لـ GitHub عشان الكل يشوفه.',
     practicalAr:
-      'انسخ رابط الريبو من زرار Code على GitHub (HTTPS أو SSH)، وشغل git clone في الـ Terminal، ومتنساش تدخل جوا الفولدر بأمر cd.',
+      'انسخ رابط الريبو من زرار Code على GitHub (HTTPS أو SSH)، شغل git clone في الـ Terminal، ومتنساش خطوة cd اسم_الفولدر عشان تدخل جواه قبل ما تبدأ تكتب أي أمر تاني.',
     practicalStepsAr: [
-      'انسخ رابط الريبو من GitHub وشغل git clone <url>.',
-      'ادخل جوا الفولدر الجديد بأمر cd repo-name.',
-      'قبل ما تبدأ شغل، اسحب آخر تحديثات بـ git pull origin main.',
-      'بعد ما تخلص تعديلاتك وتعمل Commit، ارفعها بـ git push origin main.',
+      'افتح صفحة الريبو على GitHub، اضغط على زرار Code الأخضر وانسخ الرابط، وبعدين اكتب git clone <url>.',
+      'أمر clone عمل فولدر جديد! ادخل جواه فوراً بأمر cd repo-name (بدّل repo-name باسم المشروع).',
+      'قبل ما تبدأ تعدل في أي ملف، اسحب آخر تحديثات زمايلك بأمر git pull origin main.',
+      'بعد ما تخلص تعديل وتعمل git add . ثم git commit -m "رسالة واضحة"، ارفع شغلك بـ git push origin main.',
     ],
     commandDescriptionsAr: {
-      'git clone <repository-url>': 'بينزل الريبو كامل من GitHub في فولدر جديد على جهازك.',
-      'git push origin main': 'بيرفع الـ Commits المحلية لفرع main على GitHub.',
-      'git pull origin main': 'بينزل أحدث تعديلات من GitHub ويدمجها في جهازك.',
-      'git fetch': 'بيجيب أخبار التحديثات من GitHub من غير ما يلمس ملفاتك.',
+      'git clone <repository-url>': 'بينزل المشروع كامل بكل تاريخه من GitHub جوا فولدر جديد على جهازك لأول مرة.',
+      'git push origin main': 'بيرفع الـ Commits اللي عملتها محلياً لفرع main على السيرفر المسمى origin (GitHub).',
+      'git pull origin main': 'بينزل آخر تعديلات من فرع main على GitHub ويدمجها فوراً جوا فرعك الحالي.',
+      'git fetch': 'بيشيك هل فيه تعديلات جديدة على GitHub وينزل معلوماتها من غير ما يعدل ملفاتك.',
     },
     mistakesAr: [
       {
         title: 'نسيان الدخول جوا الفولدر بعد git clone',
         description:
-          'أمر clone بيعمل فولدر جديد باسم المشروع. لازم تكتب cd اسم_الفولدر قبل ما تشغل أي أمر Git تاني.',
+          'أكتر غلطة بتقابل المبتدئين! أمر git clone بيعمل فولدر جديد على جهازك، ولو كتبت git status بره الفولدر هيقولك "not a git repository". لازم تكتب cd اسم_الفولدر الأول.',
+      },
+      {
+        title: 'الافتراض إن git commit بيرفع الكود على GitHub لوحده',
+        description:
+          'أمر git commit بيحفظ الشغل على جهازك أنت بس. لازم تعمل git push بعدها عشان الكود يوصل لـ GitHub.',
       },
     ],
     proTipAr:
-      'اعمل git pull origin main قبل ما تبدأ تكتب كود كل يوم، عشان تتأكد إنك شغال على أحدث نسخة من المشروع.',
+      'خليها عادة ثابتة: أول ما تفتح جهازك الصبح قبل ما تكتب سطر كود واحد، اكتب git pull origin main عشان ما تشتغلش على نسخة قديمة وتقع في Merge Conflicts.',
   },
   'git-branches': {
     whyTitleAr: 'ليه بنعمل Branches بدل ما نعدل في الأساسي؟',
@@ -244,331 +249,390 @@ export const ARABIC_CONTENT = {
   },
   'working-with-remote-repositories': {
     introAr:
-      'اتعلم تدير روابط الـ Remote زي origin، وتغير الرابط من HTTPS لـ SSH، وتحدث مشروعك بأمان.',
+      'إيه أصلاً كلمة Remote وإيه origin اللي بنكتبها في كل أمر؟ في الدرس ده هتفهم ببساطة إزاي جهازك بيتعرف على رابط GitHub، وإزاي تربط أو تعدل أو تفصل الرابط ده من غير ما تبوظ كودك.',
     whyUseAr:
-      'عشان ساعات بتحتاج تربط مشروعك بريبو جديد، أو تغير رابط GitHub من HTTPS لـ SSH من غير ما تعيد المشروع من الأول.',
+      'عشان في الحقيقة رابط GitHub طويل ومعقد زي https://github.com/user/project.git، ومش معقول تكتبه بإيدك كل مرة تعمل Push أو Pull! فـ Git بيخليك تحفظ الرابط ده جوا اسم مختصر زي origin، وتقدر تغيره لو غيرت اسم الريبو أو حولت من HTTPS لـ SSH من غير ما تبدأ من الصفر.',
     conceptAr:
-      'الـ Remote هو مجرد اسم مختصر لرابط الريبو على GitHub، والاسم الافتراضي دايماً هو origin. تقدر تشوف الروابط أو تعدلها أو تمسحها في أي وقت من غير ما تأثر على ملفاتك المحلية.',
+      'تخيل الـ Remote كأنه "جهة اتصال" مسجلة على موبايلك:\nبدل ما تحفظ رقم تليفون صاحبك كل مرة، بتسجل الرقم باسم "أحمد". نفس الفكرة في Git بالظبط!\n• الـ Remote هو عبارة عن الاسم المستعار اللي جواه عنوان الريبو على الإنترنت (GitHub).\n• لما تعمل git clone، Git تلقائياً بيسجل رابط GitHub الأصلي تحت اسم افتراضي اسمه origin (يعني "المصدر").\n• ولو بدأت مشروع محلي من الصفر بأمر git init، مبيكونش فيه أي Remote متسجل، فأنت اللي بتربطه بإيدك بأمر git remote add origin <url>.\n• تقدر تغير الرابط أو تشوفه أو تمسحه في أي وقت، وده مش بيمسح ولا بيغير سطر واحد من ملفات مشروعك — هو بس بيغير "عنوان السحابة" اللي Git بيبعتله الكود.',
     practicalAr:
-      'استخدم git remote -v للمراجعة، و git remote set-url لو عايز تغير الرابط، و git fetch لو عايز تشوف التحديثات قبل ما تدمجها.',
+      'دايماً ابدأ بأمر git remote -v عشان تشوف المشروع مربوط بأي رابط، ولو احتجت تعدله (مثلاً من HTTPS لـ SSH) استخدم git remote set-url origin <new-url> بدل ما تمسح المشروع وتنزله تاني.',
     practicalStepsAr: [
-      'تأكد من الروابط المتوصلة بأمر git remote -v.',
-      'لتغيير الرابط استخدم git remote set-url origin <new-url>.',
-      'اسحب التحديثات بأمر git pull origin main أو شيك عليها الأول بـ git fetch origin.',
+      'شغّل git remote -v (حرف -v اختصار verbose يعني بالتفصيل) عشان تشوف اسم الـ Remote والرابط المتوصل بيه للرفع (push) والسحب (fetch).',
+      'لو لسه بادئ مشروع جديد بأمر git init وعايز تربطه بريبو فاضي على GitHub، اكتب: git remote add origin <url>.',
+      'لو الرابط اتغير أو حولت من HTTPS لـ SSH، عدل الرابط في مكانه بأمر: git remote set-url origin <new-url>.',
+      'لو أول مرة ترفع فرع، اكتب git push -u origin main (علامة -u بتحفظ الربط بين فرعك المحلي وorigin/main)، وبعدها اكتب git push بس!',
     ],
     commandDescriptionsAr: {
-      'git remote -v': 'بيعرض أسماء وروابط الـ Remotes المتصلة بالمشروع.',
-      'git remote add origin <url>': 'بيربط الريبو المحلي برابط GitHub جديد.',
-      'git remote set-url origin <url>': 'بيعدل رابط origin الحالي (ممتاز للتحويل لـ SSH).',
-      'git remote remove origin': 'بيفصل رابط origin من المشروع المحلي.',
-      'git fetch origin': 'بينزل معلومات التحديثات الجديدة من غير دمج.',
-      'git pull origin main': 'بينزل التحديثات ويدمجها في فرع main.',
-      'git push origin main': 'بيرفع التعديلات المحلية لفرع main على GitHub.',
+      'git remote -v': 'بيعرض قائمة بكل الـ Remotes المتصلة وروابطها الكاملة (سواء للرفع أو السحب).',
+      'git remote add origin <url>': 'بيربط مشروعك المحلي لأول مرة برابط GitHub جديد ويسميه origin.',
+      'git remote set-url origin <url>': 'بيبدل رابط origin القديم برابط جديد (ممتاز عند التحويل من HTTPS لـ SSH أو تغيير اسم الريبو).',
+      'git remote remove origin': 'بيفصل ربط origin عن مشروعك المحلي (ملفاتك والكوميتات بتفضل سليمة على جهازك).',
+      'git fetch origin': 'بيسأل GitHub: "إيه الجديد عندك؟" وينزل أخبار التحديثات من غير ما يغير ملفاتك.',
+      'git pull origin main': 'بينزل أحدث التحديثات من فرع main على origin ويدمجها فوراً في ملفاتك.',
+      'git push origin main': 'بيرفع الـ Commits المحلية لفرع main على السيرفر المسمى origin.',
     },
     mistakesAr: [
       {
-        title: 'كتابة git remote add origin مرتين',
+        title: 'كتابة git remote add origin مرتين فيظهر "remote origin already exists"',
         description:
-          'لو ظهرلك "remote origin already exists"، استخدم git remote set-url origin بدل add.',
+          'أمر add معناه إضافة اسم جديد لأول مرة. لو الاسم origin موجود بالفعل وعايز تغير الرابط، استخدم git remote set-url origin <new-url>.',
+      },
+      {
+        title: 'الخوف من أمر git remote remove origin',
+        description:
+          'الأمر ده مش بيمسح الريبو من على GitHub ولا بيمسح ملفاتك من الجهاز؛ هو بس بيمسح الاختصار المسجل محلياً.',
       },
     ],
     proTipAr:
-      'في أول مرة ترفع فيها برانش، اكتب git push -u origin main؛ حرف -u اختصار لـ --set-upstream (بيحفظ الربط بين الفرع المحلي والفرع على GitHub)، فبعد كده تقدر تكتب git push و git pull بس من غير باقي الأمر.',
+      'في أول مرة ترفع فيها أي Branch جديد، اكتب git push -u origin <branch-name>؛ حرف -u اختصار لـ --set-upstream، وده بيعرّف Git إن الفرع المحلي مربوط بالفرع ده على GitHub، فبعدها تقدر تكتب git push و git pull بس من غير ما تكمل الجملة!',
   },
   'github-collaboration-and-forking': {
     introAr:
-      'إزاي تشتغل مع فريق أو تساهم في مشاريع Open Source على GitHub باستخدام Fork و Upstream ودعوة الـ Collaborators.',
+      'نفترض لقيت مشروع مشهور على GitHub (Open Source) وحابب تصلح فيه خطأ أو تضيف ميزة، أو شغال مع فريق. إزاي تعدل في مشروع مش بتاعك ومالكش صلاحية ترفع عليه مباشرة؟ هنا بيجي دور الـ Fork والـ Upstream!',
     whyUseAr:
-      'لأن في مشاريع الـ Open Source مش معاك صلاحية ترفع مباشرة على ريبو غيرك؛ فبتاخد نسخة (Fork) في حسابك، تعدل براحتك، وبعدين تبعت Pull Request.',
+      'لأن أصحاب المشاريع المفتوحة ما يقدروش يدوا صلاحية تعديل مباشرة لأي شخص في العالم على كودهم، وإلا الكود هيبوظ! الحل العبقري في GitHub إنك تاخد نسخة مستقلة في حسابك (Fork)، تعدل براحتك، وبعدين تبعتلهم طلب دمج (Pull Request) يراجعوه ويقبلوه.',
     conceptAr:
-      'الفرق بين Fork و Clone بسيط: الـ Fork بيعمل نسخة من الريبو جوا حسابك على GitHub، أما الـ Clone فبينزل الريبو من GitHub لجهازك. ولما تعمل Fork، بنضيف رابط الريبو الأصلي باسم upstream عشان نفضل نسحب منه أحدث التحديثات.',
+      'تخيل إن في كتاب مشهور في المكتبة العامة (الريبو الأصلي)، وأنت ممنوع تشخبط جواه!\n• Fork (شوكة / تفريع لحسابك): بتنسخ الكتاب ده وتعمل نسخة خاصة بيك جوا مكتبتك أنت على GitHub.\n• Clone: بتنزل نسختك أنت من حسابك على GitHub لجهازك عشان تبدأ تكتب.\n\nطيب دلوقتي بقى عندك نسختين على الإنترنت: نسختك أنت (اسمها origin)، والكتاب الأصلي (بنسميه upstream يعني المنبع).\nمع الوقت، أصحاب المشروع الأصلي بيضيفوا تحديثات جديدة في upstream، فأنت بتحتاج تسحب التحديثات دي عندك بأمر git fetch upstream وبعدين تدمجها عشان نسختك ما تبقاش قديمة، وأنت بترفع تعديلاتك دايماً على origin (حسابك)، ومن هناك تبعت Pull Request للأصلي!',
     practicalAr:
-      'اضغط Fork على GitHub، اعمل Clone لنسختك، ضيف الـ upstream بـ git remote add upstream، واشتغل دايماً على Feature Branch.',
+      'القاعدة الذهبية في المساهمات: اضغط Fork على GitHub -> اعمل Clone من حسابك -> ضيف رابط المشروع الأصلي باسم upstream -> افتح Feature Branch جديد لشغلك بدل ما تعدل على main.',
     practicalStepsAr: [
-      'اعمل Fork للريبو على GitHub، وبعدين git clone لنسختك على جهازك.',
-      'اربط الريبو الأصلي كـ upstream بأمر git remote add upstream <original-url>.',
-      'اسحب تحديثات الريبو الأصلي بأمر git fetch upstream && git merge upstream/main.',
-      'ارفع تعديلاتك على حسابك (origin) وافتح Pull Request للريبو الأصلي.',
+      'افتح المشروع الأصلي على GitHub واضغط زرار Fork فوق على اليمين عشان يتنسخ في حسابك.',
+      'انسخ رابط الـ Fork من حسابك أنت (مش الأصلي) وشغّل git clone <your-fork-url> ثم ادخل الفولدر بـ cd.',
+      'اربط المشروع الأصلي كـ Remote تاني باسم upstream: اكتب git remote add upstream <original-repo-url>.',
+      'قبل ما تبدأ أو عشان تحدث نسختك، اسحب جديد المشروع الأصلي: git fetch upstream ثم git merge upstream/main.',
+      'افتح Branch جديد (git switch -c fix-typo)، عدل، ارفع على حسابك (git push -u origin fix-typo)، واضغط Contribute -> Open Pull Request.',
     ],
     commandDescriptionsAr: {
-      'git remote add upstream <original-url>': 'بيربط الريبو الأصلي باسم upstream عشان تحدث نسختك منه.',
-      'git fetch upstream': 'بيجيب أحدث الـ Commits من الريبو الأصلي.',
-      'git merge upstream/main': 'بيدمج تحديثات الريبو الأصلي في برانش main عندك.',
+      'git remote add upstream <original-url>': 'بيسجل رابط المشروع الأصلي باسم upstream عشان تقدر تتابع وتنزل تحديثاته.',
+      'git fetch upstream': 'بيجيب أحدث الـ Commits والتعديلات من المشروع الأصلي من غير ما يلمس ملفاتك.',
+      'git merge upstream/main': 'بيدمج تحديثات فرع main بتاع المشروع الأصلي جوا فرع main اللي عندك.',
     },
     mistakesAr: [
       {
-        title: 'الشغل مباشرة على main في الريبو المعمول له Fork',
+        title: 'تعديل الكود مباشرة على main في الـ Fork بتاعك',
         description:
-          'اعمل Branch جديد لكل تعديل في الـ Fork بتاعك عشان تفضل نسخة main نظيفة وسهلة التحديث من upstream.',
+          'لو عدلت على main وبعدين حبيت تبعت Pull Request تاني لميزة مختلفة، الشغل القديم هيتلخبط مع الجديد! دايماً اعمل Branch جديد لكل تعديل وخلي main نسخة طبق الأصل من upstream.',
+      },
+      {
+        title: 'محاولة عمل git push مباشرة على upstream',
+        description:
+          'المشروع الأصلي مالكش صلاحية الكتابة فيه، هيرفضه بـ Permission Denied. دايماً اعمل push لـ origin (نسختك) وبعدين افتح Pull Request.',
       },
     ],
     proTipAr:
-      'لو شغال مع فريقك في مشروع خاص، ضيفهم من Settings -> Collaborators عشان يقدروا يرفعوا Branches مباشرة من غير Fork.',
+      'لو شغال مع فريقك في مشروع خاص (مش Open Source)، مفيش داعي للـ Fork؛ ضيفهم من Settings -> Collaborators في الريبو وهما هيقدروا يعملوا Clone ويرفعوا Branches مباشرة على نفس المشروع.',
   },
   'github-pull-requests': {
     introAr:
-      'الـ Pull Request (PR) هو قلب الشغل الجماعي على GitHub: بتعرض فيه تعديلاتك عشان زمايلك يراجعوها قبل ما تندمج في main.',
+      'الـ Pull Request (اختصاره PR) هو أهم أداة للشغل الجماعي على GitHub: بدل ما ترمي كودك في main فجأة، بتفتح "طلب مراجعة" عشان زمايلك يشوفوا الكود، يعلقوا على السطور، ويوافقوا عليه قبل ما يندمج.',
     whyUseAr:
-      'عشان بيمنع دخول أخطاء مباشرة على الكود الأساسي، وبيدي فرصة لمراجعة الكود (Code Review) والمناقشة قبل الدمج.',
+      'عشان يضمن جودة الكود في المشروع، ويمنع أي Bug يخش main بالصدفة، وكمان بيخلي التيم كله فاهم إيه التعديلات اللي دخلت وإزاي اتكتبت (Code Review).',
     conceptAr:
-      'الفرق بين git merge والـ Pull Request إن merge ده أمر محلي على جهازك، أما الـ PR فهو ميزة على GitHub بتضيف خطوة المراجعة، والتعليقات على السطور، والموافقة (Approve) قبل ما الكود يندمج في main.',
+      'ناس كتير بتتلخبط بين git merge وبين Pull Request:\n• git merge ده أمر بتكتبه على جهازك أنت لدمج فرعين فوراً من غير استئذان حد.\n• الـ Pull Request مش أمر في Git! ده ميزة جوا موقع GitHub بتقول فيها للفريق: "يا جماعة أنا خلصت تعديلاتي على برانش feature-login، تعالوا راجعوها الأول، ولو تمام ندوس Merge!".\n\nجوا صفحة الـ PR، GitHub بيعرضلك كل سطر اتضاف (بالأخضر) وكل سطر اتمسح (بالأحمر)، والـ GitHub Actions بتشغل الاختبارات تلقائياً، وزمايلك يقدروا يسيبوا تعليق على سطر معين لو محتاج تعديل. لما ترفع Commit جديد على نفس البرانش، الـ PR بيتحدث أوتوماتيك!',
     practicalAr:
-      'ارفع البرانش بتاعك على GitHub، افتح صفحة الريبو، واضغط Compare & pull request عشان تفتح طلب المراجعة.',
+      'ارفع البرانش بتاعك على GitHub بأمر git push -u origin <branch-name>، افتح صفحة الريبو هتلاقي شريط أصفر ظاهرلك فيه Compare & pull request — اضغط عليه واكتب وصف واضح.',
     practicalStepsAr: [
-      'ارفع البرانش الجديد: git push -u origin feature-login.',
-      'افتح الريبو على GitHub واضغط Compare & pull request.',
-      'اكتب عنوان ووصف واضح للتغييرات واطلب مراجعة زمايلك.',
-      'بعد الموافقة (Approve)، اضغط Merge pull request.',
+      'تأكد إنك واقف على فرع الميزة وعملت Commit لشغلك، وبعدين ارفعه بـ: git push -u origin feature-login.',
+      'افتح صفحة المشروع على GitHub، هتلاقي زرار أخضر اسمه Compare & pull request — اضغط عليه.',
+      'اتأكد من الأسهم فوق (base: main <- compare: feature-login)، واكتب عنوان ووصف يشرح أنت عملت إيه وليه.',
+      'اختار Reviewers من زمايلك واضغط Create pull request. لو طلبوا تعديل، عدّل على جهازك واعمل push تاني والـ PR هيتحدث لوحده.',
+      'أول ما تاخد Approve والاختبارات تنجح، اضغط Merge pull request وبعدها Delete branch عشان الريبو يفضل نضيف.',
     ],
     commandDescriptionsAr: {
-      'git push -u origin feature-login': 'بيرفع البرانش الجديد لـ GitHub عشان تفتح منه Pull Request.',
+      'git push -u origin feature-login': 'بيرفع فرع feature-login لأول مرة لـ GitHub عشان تقدر تفتح منه Pull Request.',
     },
     mistakesAr: [
       {
-        title: 'فتح Pull Request ضخم فيه 50 ملف متغير',
+        title: 'فتح Pull Request ضخم فيه 50 ملف ومئات السطور مرة واحدة',
         description:
-          'الـ PRs الصغيرة اللي بتركز على ميزة واحدة بتتراجع أسرع وبتقلل جداً من احتمالية الـ Merge Conflicts.',
+          'مفيش مبرمج بيقدر يراجع 1000 سطر بتركيز! قسّم شغلك لمهام صغيرة؛ كل PR يعمل حاجة واحدة محددة عشان يتراجع بسرعة ومن غير Merge Conflicts.',
+      },
+      {
+        title: 'إغلاق الـ PR وفتح واحد جديد كل ما زميلك يطلب تعديل',
+        description:
+          'مش محتاج تقفله! مجرد ما تعمل commit و push جديدة على نفس البرانش على جهازك، الـ PR المفتوح بيتحدث تلقائياً.',
       },
     ],
     proTipAr:
-      'لو كتبت "Closes #12" جوا وصف الـ Pull Request، GitHub هيقفل Issue رقم 12 أوتوماتيك أول ما الـ PR يندمج!',
+      'خدعة احترافية: لو كتبت جوا وصف الـ Pull Request جملة زي Closes #12 أو Fixes #12، GitHub هيقفل Issue رقم 12 تلقائياً في اللحظة اللي الـ PR يندمج فيها!',
   },
   'github-issues-and-discussions': {
     introAr:
-      'نظم شغلك ومشاكل المشروع على GitHub باستخدام Issues للمهام والـ Bugs، و Discussions للأسئلة والأفكار المفتوحة.',
+      'بدل ما تكتبوا المهام والأعطال على واتساب وتوهوا فيها، GitHub بيديك مكانين منظمين: Issues لتتبع الـ Bugs والمهام القابلة للتنفيذ، و Discussions للأسئلة والأفكار المفتوحة.',
     whyUseAr:
-      'عشان بدل ما المهام والشكاوى تضيع في الشات، كل Bug أو Feature بيبقى له رقم وتاريخ ومسؤول محدد.',
+      'عشان كل عطل أو ميزة جديدة يبقى ليها رقم مرجعي (#12)، ومشروعك يبقى مترتب بعقلية الشركات المحترفة: مين شغال على إيه، وإيه اللي خلص، وإيه اللي لسه.',
     conceptAr:
-      'GitHub Issues معمولة للمهام القابلة للتنفيذ والتقفيل (زي Bug أو ميزة جديدة)، وبتتنظم بـ Labels و Milestones. تقدر كمان تربطها بـ GitHub Projects عشان تديرها على لوحة Kanban (Todo / In Progress / Done). أما Discussions فهي ساحة نقاش وأسئلة عامة.',
+      'تخيل شركتك فيها بورد مهام وأرشيف:\n١) GitHub Issues (تذاكر المهام والأعطال):\nكل Bug يظهر أو ميزة مطلوبة بتعملها Issue برقم خاص (مثلاً #15). تقدر تحطلها:\n• Labels (ملصقات ملونة): زي bug (أحمر) أو enhancement (أزرق) أو good first issue للمبتدئين.\n• Assignee: الشخص المسؤول عن حلها.\n• Milestone: تجميعة مهام لإصدار معين (زي v1.0).\n• وكمان تقدر تربطها بلوحة GitHub Projects (Todo / In Progress / Done).\n\n٢) GitHub Discussions (ساحة النقاش):\nدي مش مهام بتتقفل! دي زي منتدى جوا الريبو: حد يسأل "إزاي أشغل المشروع؟"، أو يقترح فكرة كبيرة لسه محتاجة تصويت ونقاش قبل ما تتحول لـ Issue.',
     practicalAr:
-      'لما تلاقي Bug، افتح Issue جديدة، اكتب خطوات تكرار المشكلة، وحطلها Label زي bug، وحدد Milestone للإصدار الجاي.',
+      'لما تلاقي Bug في الكود، افتح Issue جديدة، اكتب الخطوات اللي بتطلع الخطأ، حط Screenshot لو متاح، وحدد Label و Assignee، واربطها بالـ Pull Request اللي هيحلها.',
     practicalStepsAr: [
-      'افتح تبويب Issues واضغط New Issue.',
-      'اكتب عنوان واضح وتفاصيل المشكلة أو الميزة المطلوبة.',
-      'حدد Assignee (الشخص المسؤول) و Labels (زي bug أو enhancement).',
-      'اقفل الـ Issue لما تتحل أو اربطها بـ Pull Request.',
+      'افتح تبويب Issues في صفحة الريبو على GitHub واضغط New issue.',
+      'اكتب عنوان واضح ومختصر (مثلاً: "زر تسجيل الدخول لا يعمل على الموبايل")، وفي الوصف اكتب خطوات تكرار المشكلة.',
+      'من القائمة اليمين، اختار Assignee (المسؤول) و Labels المناسبة (مثل bug).',
+      'لما تبدأ تشتغل عليها وتفتح PR، اكتب Fixes #رقم_الـIssue عشان تتقفل أوتوماتيك عند الدمج.',
     ],
     mistakesAr: [
       {
-        title: 'استخدام Issues لأسئلة الدعم العام',
+        title: 'فتح Issues لأسئلة الاستخدام العادية أو النقاشات المفتوحة',
         description:
-          'خلي الـ Issues للمشاكل والمهام الحقيقية، واستخدم Discussions لأي أسئلة أو اقتراحات عامة.',
+          'الـ Issues مخصصة للأعطال والمهام اللي ليها نهاية واضحة وتتقفل. الأسئلة العامة والاقتراحات مكانها الصحيح هو Discussions.',
+      },
+      {
+        title: 'كتابة Issue بعنوان غامض زي "الموقع بايظ" من غير تفاصيل',
+        description:
+          'اكتب إيه المتصفح، إيه اللي عملته، وإيه رسالة الخطأ اللي ظهرت عشان اللي هيصلحها يفهمها في دقيقة.',
       },
     ],
     proTipAr:
-      'تقدر تعمل Issue Templates جاهزة في المشروع عشان أي حد يبلغ عن Bug يلتزم بكتابة التفاصيل المهمة.',
+      'تقدر تعمل ملفات Issue Templates جوا فولدر .github/ISSUE_TEMPLATE/ عشان أي مستخدم يجي يبلغ عن Bug يلاقي فورمة جاهزة بتطلب منه كل التفاصيل المهمة.',
   },
   'readme-and-gitignore': {
     introAr:
-      'ملف README.md هو واجهة مشروعك على GitHub، وملف .gitignore هو الحارس اللي بيمنع رفع الملفات السرية والتقيلة.',
+      'أول ملفين لازم تعملهم في أي مشروع برمجي: README.md (الكتالوج والواجهة اللي بتشرح مشروعك للناس) و .gitignore (الحارس اللي بيمنع رفع الأسرار والملفات التقيلة على GitHub).',
     whyUseAr:
-      'عشان أي حد يفتح مشروعك يفهم بيشتغل إزاي من الـ README، وعشان ما ترفعش كلمات السر (.env) أو node_modules بالغلط.',
+      'عشان من غير README محدش هيعرف مشروعك بيعمل إيه أو يشتغل إزاي، ومن غير .gitignore ممكن ترفع ملف .env فيه باسوردات الداتابيز وAPI Keys يشوفها العالم كله أو ترفع آلاف ملفات node_modules اللي بتخنق الريبو!',
     conceptAr:
-      'ملف README.md بيتكتب بلغة Markdown وبيظهر أوتوماتيك في الصفحة الرئيسية للريبو. أما .gitignore فبتكتب فيه أسماء الملفات والفولدرات اللي Git يتجاهلها تماماً زي node_modules/ و .env و dist/.',
+      '١) ملف README.md (واجهة المشروع):\nامتداد .md معناه Markdown (لغة تنسيق بسيطة بتحط فيها # للعناوين و ``` للكود). GitHub أول ما يلاقي ملف README.md في المشروع بيعرضه فوراً في الصفحة الرئيسية تحت الملفات عشان يشرح الفكرة، صور للموقع، وخطوات التشغيل.\n\n٢) ملف .gitignore (قائمة التجاهل):\nالـ دوت (.) في الأول معناها ملف مخفي. بتكتب جواه كل سطر اسم ملف أو فولدر عايز Git يعمل نفسه مش شايفه نهائياً:\n• node_modules/ (عشان فيه آلاف الملفات اللي أي حد يقدر ينزلها بـ npm install).\n• .env (عشان فيه مفاتيح السرية والباسوردات).\n• dist/ أو .next/ (عشان دي ملفات build بتتولد لوحدها).\n\nملحوظة مهمة جداً: .gitignore بيشتغل بس على الملفات الجديدة! لو رفعت .env قبل كده، Git هيفضل متابعه حتى لو ضيفته في .gitignore، ولازم تشيله من التتبع الأول بـ git rm --cached .env.',
     practicalAr:
-      'اعمل ملف .gitignore في بداية أي مشروع قبل أول Commit، وحط فيه .env و node_modules/ عشان تحمي مفاتيح الـ API بتاعتك.',
+      'اعمل ملف .gitignore في ثانية الصفر قبل ما تعمل أول git add . في حياتك في المشروع، وتأكد دايماً بأمر git status قبل الـ Commit إن مفيش ملفات سرية ظاهرة.',
     practicalStepsAr: [
-      'أنشئ ملف باسم .gitignore في جذر المشروع.',
-      'اكتب جواه الفولدرات التقيلة والملفات السرية (node_modules/, .env, dist/).',
-      'أنشئ ملف README.md يشرح فكرة المشروع وخطوات تشغيله.',
+      'أنشئ ملف في جذر المشروع اسمه .gitignore (بالنقطة في الأول، من غير اسم قبله).',
+      'اكتب جواه السطور الأساسية: node_modules/ و .env و dist/ و .DS_Store واحفظه.',
+      'أنشئ ملف README.md واكتب فيه اسم المشروع، نبذة عنه، والأوامر المطلوبة لتشغيله (زي npm install ثم npm run dev).',
+      'لو كنت عملت commit لملف .env بالغلط قبل ما تضيفه في .gitignore، شيله من التتبع بـ git rm --cached .env من غير ما يتمسح من جهازك.',
     ],
     commandDescriptionsAr: {
-      'git rm --cached .env': 'بيوقف تتبع ملف .env لو كنت رفعته بالغلط من غير ما يمسحه من جهازك.',
+      'git rm --cached .env': 'بيمسح ملف .env من تتبع Git (Staging/Repo) من غير ما يمسحه من على جهازك الحقيقي، عشان .gitignore يبدأ يشتغل عليه.',
     },
     mistakesAr: [
       {
-        title: 'إضافة .gitignore بعد ما تكون عملت Commit لـ .env أو node_modules',
+        title: 'كتابة .gitignore بعد ما عملت Commit لـ node_modules أو .env',
         description:
-          'ملف .gitignore بيتجاهل الملفات الجديدة بس. لو الملف اتعمله Commit قبل كده، لازم تشيله الأول بأمر git rm --cached.',
+          'Git مش هيتجاهل ملف هو أصلاً متتبعه! لازم تفكه الأول بأمر git rm -r --cached node_modules (أو .env) وبعدين تعمل Commit جديد.',
+      },
+      {
+        title: 'تسمية الملف gitignore.txt بدل .gitignore',
+        description:
+          'لازم الاسم يكون .gitignore بالظبط من غير .txt في الآخر، وإلا Git مش هيقراه أصلاً.',
       },
     ],
     proTipAr:
-      'اعمل ملف .env.example وارفع فيه أسماء المتغيرات فاضية (من غير القيم السرية) عشان زمايلك يعرفوا إيه المطلوب لتشغيل المشروع.',
+      'دايماً اعمل ملف تاني اسمه .env.example وارفع فيه أسماء المتغيرات فاضية (مثلاً API_KEY=) من غير القيم الحقيقية؛ كده بتحمي أسرارك وفي نفس الوقت زميلك بيعرف إيه المتغيرات المطلوبة لتشغيل المشروع!',
   },
   'undoing-changes-and-fixing-mistakes': {
     introAr:
-      'غلطت في تعديل أو عملت Commit بدري؟ هنا هتتعلم ترجع خطوة لورا بأمان سواء قبل الـ Commit أو بعده.',
+      'غلطت ومسحت سطر مهم؟ ضفت ملف للـ Staging بالغلط؟ كتبت رسالة Commit فيها غلطة إملائية؟ أو رفعت Commit بايظ على GitHub؟ في الدرس ده هتعرف التراجع الصح والأمن لكل حالة من غير ما تضيع شغلك.',
     whyUseAr:
-      'عشان أكبر ميزة في Git إنك تقدر تصلح غلطاتك من غير ما تضيع شغلك، بس لازم تختار الأمر الصح حسب المرحلة.',
+      'عشان أكبر سر لقوة Git هو إنك مش هتخاف تجرب وتعدل، لأن دايماً فيه "زر رجوع" (Undo) ذكي، بس لازم تعرف أنهي أمر ينفع قبل الـ Push وأنهي أمر لازم تستخدمه بعد الـ Push.',
     conceptAr:
-      'لو التعديل لسه على جهازك: git restore بيرجع الملف. لو في الـ Staging Area: git restore --staged بيشيله. لو عملت Commit ولسه ما رفعتهوش: git reset أو git commit --amend. لو رفعته على GitHub خلاص: استخدم git revert عشان تعكس التغيير بأمان.',
+      'عشان تختار الأمر الصح، اسأل نفسك سؤال واحد: التعديل بتاعي وصل فين دلوقتي؟\n\n١) لسه ما عملتش git add (في جهازك بس):\nاستخدم git restore filename -> هيرجع الملف لآخر Commit نضيف ويمسح شخابيطك الأخيرة.\n\n٢) عملت git add وعايز ترجعه قبل الـ Commit:\nاستخدم git restore --staged filename -> ده بيطلع الملف من منطقة التجهيز (Staging) من غير ما يمسح ولا حرف من تعديلاتك!\n\n٣) عملت Commit على جهازك ولسه ما رفعتهوش على GitHub:\n• عايز تعدل رسالة آخر Commit أو تضيف عليه ملف نسيته: استخدم git commit --amend.\n• عايز تلغي آخر Commit خالص (HEAD~1 معناها ارجع خطوة قبل HEAD اللي هو آخر Commit):\n  - git reset --soft HEAD~1 : بيلغي الـ Commit ويسيب التعديلات متجهزة في git add.\n  - git reset --mixed HEAD~1 : بيلغي الـ Commit ويسيب التعديلات في ملفاتك عادي (ده الوضع الافتراضي).\n  - git reset --hard HEAD~1 : خطير! بيلغي الـ Commit ويمسح التعديلات كلها من ملفاتك للأبد.\n\n٤) خلاص عملت git push والـ Commit وصل لـ GitHub:\nأوعى تستخدم reset! استخدم git revert <commit-id> -> ده بيعمل Commit جديد بيعكس التعديل الغلط بأمان من غير ما يمسح التاريخ ويبوظ الدنيا عند زمايلك.',
     practicalAr:
-      'افتكر القاعدة الذهبية: استعمل reset في شغلك المحلي قبل الـ Push، واستعمل revert لأي Commit اترفع خلاص عشان ما تبوظش تاريخ الفريق.',
+      'احفظ القاعدة الذهبية: على جهازك قبل الـ Push تقدر تستخدم reset و --amend بحرية؛ أما بعد ما ترفع لـ GitHub على برانش مشترك، التراجع الآمن الوحيد هو git revert.',
     practicalStepsAr: [
-      'لإلغاء تعديل في ملف قبل git add: استخدم git restore filename.',
-      'لإخراج ملف من الـ Staging Area: استخدم git restore --staged filename.',
-      'لتعديل رسالة آخر Commit محلي: استخدم git commit --amend.',
-      'لعكس Commit اترفع على GitHub: استخدم git revert <commit-id>.',
+      'لتجربة إلغاء تعديلات ملف قبل ما تعمل add: شغّل git restore filename.',
+      'لو ضفت ملف بالغلط بـ git add وعايز تخرجه من Staging: شغّل git restore --staged filename.',
+      'لو نسيت ملف أو غلطت في رسالة آخر Commit محلي: شغّل git commit --amend.',
+      'لو عايز تفك آخر Commit محلي وتفضل تعديلاتك في الملفات: شغّل git reset --mixed HEAD~1.',
+      'لو الـ Commit اترفع على GitHub خلاص وعايز تلغي أثره بأمان: هات رقمه من git log --oneline وشغّل git revert <commit-id>.',
     ],
     commandDescriptionsAr: {
-      'git restore filename': 'بيلغي تعديلاتك في الملف ويرجعه لآخر Commit.',
-      'git restore --staged filename': 'بيطلع الملف من الـ Staging Area من غير ما يمسح شغلك.',
-      'git commit --amend': 'بيعدل رسالة أو محتوى آخر Commit محلي.',
-      'git revert <commit-id>': 'بيعمل Commit جديد يعكس تأثير Commit قديم بأمان.',
-      'git reset --soft HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات جاهزة في الـ Staging Area.',
-      'git reset --mixed HEAD~1': 'بيلغي آخر Commit وبيسيب التغييرات في ملفاتك عادي.',
-      'git reset --hard HEAD~1': 'تحذير: بيمسح آخر Commit وكل التغييرات نهائياً من جهازك.',
+      'git restore filename': 'بيلغي التعديلات غير المحفوظة في الملف ويرجعه زي ما كان في آخر Commit.',
+      'git restore --staged filename': 'بيسحب الملف بره منطقة git add (Staging) من غير ما يمسح أي كود كتبته.',
+      'git commit --amend': 'بيدمج تعديلاتك الجديدة أو بيعدل رسالة آخر Commit محلي بدل ما تعمل Commit جديد.',
+      'git revert <commit-id>': 'بيعمل Commit جديد عكس Commit قديم لإلغاء تأثيره بأمان على الفروع المشتركة (المرفوعة).',
+      'git reset --soft HEAD~1': 'بيرجع خطوة (يلغي آخر Commit) ويسيب التعديلات جاهزة للـ Commit (Staged).',
+      'git reset --mixed HEAD~1': 'بيرجع خطوة (يلغي آخر Commit) ويسيب التعديلات في ملفاتك بس بره Staging.',
+      'git reset --hard HEAD~1': 'تحذير: بيرجع خطوة ويمسح آخر Commit بكل تعديلاته نهائياً من الجهاز.',
     },
     mistakesAr: [
       {
-        title: 'استخدام git reset --hard بتسرع',
+        title: 'استخدام git reset --hard وأنت لسه متردد',
         description:
-          'خيار --hard بيمسح تعديلاتك نهائياً من الجهاز. استخدم --soft أو --mixed إلا لو متأكد 100% إنك مش عايز الكود.',
+          'خيار --hard بيمسح تعديلات الملفات من على الهارد! استخدم --soft أو --mixed إلا لو متأكد 100% إنك عايز ترمي الشغل.',
+      },
+      {
+        title: 'عمل reset و --force push على برانش main بعد ما الفريق سحبه',
+        description:
+          'ده بيغير تاريخ المشروع وبيكسر الشغل عند باقي الفريق. على main استخدم git revert دايماً.',
       },
     ],
     proTipAr:
-      'استخدم git revert دايماً على الـ Branches المشتركة زي main عشان ما تسببش تعارض مع زمايلك.',
+      'تذكر إن HEAD معناه "أنت واقف فين دلوقتي"، و ~1 معناها "رجعني 1 Commit لورا" (و ~2 يعني اتنين لورا). ولو استخدمت reset --hard بالغلط وندمت، افتكر إن git reflog يقدر ينقذك!',
   },
   'git-stash': {
     introAr:
-      'شغال في ميزة نص خلصانة ومحتاج تتنقل لبرانش تاني بسرعة؟ git stash بيشيل تعديلاتك على الرف مؤقتاً وترجع تلاقيها زي ما هي.',
+      'كنت شغال في ميزة نص خلصانة وملفاتك كلها مبهدلة، وفجأة مديرك قالك: "سيب اللي في إيدك وتعالى صلح Bug على main حالاً!". مينفعش تتنقل لبرانش تاني وملفاتك لسه مش محفوظة، ومينفعش تعمل Commit لكود نص بايظ! الحل السحري هنا هو git stash.',
     whyUseAr:
-      'عشان بدل ما تضطر تعمل Commit لكود مش شغال أو ناقص، تقدر تخبيه مؤقتاً وتنظف مساحة شغلك في ثانية.',
+      'عشان يركنلك تعديلاتك المؤقتة على جنب في "درج سري"، وينضفلك مساحة الشغل في ثانية عشان تروح تصلح المشكلة التانية، ولما ترجع تطلع شغلك زي ما سيبته بالمللي!',
     conceptAr:
-      'تخيل الـ Stash كأنه درج مكتب مؤقت: بتحط فيه الورق اللي لسه ما خلصش بـ git stash، وتقفل شغلك على برانش تاني، ولما ترجع بتطلع الورق تاني بـ git stash pop.',
+      'تخيل مكتبك عليه ورق ومشاريع نص خلصانة، وجالك شغل طارئ محتاج مساحة فاضية:\n• git stash: بتشيل الورق ده كله وتحطه جوا درج مؤقت (Stack)، فالمكتب قدامك بيرجع نضيف (Clean Working Directory) زي آخر Commit، وتقدر تعمل switch لأي برانش تاني فوراً!\n• git stash list: بتبص جوا الدرج وتشوف كام حاجة ركنتها قبل كده (مترقمين stash@{0}، stash@{1}...).\n• git stash pop vs git stash apply:\n  - pop: بيطلعلك آخر شغل من الدرج ويرجعه لملفاتك، **ويمسحه** من الدرج.\n  - apply: بيطلع الشغل يرجعه لملفاتك، **ويسيب نسخة منه** في الدرج احتياطي.\n\nمعلومة مهمة للمبتدئين: git stash العادي بيخبي الملفات المتعدلة فقط! لو عملت ملف جديد خالص لسه ما اتعملوش git add، لازم تكتب git stash -u (u = untracked) عشان يستخبى هو كمان.',
     practicalAr:
-      'اعمل git stash قبل ما تغير البرانش، ولما ترجع شغل git stash pop عشان ترجع تعديلاتك وتمسحها من قائمة الـ Stash.',
+      'لما تيجي تركن شغلك مؤقتاً، سميه برسالة واضحة بـ git stash push -m "وصف" عشان ما تنساش جواه إيه، ولو عندك ملفات جديدة استخدم -u.',
     practicalStepsAr: [
-      'خبي التعديلات المؤقتة بأمر git stash.',
-      'اتنقل للبرانش التاني، خلص شغلك، وارجع لبرانشك الأصلي.',
-      'رجع تعديلاتك بأمر git stash pop (أو git stash apply لو عايز تحتفظ بنسخة في الـ Stash).',
+      'وأنت على برانشك والشغل نص خلصان، خبيه بـ: git stash push -u -m "WIP login" (الفلاج -u عشان يشمل الملفات الجديدة).',
+      'اتأكد بأمر git status إن مساحة العمل بقت نضيفة، وبعدين روح للبرانش التاني بـ git switch main وخلص الطوارئ.',
+      'بعد ما تخلص وترجع لبرانشك، استعرض المخزن بـ git stash list.',
+      'رجع شغلك تاني بـ git stash pop (أو git stash apply لو عايز تسيب نسخة احتياطية في الـ Stash).',
     ],
     commandDescriptionsAr: {
-      'git stash': 'بيخبي التعديلات المؤقتة وينظف الـ Working Directory.',
-      'git stash push -m "WIP navbar"': 'بيخزن Stash باسم واضح أو لملف معين بس.',
-      'git stash list': 'بيعرض كل الحاجات المخزنة في الـ Stash.',
-      'git stash apply': 'بيرجع آخر Stash ويسيبه محفوظ في القائمة.',
-      'git stash pop': 'بيرجع آخر Stash ويمسحه من القائمة.',
-      'git stash drop': 'بيمسح آخر Stash من غير ما يطبقه.',
-      'git stash clear': 'تحذير: بيمسح كل الـ Stashes المحفوظة مرة واحدة نهائياً.',
+      'git stash': 'بياخد التعديلات المؤقتة على الملفات المتتبعة ويخبيها مؤقتاً وينظف الـ Working Directory.',
+      'git stash push -m "WIP navbar"': 'بيعمل Stash باسم/وصف واضح عشان تفتكر جواه إيه بعدين.',
+      'git stash list': 'بيعرض قائمة بكل الـ Stashes المحفوظة بأرقامها (stash@{0}, stash@{1}...).',
+      'git stash apply': 'بيطبق آخر Stash على ملفاتك الحالية مع الإبقاء عليه محفوظ في القائمة.',
+      'git stash pop': 'بيطبق آخر Stash على ملفاتك ويمسحه فوراً من قائمة الـ Stash (الأكثر استخداماً).',
+      'git stash drop': 'بيمسح آخر Stash من القائمة من غير ما يرجع تعديلاته.',
+      'git stash clear': 'تحذير: بيفضي الدرج كله ويمسح كل الـ Stashes المحفوظة نهائياً.',
     },
     mistakesAr: [
       {
-        title: 'نسيان إن الملفات الجديدة (Untracked) مش بتتخزن تلقائياً',
+        title: 'إنشاء ملف جديد والظن إنه اتخزن مع git stash العادي',
         description:
-          'الملفات الجديدة اللي عمرها ما اتعملها git add مش بتدخل في git stash العادي. استخدم git stash -u عشان تشملها.',
+          'الملفات الجديدة (Untracked) اللي عمرها ما شافت git add مش بتتخزن في git stash لوحده! لازم تزود -u يعني git stash -u.',
+      },
+      {
+        title: 'نسيان محتوى كل stash@{0} و stash@{1} بعد ما يتراكموا',
+        description:
+          'دايماً استخدم git stash push -m "رسالة واضحة" وامسح الـ Stash بـ pop أو drop أول ما تخلص منه.',
       },
     ],
     proTipAr:
-      'سمي الـ Stash بتاعك بأمر git stash push -m "navbar wip" عشان تفتكر جواه إيه لما تفتح git stash list.',
+      'لو كنت شغال بالخطأ على برانش main وحبيت تنقل تعديلاتك لبرانش جديد، شغّل git stash، اعمل git switch -c new-branch، وبعدين git stash pop — حركة إنقاذ يومية!',
   },
   'git-tags-and-releases': {
     introAr:
-      'علّم الإصدارات المهمة في مشروعك زي v1.0.0 باستخدام Git Tags، وانشرها كـ Releases جاهزة للتحميل على GitHub.',
+      'لما مشروعك يوصل لمرحلة جاهزة تنزل للناس — زي النسخة الأولى v1.0.0 — بتحتاج "علامة تذكارية" تفضل ثابتة على النقطة دي للأبد عشان تقدر ترجعلها في أي وقت. العلامة دي في Git اسمها Tag، ولما تنشرها على GitHub بتتحول لـ Release!',
     whyUseAr:
-      'عشان تقدر ترجع لأي نسخة أطلقتها للمستخدمين في أي وقت وتنشر ملاحظات الإصدار (Changelog) بشكل منظم.',
+      'عشان الـ Branch بيتحرك لقدام كل يوم مع كل Commit جديد، لكن الـ Tag عبارة عن دبوس ثابت في التاريخ ما بيتحركش أبداً! ده بيخليك تعرف بالظبط أنهي كود كان شغال عند المستخدمين في نسخة v1.0.0 لو ظهر عطل، وتنزل للمستخدمين ملفات جاهزة للتحميل (Releases).',
     conceptAr:
-      'الـ Tag هو علامة ثابتة بتتحط على Commit معين (زي v1.0.0) ومش بتتحرك مع الوقت زي الـ Branch. الـ Tags بتتعمل محلياً الأول ومحتاجة أمر Push مخصوص عشان توصل لـ GitHub وتعمل منها Release.',
+      'تخيل الكود ماشي في نهر، وأنت بتحط عند المحطات المهمة لافتة مكتوب عليها: v1.0.0، v1.1.0، v2.0.0:\n• Lightweight Tag (علامة خفيفة): git tag v1.0.0 — مجرد اسم بيشاور على Commit معين.\n• Annotated Tag (علامة مفصلة — ودي الأفضل للإصدارات الرسمية): git tag -a v1.0.0 -m "وصف" — بتسجل اسمك، إيميلك، التاريخ، ورسالة الإصدار.\n\nإزاي بنرقم الإصدارات عالمياً (Semantic Versioning - MAJOR.MINOR.PATCH)؟\n• الرقم الأول (MAJOR - زي 2.0.0): تغيير ضخم ممكن يكسر التوافق مع القديم.\n• الرقم التاني (MINOR - زي 1.2.0): إضافة ميزة جديدة من غير ما تكسر القديم.\n• الرقم التالت (PATCH - زي 1.2.1): تصليح خطأ صغير (Bug fix).\n\nمهم جداً: أمر git push العادي مش بيرفع الـ Tags لـ GitHub! لازم ترفعهم بإيدك.',
     practicalAr:
-      'اعمل Tag برقم الإصدار بأمر git tag v1.0.0، وارفعه لـ GitHub بأمر git push origin v1.0.0.',
+      'استخدم دايماً Annotated Tags (-a و -m) للإصدارات الرسمية، وافتكر ترفعهم لـ GitHub بأمر git push origin v1.0.0 أو git push origin --tags.',
     practicalStepsAr: [
-      'اقف على الـ Commit المستهدف واكتب git tag v1.0.0.',
-      'ارفع الـ Tag لـ GitHub بأمر git push origin v1.0.0.',
-      'على GitHub افتح قسم Releases واعمل Draft a new release بالـ Tag ده.',
+      'اقف على الـ Commit اللي عايز تعلّمه كإصدار جديد (تأكد بـ git log --oneline).',
+      'اعمل Annotated Tag رسمي بأمر: git tag -a v1.0.0 -m "First stable release".',
+      'تأكد من وجوده بأمر git tag، وبعدين ارفعه لـ GitHub بأمر git push origin v1.0.0 (أو --tags لرفع الكل).',
+      'افتح صفحة الريبو على GitHub -> Releases -> Draft a new release، اختار الـ Tag اللي رفعته واكتب المميزات الجديدة.',
     ],
     commandDescriptionsAr: {
-      'git tag': 'بيعرض كل الـ Tags الموجودة في المشروع.',
-      'git tag v1.0.0': 'بينشئ Lightweight Tag سريع على الـ Commit الحالي.',
-      'git tag -a v1.0.0 -m "Release v1.0.0"': 'بينشئ Annotated Tag كامل باسم المؤلف والتاريخ ورسالة الإصدار.',
-      'git tag -d v1.0.0': 'بيمسح Tag من جهازك المحلي.',
-      'git push origin v1.0.0': 'بيرفع Tag معين لـ GitHub.',
-      'git push origin --tags': 'بيرفع كل الـ Tags المحلية مرة واحدة لـ GitHub.',
+      'git tag': 'بيعرض قائمة بكل الـ Tags المسجلة في المشروع.',
+      'git tag v1.0.0': 'بينشئ علامة خفيفة (Lightweight Tag) على الـ Commit الحالي.',
+      'git tag -a v1.0.0 -m "Release v1.0.0"': 'بينشئ علامة رسمية مفصلة (Annotated Tag) بالاسم والتاريخ ورسالة الإصدار.',
+      'git tag -d v1.0.0': 'بيمسح الـ Tag من جهازك المحلي (لو عايز تمسحه من GitHub كمان: git push origin --delete v1.0.0).',
+      'git push origin v1.0.0': 'بيرفع Tag معين بالاسم لـ GitHub.',
+      'git push origin --tags': 'بيرفع كل الـ Tags اللي عملتها محلياً مرة واحدة لـ GitHub.',
     },
     mistakesAr: [
       {
-        title: 'الاعتماد على git push العادي لرفع الـ Tags',
+        title: 'كتابة git push العادي وتستغرب ليه الـ Tag ما ظهرش على GitHub',
         description:
-          'أمر git push مش بيرفع الـ Tags تلقائياً؛ لازم تكتب git push origin --tags أو ترفع اسم الـ Tag.',
+          'أمر git push بيرفع الـ Branches بس! عشان الـ Tag يظهر على GitHub وتعمل منه Release لازم تكتب git push origin v1.0.0 أو git push origin --tags.',
       },
     ],
     proTipAr:
-      'اتبع نظام Semantic Versioning (MAJOR.MINOR.PATCH) زي v1.2.0 عشان ترتيب الإصدارات يكون واضح للجميع.',
+      'لو عايز تفتكر الـ Tag في المستقبل، اكتب git show v1.0.0 عشان يعرضلك تفاصيل الـ Tag والـ Commit اللي واقف عليه.',
   },
   'github-authentication': {
     introAr:
-      'اربط جهازك بحساب GitHub بأمان باستخدام Personal Access Token (HTTPS) أو مفتاح SSH من غير ما تكتب باسورد كل شوية.',
+      'جربت قبل كده ترفع كود على GitHub في الـ Terminal وطلعلك خطأ "Authentication failed" أو طلب منك باسورد ورفض باسورد حسابك؟ ده طبيعي! هنا هتفهم ليه ده بيحصل وإزاي تربط جهازك بـ GitHub بأمان وببلاش عن طريق Token أو SSH Key.',
     whyUseAr:
-      'عشان GitHub وقف تسجيل الدخول بكلمة سر الحساب العادية في الـ Terminal، ولازم تستخدم Token أو SSH Key.',
+      'لأن GitHub لغى تماماً تسجيل الدخول بالباسورد العادي من الـ Terminal لأسباب أمنية! فبقيت محتاج إما Personal Access Token (مع روابط HTTPS) أو مفتاح SSH (مع روابط git@github.com) عشان ترفع وتسحب كودك من غير ما يرفضك أو يطلب باسورد كل 5 دقايق.',
     conceptAr:
-      'عندك طريقتين للربط: HTTPS مع Personal Access Token (سهل وسريع وبيتحفظ في Credential Manager)، أو SSH Keys (مفتاح عام بترفعوا على GitHub ومفتاح خاص بيفضل على جهازك وبيدخلك أوتوماتيك).',
+      'عندك طريقتين رسميتين عشان تثبت لـ GitHub إنك صاحب الحساب من جوا الـ Terminal:\n\n١) Personal Access Token (PAT) — للروابط اللي بتبدأ بـ https://\nده عبارة عن "كلمة سر مؤقتة مخصوصة للكود" بتطلعها من إعدادات GitHub بصلاحيات محددة (زي repo) ومدة انتهاء. أول ما Git يطلب منك Password في الـ Terminal، بتحط الـ Token ده بدل باسورد حسابك، والويندوز/الماك بيحفظه.\n\n٢) SSH Keys (الطريقة الأسرع والأشهر للمحترفين) — للروابط اللي بتبدأ بـ git@github.com:\nبتعمل زوج مفاتيح على جهازك بأمر ssh-keygen:\n• مفتاح خاص (Private Key اسمه id_ed25519): ده مفتاح سري بيفضل جوا جهازك وأوعى تديه لأي مخلوق!\n• مفتاح عام (Public Key اسمه id_ed25519.pub): ده القفل اللي بترفعه في حسابك على GitHub.\nبعدها كل ما تكتب git push، جهازك بيفتح القفل أوتوماتيك من غير أي باسورد أو Token!',
     practicalAr:
-      'لو هتستخدم SSH، اعمل مفتاح جديد بأمر ssh-keygen، ضيف ملف الـ .pub في إعدادات GitHub، واختبر الاتصال بأمر ssh -T git@github.com.',
+      'لراحة بالك على المدى الطويل، ظبّط مفتاح SSH مرة واحدة على جهازك، واتأكد إن رابط الـ Remote في مشاريعك بيبدأ بـ git@github.com: مش https:// عشان يستخدم المفتاح أوتوماتيك.',
     practicalStepsAr: [
-      'ولد مفتاح SSH بأمر ssh-keygen -t ed25519 -C "your@email.com".',
-      'انسخ محتوى ملف المفتاح العام (id_ed25519.pub).',
-      'ضيفه في GitHub -> Settings -> SSH and GPG keys.',
-      'اختبر الاتصال بأمر ssh -T git@github.com.',
+      'افتح الـ Terminal وولد مفتاح SSH حديث بأمر: ssh-keygen -t ed25519 -C "your@email.com" (اضغط Enter على كل الأسئلة للافتراضي).',
+      'اعرض محتوى المفتاح العام وانسخه (على ويندوز: cat ~/.ssh/id_ed25519.pub، على ماك تقدر تنسخه بـ pbcopy).',
+      'افتح حسابك على GitHub -> Settings -> SSH and GPG keys -> New SSH key -> الصق المحتوى واضغط Add.',
+      'اختبر التوصيل بأمر: ssh -T git@github.com — لو قالك "Hi username! You\'ve successfully authenticated" يبقى مبروك!',
     ],
     commandDescriptionsAr: {
-      'ssh-keygen -t ed25519 -C "your@email.com"': 'بينشئ مفتاح SSH حديث وآمن على جهازك.',
-      'ssh -T git@github.com': 'بيختبر إن GitHub اتعرف على مفتاح الـ SSH بتاعك بنجاح.',
+      'ssh-keygen -t ed25519 -C "your@email.com"': 'بينشئ زوج مفاتيح SSH (خاص وعام) مشفرين بأحدث خوارزمية أمان على جهازك.',
+      'ssh -T git@github.com': 'بيختبر الاتصال بـ GitHub وبيأكد إن مفتاح الـ SSH بتاعك متسجل وشغال.',
     },
     mistakesAr: [
       {
-        title: 'مشاركة المفتاح الخاص أو الـ Token مع أي حد',
+        title: 'نسخ ملف المفتاح الخاص (id_ed25519) بدل الملف العام (.pub)',
         description:
-          'المفتاح اللي بترفعوا على GitHub هو الـ .pub بس! أوعى تشارك ملف id_ed25519 أو تكتب الـ Token جوا الكود.',
+          'الملف اللي بيترفع على GitHub هو اللي آخره .pub بس! ملف id_ed25519 بدون امتداد ده سري خاص بجهازك فقط.',
+      },
+      {
+        title: 'تظبيط SSH وبعدين استغراب إن Git لسه بيطلب باسورد!',
+        description:
+          'ده بيحصل لما رابط الريبو في git remote -v يكون لسه بادئ بـ https://! حوله لـ SSH بأمر: git remote set-url origin git@github.com:user/repo.git.',
       },
     ],
     proTipAr:
-      'بعد ما تظبط الـ SSH، اتأكد إن رابط الريبو بيبدأ بـ git@github.com:... مش https:// عشان يشتغل بالمفتاح أوتوماتيك.',
+      'لو تستخدم رابط HTTPS على ويندوز مع Git حديث، أداة Git Credential Manager بتفتحلك نافذة متصفح تسجل بيها دخول على GitHub بضغطة زر وتتحفظ تلقائياً من غير ما تنسخ Tokens بإيدك!',
   },
   'common-git-errors-and-solutions': {
     introAr:
-      'تجميعة لأشهر 10 رسائل خطأ بتقابل المبتدئين في Git و GitHub، وليه بتحصل، والحل المباشر لكل واحدة.',
+      'لكل مبرمج لحظة بيطلعله فيها كلام أحمر كتير في الـ Terminal ويحس إن الدنيا باظت! الخبر الحلو إن 95% من أخطاء Git بتتكرر بنفس الأسباب البسيطة. هنا دليلك الهادئ لأشهر الأخطاء وليه بتحصل وحل كل واحد.',
     whyUseAr:
-      'عشان بدل ما تضيع وقت في البحث كل مرة يطلعلك Error أحمر في الـ Terminal، تلاقي السبب والحل في ثانية هنا.',
+      'عشان بدل ما تخاف أو تمسح الفولدر وتنزل المشروع من الأول كل ما يطلعلك Error، تفهم Git بيحاول يقولك إيه وتحل المشكلة في 10 ثواني بثقة.',
     conceptAr:
-      'معظم أخطاء Git سببها بسيط: يا إما رابط غلط (Repository not found)، يا إما صلاحيات (Permission denied)، يا إما GitHub عنده تعديلات جديدة لسه ما عملتلهاش pull قبل الـ push (Rejected push).',
+      'أغلب رسائل الخطأ الحمراء في Git هي في الحقيقة "تنبيهات حماية" من Git عشان يحمي شغلك:\n١) Rejected / non-fast-forward (رفض الرفع):\nمعناها إن GitHub عليه Commits جديدة أنت لسه ما سحبتهاش عندك! الحل: اسحب الأول (git pull) وبعدين ارفع (git push).\n\n٢) Detached HEAD (الرأس المنفصل):\nمعناها إنك تنقلت لـ Commit قديم برقمه بدل ما تقف على Branch بالاسم. لو عملت شغل هنا ممكن يضيع لما تتنقل! الحل: ارجع لـ main بـ git switch main أو احفظ شغلك في برانش جديد بـ git switch -c saved-work.\n\n٣) Refusing to merge unrelated histories (تاريخين مختلفين):\nبتحصل لما تعمل مشروع محلي وتعمل ريبو على GitHub فيه README.md جاهز؛ Git بيشوف تاريخين منفصلين تماماً. الحل: ضيف الفلاج --allow-unrelated-histories.',
     practicalAr:
-      'اقرأ رسالة الخطأ في الجدول اللي تحت، وشوف الأمر المقابل ليها ونفذه بالهدوء. دايماً اقرأ سطر الـ hint اللي Git بيكتبه تحت الخطأ.',
+      'الهدوء هو المفتاح! اقرأ أول سطر في الخطأ وبعدين انظر دايماً على السطور اللي Git بيكتب فيها كلمة hint: لأن فيها الحل الجاهز في أغلب الأوقات.',
     practicalStepsAr: [
-      'لو ظهر Rejected Push: اعمل git pull origin main الأول وبعدها git push.',
-      'لو ظهر Detached HEAD: ارجع لبرانشك بأمر git switch main.',
-      'لو ظهر Unrelated Histories: شغل git pull origin main --allow-unrelated-histories.',
+      'لو ظهرلك Rejected Push (failed to push some refs): اعمل git pull origin main عشان تدمج الجديد الأول، وبعدها اكتب git push.',
+      'لو ظهرلك You are in detached HEAD state: ارجع بأمان بـ git switch main (أو اعمل برانش للشغل اللي عملته بـ git switch -c new-branch).',
+      'لو ظهرلك refusing to merge unrelated histories: اكتب git pull origin main --allow-unrelated-histories.',
+      'لو ظهرلك Please tell me who you are: عرف Git باسمك وإيميلك بـ git config --global user.name و user.email.',
     ],
     commandDescriptionsAr: {
       'git pull origin main --allow-unrelated-histories':
-        'بيدمج تاريخين مختلفين لما تربط مشروع محلي بريبو فيه ملفات على GitHub.',
-      'git switch main': 'بيخرجك من حالة Detached HEAD ويرجعك للبرانش الأساسي.',
+        'بيسمح لـ Git يدمج مشروعين بدأوا بتواريخ منفصلة (زي مشروع محلي جديد + ريبو GitHub فيه README جاهز).',
+      'git switch main': 'بيخرجك فوراً من حالة Detached HEAD ويرجعك لبرانش main.',
     },
     mistakesAr: [
       {
-        title: 'استخدام git push --force لحل رفض الـ Push',
+        title: 'استخدام git push --force بمجرد ما الـ Push يترفض',
         description:
-          'أمر --force بيمسح تاريخ GitHub وبيكتب مكانه، وده ممكن يضيع شغل زمايلك. اعمل pull الأول دايماً.',
+          'أمر --force بيمسح كل الشغل اللي زمايلك رفعوه على GitHub ويبدله باللي عندك! اوعى تستخدمه على main أبداً — اعمل pull الأول.',
+      },
+      {
+        title: 'مسح فولدر .git لحل المشاكل',
+        description:
+          'فولدر .git هو اللي فيه تاريخ المشروع كله! مسحه بيضيع كل الـ Commits والـ Branches، استخدم الجدول اللي هنا بدل ما تمسحه.',
       },
     ],
     proTipAr:
-      'اقرأ سطر الـ "hint:" اللي Git بيطبعه تحت أي Error—غالباً بيكتبلك الأمر الصحيح بالظبط!',
+      'بجد، اقرأ سطور الـ hint: الرمادية اللي Git بيطبعها تحت أي رسالة خطأ؛ غالباً Git بيكون كاتبلك الأمر اللي محتاج تنسخه وتشغله بالحرف!',
   },
   'common-git-workflows': {
     introAr:
-      'وصفات عملية جاهزة من الألف للياء: تبدأ مشروع جديد، ترفع مشروع موجود، أو تشتغل مع فريق بـ Branches و Pull Requests.',
+      'جمّعنا كل الأوامر اللي اتعلمتها في الدروس اللي فاتت وحطيناها في خطط عمل يومية جاهزة (Workflows): ترفع مشروع جديد من الصفر، تشتغل كل يوم لوحدك، أو تشتغل مع فريق احترافي.',
     whyUseAr:
-      'عشان تربط كل الأوامر اللي اتعلمتها في خطوات حقيقية تطبقها في مشاريعك من أول يوم.',
+      'عشان المبتدئ ساعات بيكون حافظ كل أمر لوحده بس مش عارف يرتبهم إزاي وهو شغال في مشروع حقيقي من الصبح لبليل. هنا هتشوف التسلسل الكامل عملياً.',
     conceptAr:
-      'الشغل الاحترافي بيمشي بنمط ثابت: لوحدك بتعمل init -> add -> commit -> push. ومع فريق بتسحب آخر تحديث من main، تفتح Branch جديد، تشتغل وترفع، وتفتح Pull Request.',
+      'الشغل في أي شركة أو مشروع شخصي بيمشي وفق 3 وصفات ثابتة:\n\n١) وصفة رفع مشروع موجود على جهازك لـ GitHub لأول مرة:\ninit -> .gitignore -> add . -> commit -> branch -M main -> remote add origin -> push -u origin main.\n\n٢) وصفة الشغل اليومي الفردي (Solo Workflow):\nأول ما تصحى: pull -> تعدل في الكود -> تتأكد بـ status -> add . -> commit -> push.\n\n٣) وصفة الشغل الجماعي في الشركات (Feature Branch + PR Workflow):\nتقف على main وتعمل pull عشان تبدأ من أحدث نسخة -> تفتح Branch جديد بـ switch -c feature/name -> تشتغل وتعمل Commits -> ترفع البرانش بـ push -u origin feature/name -> تفتح Pull Request على GitHub -> زمايلك يراجعوه ويدمجوه -> ترجع لـ main وتمسح البرانش القديم!',
     practicalAr:
-      'انسخ أي Workflow من الوصفات اللي تحت وطبقها خطوة بخطوة في مشروعك الجاي.',
+      'اختار الوصفة المناسبة لحالتك من القوالب اللي تحت وامشي معاها بالترتيب، ومع الوقت إيدك هتحفظها تلقائياً من غير تفكير.',
     practicalStepsAr: [
-      'لرفع مشروع جديد: init -> add . -> commit -> remote add -> push -u origin main.',
-      'للشغل اليومي: pull -> edit -> add . -> commit -> push.',
-      'للشغل مع فريق: switch main -> pull -> switch -c feature -> commit -> push -> PR.',
+      'أول خطوة دايماً قبل أي شغل جديد في التيم: روح لـ main بـ git switch main واسحب آخر تحديثات بـ git pull origin main.',
+      'افتح برانش نضيف للميزة الجديدة: git switch -c feature/my-feature.',
+      'اشتغل، راجع تغييراتك بـ git status و git diff، واحفظ بـ git add . ثم git commit -m "وصف واضح".',
+      'ارفع برانشك بـ git push -u origin feature/my-feature وافتح Pull Request للمراجعة على GitHub.',
     ],
     commandDescriptionsAr: {
-      'git switch -c feature/my-feature': 'بيبدأ برانش نظيف لميزة جديدة من أحدث نسخة.',
-      'git push -u origin feature/my-feature': 'بيرفع البرانش لـ GitHub عشان تفتح Pull Request.',
+      'git switch -c feature/my-feature': 'بينشئ برانش جديد نضيف باسم feature/my-feature وينقلك ليه فوراً عشان تبدأ ميزة جديدة.',
+      'git push -u origin feature/my-feature': 'بيرفع البرانش الجديد لـ GitHub ويحفظ ربطه عشان تفتح Pull Request.',
     },
     mistakesAr: [
       {
-        title: 'إنشاء Branch جديد من نسخة قديمة من main',
+        title: 'إنشاء Branch جديد وأنت واقف على برانش قديم أو قبل ما تعمل pull لـ main',
         description:
-          'دايماً اعمل git switch main و git pull origin main قبل ما تفتح أي Branch جديد عشان تبدأ على نضيف.',
+          'البرانش الجديد بياخد نسخة من المكان اللي أنت واقف فيه! دايماً ارجع لـ main واعمل git pull origin main قبل ما تكتب git switch -c.',
+      },
+      {
+        title: 'ترك 10 ميزات يتراكموا من غير Commit أو Push طول الأسبوع',
+        description:
+          'اعمل Commits صغيرة واضحة كل ما تخلص خطوة منطقية، واعمل Push في نهاية يومك عشان تحمي شغلك على السحابة.',
       },
     ],
     proTipAr:
-      'خليها عادة يومية: أول أمر تكتبه الصبح قبل أي كود هو git pull origin main!',
+      'خليها قاعدة ذهبية في يومك: الصبح أول ما تبدأ شغل اكتب git pull origin main، وبالليل قبل ما تقفل اللابتوب اتأكد إن شغلك معموله commit و push!',
   },
   ...ARABIC_CONTENT_PART_4,
 };
