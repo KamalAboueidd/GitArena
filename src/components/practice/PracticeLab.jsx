@@ -19,26 +19,29 @@ export default function PracticeLab({ slug, lessonTitle, questions }) {
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
-    const syncFromStorage = () => {
+    const applySavedState = (syncIndex = false) => {
       const saved = loadLessonPractice(slug);
-      const safeIndex =
-        questions.length > 0
-          ? Math.min(Math.max(0, saved.activeIndex || 0), questions.length - 1)
-          : 0;
-      setActiveIndex(safeIndex);
+      if (syncIndex) {
+        const safeIndex =
+          questions.length > 0
+            ? Math.min(Math.max(0, saved.activeIndex || 0), questions.length - 1)
+            : 0;
+        setActiveIndex(safeIndex);
+      }
       setAnswers(saved.answers || {});
     };
 
-    syncFromStorage();
+    applySavedState(true);
     setAuth(getAuthState());
     setHydrated(true);
     setConfirmMode(null);
 
+    const onCloudSync = () => applySavedState(false);
     const onAuth = (e) => setAuth(e.detail || getAuthState());
-    window.addEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
+    window.addEventListener(PRACTICE_SYNC_EVENT, onCloudSync);
     window.addEventListener(AUTH_EVENT, onAuth);
     return () => {
-      window.removeEventListener(PRACTICE_SYNC_EVENT, syncFromStorage);
+      window.removeEventListener(PRACTICE_SYNC_EVENT, onCloudSync);
       window.removeEventListener(AUTH_EVENT, onAuth);
     };
   }, [slug, questions.length]);
