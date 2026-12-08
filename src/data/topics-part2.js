@@ -119,8 +119,17 @@ export const TOPICS_PART_2 = [
       },
       {
         id: 'fetch-pull-push',
-        title: 'Fetching, Pulling & Pushing Updates',
-        body: 'git fetch origin safely downloads new remote commits so you can inspect them. git pull origin main fetches and merges them into your local main branch. git push origin main uploads your local commits to GitHub.',
+        title: 'Fetching, Pulling & Pushing Updates (git fetch vs git pull)',
+        body: 'git fetch origin main safely downloads new commits from GitHub without touching your current files so you can inspect them with git log or git diff first. git pull origin main runs git fetch followed immediately by git merge to update your files right away. git push origin main uploads your local commits to GitHub.',
+        table: {
+          headers: ['وجه المقارنة', 'git fetch origin main', 'git pull origin main'],
+          rows: [
+            ['ماذا يفعل؟', 'ينزّل التحديثات من GitHub إلى مستودعك المحلي في الخلفية فقط', 'ينفّذ أمرين معاً: git fetch ثم git merge مباشرة'],
+            ['تأثيره على ملفاتك', 'آمن تماماً؛ لا يغيّر أي سطر في ملفات مشروعك الحالية', 'يعدّل ملفاتك فوراً لدمج التغييرات الجديدة فيها'],
+            ['احتمالية Merge Conflict', 'لا يحدث إطلاقاً؛ لأنك لم تبدأ الدمج بعد', 'وارد الحدوث فوراً إذا كان هناك تعارض بين كودك والكود الجديد'],
+            ['متى تستخدمه؟', 'لما تحب تشوف تعديلات فريقك الأول بـ git log أو git diff قبل ما تدمجها', 'لما تكون متأكد إنك عايز تحدث نسختك بأحدث كود على السيرفر فوراً'],
+          ],
+        },
       },
     ],
     commands: [
