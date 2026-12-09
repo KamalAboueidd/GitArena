@@ -98,37 +98,7 @@ export default function CertificateStudio({ topics = [] }) {
   const remainingTopics = topics.filter((t) => !completedSlugs.includes(t.slug));
   const pct = Math.min(100, Math.round((completedCount / Math.max(1, totalTopics)) * 100));
 
-  if (!auth.authenticated) {
-    return (
-      <section className="brutal-card cert-gate-card">
-        <div className="cert-gate-icon">
-          <Award size={32} strokeWidth={2.4} />
-        </div>
-        <h1>GitArena Completion Certificate</h1>
-        <p className="rtl-text cert-gate-desc">
-          سجل دخول بحسابك عشان تراجع تقدمك في الـ {totalTopics} درس وتستلم شهادة إتمام الكورس الرسمية.
-        </p>
-        <button
-          type="button"
-          className="brutal-btn brutal-btn-primary"
-          onClick={() => openAuthModal('سجل دخول بحسابك عشان تستلم شهادة إتمام الكورس.')}
-        >
-          <span>Sign in to Claim Certificate</span>
-          <ArrowRight size={16} strokeWidth={2.5} />
-        </button>
-      </section>
-    );
-  }
-
-  if (loading) {
-    return (
-      <section className="brutal-card cert-gate-card">
-        <p>Loading your certificate status...</p>
-      </section>
-    );
-  }
-
-  if (!eligible && !certificate) {
+  if (!auth.authenticated || (!eligible && !certificate)) {
     const nextTopic = remainingTopics[0] || topics[0];
     return (
       <section className="cert-gate-plain">
@@ -162,7 +132,7 @@ export default function CertificateStudio({ topics = [] }) {
       <section className="brutal-card cert-claim-card">
         <div className="cert-claim-badge">
           <Sparkles size={16} strokeWidth={2.5} />
-          <span>18 / 18 LESSONS COMPLETED</span>
+          <span>{totalTopics} / {totalTopics} LESSONS COMPLETED</span>
         </div>
 
         <h1 className="cert-claim-title">
