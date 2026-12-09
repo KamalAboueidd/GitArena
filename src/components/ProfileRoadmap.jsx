@@ -1,6 +1,86 @@
 import { ArrowRight, Check, Trophy } from 'lucide-react';
 import '../styles/profile-roadmap.css';
 
+function MiniCertificatePreview({ allDone = false, remainingCount = 0 }) {
+  return (
+    <div className={`rm-cert-preview ${allDone ? 'is-unlocked' : ''}`}>
+      <div className="rm-cert-inner">
+        <div className="rm-cert-top">
+          <div className="rm-cert-brand">
+            <span className="rm-cert-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+                <circle cx="7" cy="6" r="2.2" fill="#FFFFFF" />
+                <circle cx="7" cy="18" r="2.2" fill="#FFFFFF" />
+                <circle cx="17" cy="9" r="2.2" fill="#FFFFFF" />
+                <path
+                  d="M7 8.2V15.8M7 14C11.5 14 17 12.6 17 11.2"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="rm-cert-brand-name">GitArena</span>
+          </div>
+
+          <div className="rm-cert-meta">
+            <span className={`rm-score-pill ${allDone ? 'is-pass' : ''}`}>
+              {allDone ? 'Unlocked ✓' : `${remainingCount} left`}
+            </span>
+            <span className="rm-cert-id">GA-2026-XXXX</span>
+          </div>
+        </div>
+
+        <div className="rm-cert-body">
+          <div className="rm-cert-kicker">CERTIFICATE OF COMPLETION</div>
+          <div className="rm-cert-title">Git, GitHub &amp; Production Workflow Engineering</div>
+          <div className="rm-cert-name-blank" aria-hidden="true">
+            <span className="rm-cert-name-line" />
+          </div>
+        </div>
+
+        <div className="rm-cert-foot">
+          <div className="rm-cert-sig">
+            <svg viewBox="0 0 90 22" width="66" height="16" fill="none" aria-hidden="true">
+              <path
+                d="M4 16 C12 4, 18 18, 26 9 C32 3, 36 17, 45 10 C53 4, 58 15, 68 9 C75 6, 80 12, 86 8"
+                stroke="#111111"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                fill="none"
+              />
+            </svg>
+            <div className="rm-cert-sig-rule" />
+            <div className="rm-cert-sig-sub">Who building GitArena · Verified Graduate</div>
+          </div>
+
+          <div className="rm-cert-qr-wrap" aria-hidden="true">
+            <svg className="rm-cert-qr" viewBox="0 0 28 28" width="28" height="28" fill="none">
+              <rect x="1" y="1" width="26" height="26" rx="2" fill="#FFFFFF" stroke="#D1D5DB" />
+              <rect x="3" y="3" width="7" height="7" stroke="#111111" strokeWidth="1.6" />
+              <rect x="5" y="5" width="3" height="3" fill="#111111" />
+              <rect x="18" y="3" width="7" height="7" stroke="#111111" strokeWidth="1.6" />
+              <rect x="20" y="5" width="3" height="3" fill="#111111" />
+              <rect x="3" y="18" width="7" height="7" stroke="#111111" strokeWidth="1.6" />
+              <rect x="5" y="20" width="3" height="3" fill="#111111" />
+              <rect x="12" y="4" width="2" height="2" fill="#111111" />
+              <rect x="13" y="8" width="3" height="2" fill="#111111" />
+              <rect x="12" y="12" width="4" height="4" fill="#111111" />
+              <rect x="5" y="12" width="4" height="2" fill="#111111" />
+              <rect x="18" y="13" width="3" height="2" fill="#111111" />
+              <rect x="23" y="13" width="2" height="4" fill="#111111" />
+              <rect x="13" y="19" width="3" height="3" fill="#111111" />
+              <rect x="18" y="18" width="2" height="6" fill="#111111" />
+              <rect x="22" y="21" width="3" height="3" fill="#111111" />
+            </svg>
+            <span className="rm-cert-qr-caption">Scan to verify</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function GitBearMascot({ allDone = false, label = 'Here!' }) {
   return (
     <div className={`rm-mascot ${allDone ? 'is-master' : ''}`} aria-hidden="true">
@@ -210,15 +290,10 @@ export default function ProfileRoadmap({ topics = [], completedSlugs = [], pract
                             <Trophy size={18} strokeWidth={2.6} />
                           </div>
 
-                          <div className="rm-card">
-                            <div className="rm-card-top">
-                              <span className="rm-card-num">FINAL · {item.number}</span>
-                              <span className={`rm-score-pill ${allDone ? 'is-pass' : ''}`}>
-                                {allDone ? 'Unlocked' : `${topics.length - completedCount} left`}
-                              </span>
-                            </div>
-                            <div className="rm-card-title">{item.title}</div>
-                          </div>
+                          <MiniCertificatePreview
+                            allDone={allDone}
+                            remainingCount={topics.length - completedCount}
+                          />
                         </a>
                       </div>
                     );

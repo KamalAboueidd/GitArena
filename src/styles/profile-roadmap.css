@@ -357,6 +357,11 @@
     flex: 0 0 calc((100% - 2.7rem) / 4);
   }
 
+  .rm-cert-preview {
+    width: 310px;
+    align-self: flex-start;
+  }
+
   .rm-node-slot {
     flex: 1 1 0;
     min-width: 0;
@@ -383,6 +388,169 @@
     text-decoration: none;
     color: inherit;
   }
+}
+
+/* Miniature GitArena Certificate Preview (Step 25) */
+.rm-cert-preview {
+  width: 100%;
+  max-width: 340px;
+  background-color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  padding: 0.45rem;
+  box-shadow: 4px 4px 0px #111111;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rm-cert-preview.is-unlocked {
+  box-shadow: 4px 4px 0px #ffd60a, 6px 6px 0px #111111;
+}
+
+.rm-node.is-cert:hover .rm-cert-preview {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #111111;
+}
+
+.rm-cert-inner {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 0.7rem 0.8rem;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rm-cert-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rm-cert-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rm-cert-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background-color: #ff5a36;
+  border: 1.5px solid #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rm-cert-brand-name {
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #111111;
+  letter-spacing: -0.02em;
+}
+
+.rm-cert-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.rm-cert-id {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: #6b7280;
+}
+
+.rm-cert-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.rm-cert-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+}
+
+.rm-cert-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #111111;
+}
+
+.rm-cert-name-blank {
+  margin-top: 0.32rem;
+  padding: 0.25rem 0;
+}
+
+.rm-cert-name-line {
+  display: block;
+  width: 68%;
+  height: 9px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e5e7eb 0px,
+    #e5e7eb 8px,
+    transparent 8px,
+    transparent 12px
+  );
+  border-bottom: 1.5px dashed #cbd5e1;
+}
+
+.rm-cert-foot {
+  margin-top: 0.15rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rm-cert-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.rm-cert-sig-rule {
+  width: 82px;
+  height: 1px;
+  background-color: #d1d5db;
+}
+
+.rm-cert-sig-sub {
+  font-size: 0.54rem;
+  color: #6b7280;
+  line-height: 1.2;
+}
+
+.rm-cert-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  flex-shrink: 0;
+}
+
+.rm-cert-qr {
+  display: block;
+}
+
+.rm-cert-qr-caption {
+  font-size: 0.5rem;
+  color: #6b7280;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -451,5 +619,13 @@
     gap: 0.85rem;
     text-decoration: none;
     color: inherit;
+  }
+}
+
+@media (min-width: 960px) {
+  .rm-cert-preview {
+    width: 315px;
+    max-width: none;
+    align-self: flex-start;
   }
 }
