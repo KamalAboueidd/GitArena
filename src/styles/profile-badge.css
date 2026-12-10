@@ -1,0 +1,189 @@
+/* ==========================================================================
+   GitArena — Profile GitHub README Badge Preview Widget
+   ========================================================================== */
+
+.prb-head {
+  align-items: center;
+  gap: 1rem;
+}
+
+.prb-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.prb-live-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  background-color: #22c55e;
+  color: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 2px 2px 0px #111111;
+}
+
+.prb-theme-toggle {
+  display: inline-flex;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0px #111111;
+  background-color: #fffdf8;
+  flex-shrink: 0;
+}
+
+.prb-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.72rem;
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.prb-theme-btn + .prb-theme-btn {
+  border-left: 2px solid #111111;
+}
+
+.prb-theme-btn.is-active {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.prb-grid {
+  margin-top: 1.15rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .prb-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.35rem;
+  }
+}
+
+.prb-preview-stage {
+  padding: 1.15rem;
+  border: 2px solid #111111;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease;
+}
+
+.prb-preview-stage.is-dark {
+  background-color: #010409;
+}
+
+.prb-preview-stage.is-light {
+  background-color: #f4efe4;
+}
+
+.prb-svg-frame {
+  width: 100%;
+  max-width: 500px;
+}
+
+.prb-svg-frame svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.prb-code-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.prb-code-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+.prb-code-box {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  background-color: #141414;
+  color: #f8fafc;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  box-shadow: 3px 3px 0px #111111;
+}
+
+.prb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.prb-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.prb-hint {
+  font-size: 0.78rem;
+  color: #555555;
+}
+
+@media (max-width: 639px) {
+  .prb-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .prb-theme-toggle {
+    width: 100%;
+  }
+
+  .prb-theme-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .prb-preview-stage {
+    padding: 0.65rem;
+  }
+
+  .prb-code-box {
+    padding: 0.65rem 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  .prb-copy-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

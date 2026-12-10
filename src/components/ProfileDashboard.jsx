@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import AvatarCropModal from './AvatarCropModal';
 import ProfileRoadmap from './ProfileRoadmap';
+import ProfileReadmeBadge from './ProfileReadmeBadge';
 import { ARENA_CHALLENGES, ARENA_LEVELS, getArenaRank } from '../data/arena-challenges';
 import { loadArenaState } from '../utils/arena-storage';
 import { loadNotes, NOTES_EVENT } from '../utils/notes-storage';
@@ -569,6 +570,16 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
             topics={topics}
             completedSlugs={completedSlugs}
             practiceByLesson={practiceByLesson}
+          />
+
+          {/* 5. Dynamic GitHub README Stats Badge */}
+          <ProfileReadmeBadge
+            username={username}
+            lessonsDone={completedSlugs.length}
+            totalLessons={topics.length}
+            challengesSolved={stats.solvedArenaCount}
+            totalChallenges={ARENA_CHALLENGES.length}
+            rankLabel={stats.arenaRank.label}
           />
         </>
       )}
