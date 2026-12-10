@@ -174,7 +174,37 @@ export default function ProfileRoadmap({ topics = [], completedSlugs = [], pract
   const completedCount = topics.filter((t) => completedSet.has(t.slug)).length;
   const allDone = topics.length > 0 && completedCount === topics.length;
   const firstPendingIdx = topics.findIndex((t) => !completedSet.has(t.slug));
-  const currentIndex = allDone ? Math.max(0, topics.length - 1) : Math.max(0, firstPendingIdx);
+
+  // Find highest completed lesson and most recently practiced uncompleted lesson
+  let highestCompletedIdx = -1;
+  let latestPracticedIdx = -1;
+  let latestPracticedAt = 0;
+
+  topics.forEach((t, idx) => {
+    if (completedSet.has(t.slug)) {
+      highestCompletedIdx = idx;
+    } else {
+      const lessonData = practiceByLesson?.[t.slug];
+      const hasAnswers = lessonData && Object.keys(lessonData.answers || {}).length > 0;
+      const updatedAt = Number(lessonData?.updatedAt || 0);
+      if (hasAnswers && updatedAt >= latestPracticedAt) {
+        latestPracticedAt = updatedAt;
+        latestPracticedIdx = idx;
+      }
+    }
+  });
+
+  let currentIndex = 0;
+  if (allDone) {
+    currentIndex = Math.max(0, topics.length - 1);
+  } else if (latestPracticedIdx >= 0) {
+    currentIndex = latestPracticedIdx;
+  } else if (highestCompletedIdx >= 0 && highestCompletedIdx + 1 < topics.length) {
+    currentIndex = highestCompletedIdx + 1;
+  } else {
+    currentIndex = Math.max(0, firstPendingIdx);
+  }
+
   const currentTopic = topics[currentIndex] || topics[0];
   const pct = topics.length > 0 ? Math.round((completedCount / topics.length) * 100) : 0;
 
@@ -302,7 +332,14 @@ export default function ProfileRoadmap({ topics = [], completedSlugs = [], pract
                   const globalIdx = rowIdx * 4 + colIdx;
                   const isDone = completedSet.has(item.slug);
                   const isCurrent = !allDone && globalIdx === currentIndex;
-                  const statusClass = isDone ? 'is-done' : isCurrent ? 'is-current' : 'is-pending';
+                  const isSkipped = !isDone && !isCurrent && globalIdx < highestCompletedIdx;
+                  const statusClass = isDone
+                    ? 'is-done'
+                    : isCurrent
+                      ? 'is-current'
+                      : isSkipped
+                        ? 'is-skipped'
+                        : 'is-pending';
 
                   const lessonData = practiceByLesson?.[item.slug];
                   const answers = Object.values(lessonData?.answers || {});
