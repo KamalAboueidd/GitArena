@@ -17,7 +17,7 @@ export default function ProfileReadmeBadge({
   const handle = username || 'your-username';
   const badgeUrl = `https://gitarena.kamaal.online/api/badge/${encodeURIComponent(handle)}.svg?theme=${theme}`;
   const profileUrl = `https://gitarena.kamaal.online/profile/${encodeURIComponent(handle)}`;
-  const markdown = `[![GitArena Stats](${badgeUrl})](${profileUrl})`;
+  const embedCode = `<a href="${profileUrl}"><img src="${badgeUrl}" alt="GitArena Stats" /></a>`;
 
   const previewSvg = useMemo(
     () =>
@@ -35,7 +35,7 @@ export default function ProfileReadmeBadge({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(markdown);
+      await navigator.clipboard.writeText(embedCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -93,7 +93,7 @@ export default function ProfileReadmeBadge({
           </div>
 
           <pre className="prb-code-box">
-            <code>{markdown}</code>
+            <code>{embedCode}</code>
           </pre>
 
           <div className="prb-actions">
@@ -103,7 +103,7 @@ export default function ProfileReadmeBadge({
               onClick={handleCopy}
             >
               {copied ? <Check size={15} strokeWidth={2.8} /> : <Copy size={15} strokeWidth={2.5} />}
-              <span>{copied ? 'Markdown Copied!' : 'Copy Markdown'}</span>
+              <span>{copied ? 'Code Copied!' : 'Copy Embed Code'}</span>
             </button>
             <span className="prb-hint">Updates automatically every time you solve a lesson or challenge.</span>
           </div>
