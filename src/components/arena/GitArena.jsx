@@ -7,9 +7,11 @@ import {
   ChevronDown,
   Eye,
   HelpCircle,
+  ListFilter,
   RotateCcw,
   Send,
   Terminal,
+  X,
   XCircle,
 } from 'lucide-react';
 import ArenaIllustration from './ArenaIllustration';
@@ -101,6 +103,7 @@ export default function GitArena({ challenges, levels }) {
   const [hydrated, setHydrated] = useState(false);
   const [levelFilter, setLevelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [mobileListOpen, setMobileListOpen] = useState(false);
   const [commandInput, setCommandInput] = useState('');
   const [stepFeedback, setStepFeedback] = useState(null);
   const [showHint, setShowHint] = useState(false);
@@ -209,6 +212,7 @@ export default function GitArena({ challenges, levels }) {
     const next = { ...arenaState, activeId: id };
     setArenaState(next);
     saveArenaState(next);
+    setMobileListOpen(false);
     if (typeof window !== 'undefined') {
       const targetUrl = id ? `/arena?challenge=${id}` : '/arena';
       if (window.location.pathname + window.location.search !== targetUrl) {
@@ -319,12 +323,50 @@ export default function GitArena({ challenges, levels }) {
         </div>
       </div>
 
+      {/* Mobile-only Drawer Trigger */}
+      <button
+        type="button"
+        className="brutal-btn ga-mobile-list-trigger"
+        onClick={() => setMobileListOpen(true)}
+      >
+        <span className="ga-mobile-trigger-left">
+          <ListFilter size={16} strokeWidth={2.5} />
+          <span>
+            {activeChallenge
+              ? `Challenges (${challenges.length}) · #${activeChallenge.code}`
+              : `Browse All ${challenges.length} Challenges`}
+          </span>
+        </span>
+        <ChevronDown size={16} strokeWidth={2.5} style={{ transform: 'rotate(-90deg)' }} />
+      </button>
+
+      {mobileListOpen && (
+        <div
+          className="ga-list-backdrop"
+          onClick={() => setMobileListOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Main 2-Column Arena Workspace */}
       <div className="ga-grid">
-        {/* LEFT: 30 Challenges Browser */}
-        <aside className="brutal-card ga-list-panel" aria-label="Arena Challenges List">
+        {/* LEFT: 85 Challenges Browser (Slide-over Drawer on Mobile) */}
+        <aside
+          className={`brutal-card ga-list-panel ${mobileListOpen ? 'is-open' : ''}`}
+          aria-label="Arena Challenges List"
+        >
           <div className="ga-list-header">
-            <div className="ga-list-title">Challenges ({challenges.length})</div>
+            <div className="ga-list-title-row">
+              <div className="ga-list-title">Challenges ({challenges.length})</div>
+              <button
+                type="button"
+                className="ga-list-close"
+                onClick={() => setMobileListOpen(false)}
+                aria-label="Close challenges list"
+              >
+                <X size={18} strokeWidth={2.6} />
+              </button>
+            </div>
             <div className="ga-filters">
               <ArenaDropdown
                 label="Filter by level"
