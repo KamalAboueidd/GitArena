@@ -290,35 +290,41 @@ export const ARABIC_CONTENT = {
   },
   'github-collaboration-and-forking': {
     introAr:
-      'نفترض لقيت مشروع مشهور على GitHub (Open Source) وحابب تصلح فيه خطأ أو تضيف ميزة، أو شغال مع فريق. إزاي تعدل في مشروع مش بتاعك ومالكش صلاحية ترفع عليه مباشرة؟ هنا بيجي دور الـ Fork والـ Upstream!',
+      'نفترض لقيت مشروع Open Source على GitHub وحابب تصلح فيه Bug أو تضيف ميزة، لكن مالكش صلاحية ترفع عليه مباشرة. هنا هتفهم بالترتيب المنطقي وبمثال عملي إزاي تشتغل بـ Fork و origin و upstream، وإزاي تتعامل لو أصحاب المشروع عدلوا في الكود وأنت شغال!',
     whyUseAr:
-      'لأن أصحاب المشاريع المفتوحة ما يقدروش يدوا صلاحية تعديل مباشرة لأي شخص في العالم على كودهم، وإلا الكود هيبوظ! الحل العبقري في GitHub إنك تاخد نسخة مستقلة في حسابك (Fork)، تعدل براحتك، وبعدين تبعتلهم طلب دمج (Pull Request) يراجعوه ويقبلوه.',
+      'لأن أصحاب المشاريع المفتوحة مش بيقدروا يدوا صلاحية الكتابة لأي حد على كودهم مباشرة. نظام الـ Fork بيخليك تاخد نسخة خاصة بيك على حسابك تعدّل فيها بأمان، وبعدين تبعتلهم التعديلات يراجعوها في Pull Request.',
     conceptAr:
-      'تخيل إن في كتاب مشهور في المكتبة العامة (الريبو الأصلي)، وأنت ممنوع تشخبط جواه!\n• Fork (شوكة / تفريع لحسابك): بتنسخ الكتاب ده وتعمل نسخة خاصة بيك جوا مكتبتك أنت على GitHub.\n• Clone: بتنزل نسختك أنت من حسابك على GitHub لجهازك عشان تبدأ تكتب.\n\nطيب دلوقتي بقى عندك نسختين على الإنترنت: نسختك أنت (اسمها origin)، والكتاب الأصلي (بنسميه upstream يعني المنبع).\nمع الوقت، أصحاب المشروع الأصلي بيضيفوا تحديثات جديدة في upstream، فأنت بتحتاج تسحب التحديثات دي عندك بأمر git fetch upstream وبعدين تدمجها عشان نسختك ما تبقاش قديمة، وأنت بترفع تعديلاتك دايماً على origin (حسابك)، ومن هناك تبعت Pull Request للأصلي!',
+      'خلينا نفهمها بمثال واقعي بسيط: تخيل إنك اسمك "أحمد" وعايز تصلح خطأ في مشروع مشهور اسمه `awesome-app` بتاع شركة تانية (رابطه `github.com/company/awesome-app`).\n\nعندنا 3 أماكن بالظبط لازم تفرق بينهم:\n١) الريبو الأصلي (`upstream`): ده المشروع الأساسي بتاع الشركة (`github.com/company/awesome-app`). تقدر تقرأه وتسحب تحديثاته، لكن لو حاولت تعمل عليه `git push` هيقولك ممنوع.\n٢) نسختك على GitHub (`origin` / Fork): أول ما تفتح صفحة المشروع الأصلي وتدوس زرار **Fork** فوق على اليمين، GitHub بينسخ المشروع كله لحسابك أنت ويبقى له رابط جديد باسمك (`github.com/ahmed/awesome-app`). النسخة دي ملكك 100% وتقدر ترفع عليها براحتك.\n٣) جهازك المحلي (Local / Clone): بتنسخ رابط نسختك أنت (`github.com/ahmed/awesome-app`) من زرار Code الأخضر وتنزله على جهازك بـ `git clone` — هنا Git تلقائياً بيسمي نسختك على GitHub باسم **`origin`**. بعدين بتدخل الفولدر وتعرّف جهازك على رابط الشركة الأصلي باسم **`upstream`** بأمر `git remote add upstream https://github.com/company/awesome-app.git`.\n\nطيب سؤال مهم جداً: افرض الشركة (أصحاب `upstream`) نزلوا تحديثات جديدة وأنا شغال على تعديلي، إيه اللي هيحصل؟\n• عشان كده القاعدة الذهبية: **أوعى تعدّل على فرع `main` أبداً!** سيبه نضيف عشان يفضل مراية للمشروع الأصلي، وافتح فرع جديد لشغلك بأمر `git switch -c fix-navbar`.\n• لما الشركة تنزل تحديثات جديدة، بتقف على `main` (`git switch main`) وتجيب تحديثاتهم بأمر `git fetch upstream` (بينزل الأخبار في الخلفية من غير ما يلمس ملفاتك) وبعدين تدمجها في `main` بأمر `git merge upstream/main` — وهنا الدمج بيتم بسلاسة 100% من غير أي Conflict لأنك ما عدّلتش سطر واحد في `main`!\n• الخطوة اللي بعدها: بترجع لفرع شغلك (`git switch fix-navbar`) وتدمج فيه آخر تحديثات `main` بأمر `git merge main` عشان فرعك يبقى محدث بأحدث كود.\n• **طب افرض تعديل الشركة الجديد اتعارض مع نفس السطر اللي أنت عدلته في `fix-navbar`؟** هنا بيحصل **Merge Conflict** طبيعي جداً: بتفتح الملف في VS Code، تختار الكود الصح، تمسح علامات `<<<<<<<` و `=======` و `>>>>>>>`، وتعمل `git add .` ثم `git commit -m "Resolve conflict with upstream"`. بعدها بترفع فرعك على حسابك أنت (`git push -u origin fix-navbar`) وتدوس على زرار **Compare & pull request** على GitHub عشان تبعت تعديلك للشركة نضيف وسليم وجاهز للمراجعة!',
     practicalAr:
-      'القاعدة الذهبية في المساهمات: اضغط Fork على GitHub -> اعمل Clone من حسابك -> ضيف رابط المشروع الأصلي باسم upstream -> افتح Feature Branch جديد لشغلك بدل ما تعدل على main.',
+      'احفظ التسلسل ده زي اسمك: Fork على GitHub -> Clone من حسابك أنت (origin) -> اربط الأصلي كـ upstream -> افتح Branch جديد لشغلك وسيب main نضيف -> حدّث من upstream قبل ما تفتح Pull Request.',
     practicalStepsAr: [
-      'افتح المشروع الأصلي على GitHub واضغط زرار Fork فوق على اليمين عشان يتنسخ في حسابك.',
-      'انسخ رابط الـ Fork من حسابك أنت (مش الأصلي) وشغّل git clone <your-fork-url> ثم ادخل الفولدر بـ cd.',
-      'اربط المشروع الأصلي كـ Remote تاني باسم upstream: اكتب git remote add upstream <original-repo-url>.',
-      'قبل ما تبدأ أو عشان تحدث نسختك، اسحب جديد المشروع الأصلي: git fetch upstream ثم git merge upstream/main.',
-      'افتح Branch جديد (git switch -c fix-typo)، عدل، ارفع على حسابك (git push -u origin fix-typo)، واضغط Contribute -> Open Pull Request.',
+      'افتح المشروع الأصلي على GitHub (مثلاً company/awesome-app) واضغط زرار Fork فوق على اليمين عشان يتنسخ لحسابك (ahmed/awesome-app).',
+      'من صفحتك أنت (ahmed/awesome-app)، اضغط زرار Code الأخضر وانسخ الرابط، وشغّل في الـ Terminal: git clone <your-fork-url> ثم ادخل الفولدر بأمر cd awesome-app.',
+      'تأكد إن origin متوصل بحسابك بأمر git remote -v، وبعدين ضيف رابط المشروع الأصلي كـ upstream بأمر: git remote add upstream <original-repo-url>.',
+      'سيب فرع main نضيف، وافتح فرع جديد للتعديل بتاعك بأمر: git switch -c fix-navbar، عدّل الكود واحفظه بـ git add . و git commit -m "Fix navbar".',
+      'عشان تتابع تحديثات المشروع الأصلي قبل الرفع: ارجع لـ main (git switch main)، نفّذ git fetch upstream ثم git merge upstream/main. بعدين ارجع لفرعك (git switch fix-navbar) ونفّذ git merge main (ولو ظهر Conflict حله بـ add و commit).',
+      'أخيراً ارفع فرعك لحسابك أنت بـ: git push -u origin fix-navbar، وافتح حسابك على GitHub واضغط Compare & pull request عشان تبعت تعديلاتك للمشروع الأصلي!',
     ],
     commandDescriptionsAr: {
-      'git remote add upstream <original-url>': 'بيسجل رابط المشروع الأصلي باسم upstream عشان تقدر تتابع وتنزل تحديثاته.',
-      'git fetch upstream': 'بيجيب أحدث الـ Commits والتعديلات من المشروع الأصلي من غير ما يلمس ملفاتك.',
-      'git merge upstream/main': 'بيدمج تحديثات فرع main بتاع المشروع الأصلي جوا فرع main اللي عندك.',
+      'git remote add upstream <original-url>': 'بيسجل رابط المشروع الأصلي (بتاع أصحابه) تحت اسم upstream عشان تقدر تسحب منه أحدث التحديثات.',
+      'git fetch upstream': 'بيسحب أحدث الـ Commits من المشروع الأصلي في الخلفية من غير ما يغير ولا سطر في ملفاتك الحالية.',
+      'git merge upstream/main': 'بيدمج التحديثات اللي نزلت من فرع main الأصلي جوا فرع main عندك عشان نسختك تفضل محدثة دايماً.',
     },
     mistakesAr: [
       {
         title: 'تعديل الكود مباشرة على main في الـ Fork بتاعك',
         description:
-          'لو عدلت على main وبعدين حبيت تبعت Pull Request تاني لميزة مختلفة، الشغل القديم هيتلخبط مع الجديد! دايماً اعمل Branch جديد لكل تعديل وخلي main نسخة طبق الأصل من upstream.',
+          'لو عدلت على main، أول ما تسحب تحديثات upstream هيحصل Conflicts وتلخبط بين شغلك وشغلهم! خلي main نضيف دايماً واشتغل في Branch جديد لكل تعديل.',
       },
       {
         title: 'محاولة عمل git push مباشرة على upstream',
         description:
-          'المشروع الأصلي مالكش صلاحية الكتابة فيه، هيرفضه بـ Permission Denied. دايماً اعمل push لـ origin (نسختك) وبعدين افتح Pull Request.',
+          'المشروع الأصلي مالكش صلاحية الكتابة فيه، هيرفضه بـ Permission Denied. دايماً اعمل push لـ origin (حسابك) وبعدين افتح Pull Request للأصلي.',
+      },
+      {
+        title: 'نسخ رابط المشروع الأصلي بدل رابط الـ Fork بتاعك عند git clone',
+        description:
+          'لو عملت clone من رابط المشروع الأصلي مباشرة، هيكون origin بيشاور على الأصلي ومش هتعرف تعمل push! اتأكد إن الرابط فيه اسم حسابك أنت على GitHub.',
       },
     ],
     proTipAr:

@@ -586,7 +586,7 @@ const DEFAULT_FALLBACK_STEPS = (slug, topicTitle) => ({
   ],
 });
 
-export function getSimulationForTopic(slug, title) {
+export function getSimulationForTopic(slug) {
   if (slug === 'git-merge-and-conflict-basics') return null;
-  return LESSON_SIMULATIONS[slug] || DEFAULT_FALLBACK_STEPS(slug, title);
+  return LESSON_SIMULATIONS[slug] || null;
 }
