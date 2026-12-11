@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdminDashboard from '../../../components/AdminDashboard';
+
+export const prerender = false;
+---
+
+<BaseLayout
+  title="GitArena Ops HQ"
+  description="Private Admin Console"
+  hideFooter
+  hideSearch
+>
+  <meta slot="head" name="robots" content="noindex, nofollow, noarchive" />
+  <AdminDashboard client:load />
+</BaseLayout>
