@@ -206,7 +206,7 @@ export default function SearchModal({ topics, commands }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Search GitCamp"
+          aria-label="Search GitArena"
           onClick={() => setOpen(false)}
           style={{
             position: 'fixed',

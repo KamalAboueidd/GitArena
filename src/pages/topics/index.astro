@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_TOPICS, CATEGORIES } from '../../data/topics';
+
+const grouped = CATEGORIES.map((cat) => ({
+  ...cat,
+  topics: ALL_TOPICS.filter((t) => t.category === cat.id),
+})).filter((g) => g.topics.length > 0);
+---
+
+<BaseLayout
+  title="All 24 Git & GitHub Lessons"
+  description="Browse the complete 24-lesson GitArena curriculum in Egyptian Arabic — from your first commit to Rebase, Reflog, CI/CD, and Worktrees."
+>
+  <main class="container" style="padding: 2rem 0 4rem;">
+    <header style="margin-bottom: 2rem;">
+      <span
+        class="brutal-badge"
+        style="background-color: var(--color-accent-secondary); margin-bottom: 0.65rem; display: inline-flex;"
+      >
+        CURRICULUM · {ALL_TOPICS.length} LESSONS
+      </span>
+      <h1 style="margin: 0.2rem 0 0.5rem; font-size: clamp(1.75rem, 4vw, 2.5rem);">
+        Git &amp; GitHub Lessons Index
+      </h1>
+      <p class="rtl-text" style="margin: 0; color: var(--color-muted); max-width: 640px;">
+        فهرس الكورس كامل بالترتيب من الصفر للاحتراف — اختار أي درس وابدأ التطبيق العملي على طول.
+      </p>
+    </header>
+
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      {grouped.map((group) => (
+        <section class="brutal-card" style="padding: 1.25rem;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 2px solid var(--color-border); padding-bottom: 0.65rem;">
+            <h2 style="margin: 0; font-size: 1.15rem;">{group.title}</h2>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 800; color: var(--color-muted);">
+              {group.topics.length} LESSONS
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem;">
+            {group.topics.map((topic) => (
+              <a
+                href={`/topics/${topic.slug}`}
+                class="brutal-card"
+                style="padding: 0.85rem 0.95rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 0.35rem; box-shadow: 3px 3px 0px var(--color-border);"
+              >
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                  <span style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--color-accent-primary);">
+                    LESSON {String(topic.number).padStart(2, '0')}
+                  </span>
+                  <span style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: var(--color-muted);">
+                    {topic.difficulty}
+                  </span>
+                </div>
+                <strong style="font-size: 0.95rem; line-height: 1.35;">{topic.title}</strong>
+                <span class="rtl-text" style="font-size: 0.8rem; color: var(--color-muted); line-height: 1.5;">
+                  {topic.arabic?.introAr || topic.summary}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

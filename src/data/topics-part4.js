@@ -141,7 +141,7 @@ export const TOPICS_PART_4 = [
     number: 21,
     slug: 'github-actions-and-cicd',
     title: 'GitHub Actions & CI/CD Basics',
-    category: 'github-features',
+    category: 'advanced-basics',
     difficulty: 'Intermediate',
     summary:
       'Automate tests, linting, and deployments on every push or Pull Request using YAML workflows inside .github/workflows/.',
