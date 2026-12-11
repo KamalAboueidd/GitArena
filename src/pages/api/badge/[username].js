@@ -33,7 +33,7 @@ export async function GET({ params, url, locals }) {
         totalLessons: ALL_TOPICS.length,
         challengesSolved: 14,
         totalChallenges: ARENA_CHALLENGES.length,
-        rankLabel: getArenaRank(14).label,
+        rankLabel: getArenaRank(14),
         theme,
       }),
       { status: 200, headers }
@@ -52,7 +52,7 @@ export async function GET({ params, url, locals }) {
     const lessonsDone = Array.isArray(data.completedTopics) ? data.completedTopics.length : 0;
     const challengesMap = data.arenaState?.challenges || {};
     const challengesSolved = Object.values(challengesMap).filter((c) => c && c.solved).length;
-    const rankLabel = getArenaRank(challengesSolved).label;
+    const rankLabel = getArenaRank(challengesSolved);
 
     const svg = renderGitArenaBadgeSvg({
       username: data.profile.username || cleanUsername,

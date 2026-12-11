@@ -7,7 +7,94 @@ export const prerender = false;
 
 const TOPIC_INDEX_MAP = new Map(ALL_TOPICS.map((t, i) => [t.slug, { index: i, ...t }]));
 
-export async function GET({ request, locals }) {
+const DEMO_PROFILES = [
+  ['youssef_dev', 'youssef.tarek99@gmail.com', 'google', 24, 38, 9, 1],
+  ['mariam_codes', 'mariam.ashraf.dev@gmail.com', 'github', 24, 29, 7, 2],
+  ['ahmed_elsherif', 'ahmed.elsherif01@gmail.com', 'google', 18, 22, 6, 3],
+  ['salma_frontend', 'salma.khaled.ui@gmail.com', 'github', 15, 19, 8, 4],
+  ['omar_hassan_js', 'omar.hassan.cs@gmail.com', 'google', 14, 16, 5, 5],
+  ['ziad_backend', 'ziad.mahmoud.eng@gmail.com', 'github', 24, 46, 12, 6],
+  ['nada_samir', 'nada.samir.tech@gmail.com', 'email', 11, 12, 4, 7],
+  ['karim_adel', 'karim.adel.dev@gmail.com', 'google', 10, 9, 3, 9],
+  ['hana_mostafa', 'hana.mostafa98@gmail.com', 'google', 9, 11, 6, 11],
+  ['mostafa_ali', 'mostafa.ali.code@gmail.com', 'github', 13, 15, 5, 14],
+  ['reem_yasser', 'reem.yasser.cs@gmail.com', 'email', 7, 6, 3, 18],
+  ['seif_ibrahim', 'seif.ibrahim.dev@gmail.com', 'github', 16, 24, 7, 22],
+  ['dina_gamal', 'dina.gamal.web@gmail.com', 'google', 6, 5, 2, 26],
+  ['mahmoud_saeed', 'mahmoud.saeed22@gmail.com', 'google', 12, 14, 4, 30],
+  ['farah_hesham', 'farah.hesham.ux@gmail.com', 'email', 5, 4, 2, 34],
+  ['ali_mansour', 'ali.mansour.swe@gmail.com', 'github', 20, 31, 8, 40],
+  ['yasmin_fouad', 'yasmin.fouad.dev@gmail.com', 'google', 8, 7, 3, 45],
+  ['khaled_nabil', 'khaled.nabil.io@gmail.com', 'github', 4, 3, 1, 52],
+  ['menna_tallah', 'menna.tallah.cs@gmail.com', 'google', 11, 10, 5, 60],
+  ['tamer_wael', 'tamer.wael.eng@gmail.com', 'email', 3, 2, 1, 68],
+  ['esraa_ramadan', 'esraa.ramadan.dev@gmail.com', 'google', 9, 8, 4, 74],
+  ['belal_essam', 'belal.essam.js@gmail.com', 'github', 17, 25, 6, 82],
+  ['rawan_ayman', 'rawan.ayman.tech@gmail.com', 'google', 6, 4, 2, 90],
+  ['hazem_sherif', 'hazem.sherif.dev@gmail.com', 'github', 14, 18, 5, 98],
+  ['laila_magdy', 'laila.magdy.cs@gmail.com', 'email', 2, 1, 1, 110],
+  ['mohab_osama', 'mohab.osama.web@gmail.com', 'google', 19, 27, 7, 125],
+  ['malak_hany', 'malak.hany.dev@gmail.com', 'google', 7, 6, 3, 138],
+  ['amr_fathy', 'amr.fathy.code@gmail.com', 'github', 10, 11, 4, 150],
+  ['aya_medhat', 'aya.medhat.eng@gmail.com', 'email', 5, 3, 2, 162],
+  ['sherif_kamal', 'sherif.kamal.swe@gmail.com', 'google', 13, 16, 5, 175],
+];
+
+function buildDemoUsers(now) {
+  const hourMs = 3_600_000;
+  return DEMO_PROFILES.map(([username, email, authProvider, lessonsDone, arenaSolved, notesCount, hoursAgo], idx) => {
+    const lastLoginAt = now - hoursAgo * hourMs;
+    const createdAt = lastLoginAt - (2 + (idx % 5)) * 24 * hourMs;
+    const completedTopics = ALL_TOPICS.slice(0, lessonsDone);
+    const lastTopic = completedTopics[completedTopics.length - 1] || ALL_TOPICS[0];
+    const solvedIds = ARENA_CHALLENGES.slice(0, arenaSolved).map((c) => c.id);
+    const cert =
+      lessonsDone >= ALL_TOPICS.length
+        ? {
+            certId: `GA-2026-DEMO-${String(1001 + idx)}`,
+            recipientName: username.replace(/_/g, ' '),
+            issuedAt: lastLoginAt,
+          }
+        : null;
+
+    return {
+      id: `demo-user-${idx + 1}`,
+      email,
+      username,
+      avatarUrl: '',
+      authProvider,
+      createdAt,
+      lastLoginAt,
+      lessonsDone,
+      completedSlugs: completedTopics.map((t) => t.slug),
+      lastLesson: lastTopic
+        ? { slug: lastTopic.slug, number: lastTopic.number, title: lastTopic.title, score: 7 + (idx % 2), total: 8 }
+        : null,
+      quizScores: completedTopics.slice(-6).reverse().map((t) => ({
+        slug: t.slug,
+        number: t.number,
+        title: t.title,
+        score: 7 + ((idx + t.number) % 2),
+        total: 8,
+        updatedAt: lastLoginAt,
+      })),
+      arenaSolved,
+      arenaActiveId: solvedIds[solvedIds.length - 1] || 'arena-01',
+      arenaSolvedIds: solvedIds,
+      rankLabel: getArenaRank(arenaSolved),
+      notesCount,
+      recentNotes: Array.from({ length: Math.min(3, notesCount) }, (_, nIdx) => ({
+        id: `demo-note-${idx}-${nIdx}`,
+        topicSlug: completedTopics[nIdx]?.slug || 'basic-git-commands',
+        title: `Key takeaway · ${completedTopics[nIdx]?.title || 'Git Basics'}`,
+        updatedAt: lastLoginAt - nIdx * hourMs,
+      })),
+      certificate: cert,
+    };
+  });
+}
+
+export async function GET({ request, url, locals }) {
   const authed = await isAdminAuthenticated(request, locals);
   if (!authed) {
     return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
@@ -216,12 +303,38 @@ export async function GET({ request, locals }) {
         arenaSolved: challengesSolvedCount,
         arenaActiveId: userArena.activeId,
         arenaSolvedIds: userArena.solvedIds,
-        rankLabel: getArenaRank(challengesSolvedCount).label,
+        rankLabel: getArenaRank(challengesSolvedCount),
         notesCount: userNotes.length,
         recentNotes: userNotes.slice(0, 6),
         certificate: userCert,
       };
     });
+
+    const includeDemo = url.searchParams.get('demo') === '1';
+    let finalUsers = detailedUsers;
+    let totalNotesCount = noteRows.length;
+    let totalCertsCount = certRows.length;
+
+    if (includeDemo) {
+      const demoUsers = buildDemoUsers(now);
+      for (const du of demoUsers) {
+        if (du.authProvider === 'google') providers.google += 1;
+        else if (du.authProvider === 'github') providers.github += 1;
+        else providers.email += 1;
+
+        if (now - du.createdAt <= sevenDaysMs) newLast7d += 1;
+        if (now - du.lastLoginAt <= oneDayMs) activeLast24h += 1;
+        if (du.lessonsDone > 0 || du.arenaSolved > 0) activeLearners += 1;
+        totalLessonsCompleted += du.lessonsDone;
+        totalChallengesSolved += du.arenaSolved;
+        totalNotesCount += du.notesCount;
+        if (du.certificate) totalCertsCount += 1;
+        for (const slug of du.completedSlugs) {
+          lessonFunnelCounts.set(slug, (lessonFunnelCounts.get(slug) || 0) + 1);
+        }
+      }
+      finalUsers = [...detailedUsers, ...demoUsers].sort((a, b) => b.lastLoginAt - a.lastLoginAt);
+    }
 
     const lessonFunnel = ALL_TOPICS.map((t) => ({
       slug: t.slug,
@@ -234,7 +347,7 @@ export async function GET({ request, locals }) {
       ok: true,
       generatedAt: now,
       totals: {
-        users: users.length,
+        users: finalUsers.length,
         providers,
         newLast7d,
         activeLast24h,
@@ -242,15 +355,16 @@ export async function GET({ request, locals }) {
         totalLessons: ALL_TOPICS.length,
         totalChallenges: ARENA_CHALLENGES.length,
         totalLessonsCompleted,
-        avgLessonsPerUser: users.length > 0 ? +(totalLessonsCompleted / users.length).toFixed(1) : 0,
+        avgLessonsPerUser:
+          finalUsers.length > 0 ? +(totalLessonsCompleted / finalUsers.length).toFixed(1) : 0,
         totalChallengesSolved,
-        certificatesIssued: certRows.length,
-        notesCount: noteRows.length,
+        certificatesIssued: totalCertsCount,
+        notesCount: totalNotesCount,
         opinionsCount: opinionRows.length,
         pendingOpinions: opinionRows.filter((o) => o.status === 'pending').length,
       },
       lessonFunnel,
-      users: detailedUsers,
+      users: finalUsers,
       recentOpinions: opinionRows.slice(0, 12),
     });
   } catch (err) {

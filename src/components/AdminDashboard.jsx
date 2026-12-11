@@ -121,7 +121,12 @@ export default function AdminDashboard() {
     setLoadingData(true);
     setLoadError('');
     try {
-      const res = await fetch('/api/admin/overview', { credentials: 'include' });
+      const isDemo =
+        typeof window !== 'undefined' &&
+        new URLSearchParams(window.location.search).get('demo') === '1';
+      const res = await fetch(`/api/admin/overview${isDemo ? '?demo=1' : ''}`, {
+        credentials: 'include',
+      });
       if (res.status === 401) {
         setStatus('locked');
         setData(null);

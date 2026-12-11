@@ -579,7 +579,7 @@ export default function ProfileDashboard({ topics = [], publicData = null }) {
             totalLessons={topics.length}
             challengesSolved={stats.solvedArenaCount}
             totalChallenges={ARENA_CHALLENGES.length}
-            rankLabel={stats.arenaRank.label}
+            rankLabel={stats.arenaRank}
           />
         </>
       )}
