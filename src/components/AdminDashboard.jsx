@@ -9,9 +9,11 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  Mail,
   MessageSquare,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   StickyNote,
   Trophy,
@@ -117,6 +119,20 @@ export default function AdminDashboard() {
   const [expandedUserId, setExpandedUserId] = useState(null);
   const [showFunnel, setShowFunnel] = useState(false);
 
+  // Email Broadcast composer
+  const [showMailer, setShowMailer] = useState(false);
+  const [mailSubject, setMailSubject] = useState('شكراً لتسجيلك في GitArena! شاركنا رأيك 🙌');
+  const [mailHeadline, setMailHeadline] = useState('شكراً إنك بقيت جزء من مجتمع GitArena!');
+  const [mailBody, setMailBody] = useState(
+    'مبسوطين جداً إنك سجّلت في GitArena وبدأت رحلتك في تعلم Git و GitHub خطوة بخطوة.\n\nعشان نطوّر المنصة ونضيفلك دروس وتحديات أكتر، يهمنا جداً نسمع رأيك! تقدر تدخل على صفحة الـ Discussions على GitHub تشاركنا تجربتك، أو تسأل أي سؤال في قسم Q&A وهنرد عليك فوراً.\n\nبالتوفيق في باقي الـ 24 درس وتحديات GitLabs — ومستنيين نشوف شهادتك قريب!'
+  );
+  const [mailCtaLabel, setMailCtaLabel] = useState('شاركنا رأيك في Discussions');
+  const [mailCtaUrl, setMailCtaUrl] = useState('https://github.com/KamalAboueidd/GitArena/discussions');
+  const [testEmail, setTestEmail] = useState('');
+  const [confirmSendAll, setConfirmSendAll] = useState(false);
+  const [sendingMail, setSendingMail] = useState(false);
+  const [mailResult, setMailResult] = useState(null);
+
   const loadOverview = async () => {
     setLoadingData(true);
     setLoadError('');
@@ -189,6 +205,44 @@ export default function AdminDashboard() {
     }
     setData(null);
     setStatus('locked');
+  };
+
+  const handleSendEmail = async (mode) => {
+    setSendingMail(true);
+    setMailResult(null);
+    try {
+      const res = await fetch('/api/admin/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          mode,
+          testEmail,
+          subject: mailSubject,
+          headline: mailHeadline,
+          bodyText: mailBody,
+          ctaLabel: mailCtaLabel,
+          ctaUrl: mailCtaUrl,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        setMailResult({ ok: false, text: json.error || 'Failed to send email.' });
+      } else {
+        setMailResult({
+          ok: true,
+          text:
+            mode === 'test'
+              ? `Test email sent to ${testEmail}!`
+              : `Sent to ${json.sent}/${json.total} users (${json.failed} failed).`,
+        });
+        setConfirmSendAll(false);
+      }
+    } catch {
+      setMailResult({ ok: false, text: 'Network error while sending email.' });
+    } finally {
+      setSendingMail(false);
+    }
   };
 
   const filteredUsers = useMemo(() => {
@@ -363,6 +417,139 @@ export default function AdminDashboard() {
           <div className="adm-kpi-val">{totals.opinionsCount ?? 0}</div>
           <div className="adm-kpi-sub">{totals.pendingOpinions ?? 0} pending review</div>
         </div>
+      </section>
+
+      {/* Collapsible Email Broadcast Panel (Brevo) */}
+      <section className="brutal-card adm-card">
+        <div className="adm-card-head">
+          <div>
+            <h2>Email Users (Arabic Neo-Brutalist Template)</h2>
+            <p className="adm-muted">
+              Send a styled Arabic thank-you &amp; Discussions invite via Brevo — test to your inbox first.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="brutal-btn brutal-btn-secondary adm-sm-btn"
+            onClick={() => setShowMailer((v) => !v)}
+          >
+            <Mail size={15} strokeWidth={2.5} />
+            <span>{showMailer ? 'Hide Composer' : 'Compose Email'}</span>
+          </button>
+        </div>
+
+        {showMailer && (
+          <div className="adm-mailer-form">
+            <div className="adm-mailer-row">
+              <label>
+                <span>Email Subject</span>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={mailSubject}
+                  onChange={(e) => setMailSubject(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>Card Headline</span>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={mailHeadline}
+                  onChange={(e) => setMailHeadline(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <label>
+              <span>Message Body (Arabic RTL)</span>
+              <textarea
+                rows={5}
+                dir="rtl"
+                value={mailBody}
+                onChange={(e) => setMailBody(e.target.value)}
+              />
+            </label>
+
+            <div className="adm-mailer-row">
+              <label>
+                <span>CTA Button Text</span>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={mailCtaLabel}
+                  onChange={(e) => setMailCtaLabel(e.target.value)}
+                />
+              </label>
+              <label>
+                <span>CTA Link URL</span>
+                <input
+                  type="url"
+                  value={mailCtaUrl}
+                  onChange={(e) => setMailCtaUrl(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="adm-mailer-actions">
+              <div className="adm-test-send">
+                <input
+                  type="email"
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  placeholder="Your email for test preview..."
+                />
+                <button
+                  type="button"
+                  className="brutal-btn adm-sm-btn"
+                  disabled={sendingMail}
+                  onClick={() => handleSendEmail('test')}
+                >
+                  <Send size={14} strokeWidth={2.5} />
+                  <span>{sendingMail ? 'Sending...' : 'Send Test'}</span>
+                </button>
+              </div>
+
+              {!confirmSendAll ? (
+                <button
+                  type="button"
+                  className="brutal-btn brutal-btn-primary adm-sm-btn"
+                  disabled={sendingMail}
+                  onClick={() => setConfirmSendAll(true)}
+                >
+                  <Mail size={14} strokeWidth={2.5} />
+                  <span>Send to All Real Users ({totals.users ?? 0})</span>
+                </button>
+              ) : (
+                <div className="adm-confirm-bar">
+                  <span>Sure? Sends live emails to all registered DB users.</span>
+                  <button
+                    type="button"
+                    className="brutal-btn brutal-btn-primary adm-sm-btn"
+                    disabled={sendingMail}
+                    onClick={() => handleSendEmail('all')}
+                  >
+                    <span>{sendingMail ? 'Sending...' : 'Confirm Send All'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="brutal-btn adm-sm-btn"
+                    disabled={sendingMail}
+                    onClick={() => setConfirmSendAll(false)}
+                  >
+                    <span>Cancel</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {mailResult && (
+              <div className={mailResult.ok ? 'adm-mail-ok' : 'ga-form-error'}>
+                {mailResult.text}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Collapsible 24-Lesson Completion Funnel */}
