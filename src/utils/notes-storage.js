@@ -23,6 +23,11 @@ export function parseHighlightNote(note) {
   };
 }
 
+export function isPureHighlightNote(note) {
+  const { isHighlight, comment } = parseHighlightNote(note);
+  return isHighlight && !comment;
+}
+
 export function getHighlightJumpUrl(note) {
   if (!note?.topicSlug || note.topicSlug === 'general') return '';
   if (note.topicSlug.startsWith('arena-')) return `/arena?challenge=${note.topicSlug}`;
@@ -40,7 +45,7 @@ function promptSignIn(reason) {
 
 function getActiveNotesFromList(items) {
   return (Array.isArray(items) ? items : [])
-    .filter((n) => n && !n.deleted)
+    .filter((n) => n && !n.deleted && !isPureHighlightNote(n))
     .sort((a, b) => {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
       return (b.updatedAt || 0) - (a.updatedAt || 0);

@@ -4,7 +4,7 @@ import { Highlighter, Lock, Send, X } from 'lucide-react';
 import {
   createNote,
   HIGHLIGHT_NOTE_TITLE,
-  loadNotes,
+  loadAllNotesIncludingDeleted,
   NOTES_EVENT,
   openKeepNotes,
   parseHighlightNote,
@@ -26,11 +26,11 @@ function clearDomHighlights(container) {
 
 function highlightQuoteInContainer(container, quote, noteId, hlColor = 'green') {
   const needle = quote.replace(/\s+/g, ' ').trim();
-  if (!needle || needle.length < 3) return null;
+  if (!needle || needle.length < 2) return null;
 
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
-      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
       const el = node.parentElement;
       if (!el) return NodeFilter.FILTER_REJECT;
       if (
@@ -44,34 +44,66 @@ function highlightQuoteInContainer(container, quote, noteId, hlColor = 'green') 
     },
   });
 
-  const nodes = [];
-  let n;
-  while ((n = walker.nextNode())) {
-    nodes.push(n);
-  }
+  // Build normalized text stream with char -> { node, offset } mapping across inline elements (<code>, <strong>, etc.)
+  const charMap = [];
+  let normalized = '';
+  let lastWasSpace = true;
 
-  for (const textNode of nodes) {
-    const text = textNode.nodeValue;
-    const idx = text.indexOf(needle);
-    if (idx !== -1) {
-      try {
-        const range = document.createRange();
-        range.setStart(textNode, idx);
-        range.setEnd(textNode, idx + needle.length);
-        const mark = document.createElement('mark');
-        mark.className = 'ga-user-highlight';
-        mark.dataset.hlColor = hlColor;
-        mark.dataset.hlQuote = needle;
-        if (noteId) mark.dataset.hlId = noteId;
-        mark.title = 'Highlighted Note — اضغط لعرض الملاحظات';
-        range.surroundContents(mark);
-        return mark;
-      } catch {
-        // Ignore cross-node ranges
+  let textNode;
+  while ((textNode = walker.nextNode())) {
+    const raw = textNode.nodeValue || '';
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (/\s/.test(ch)) {
+        if (!lastWasSpace) {
+          normalized += ' ';
+          charMap.push({ node: textNode, offset: i });
+          lastWasSpace = true;
+        }
+      } else {
+        normalized += ch;
+        charMap.push({ node: textNode, offset: i });
+        lastWasSpace = false;
       }
     }
   }
-  return null;
+
+  const matchIdx = normalized.indexOf(needle);
+  if (matchIdx === -1) return null;
+
+  const matchEnd = matchIdx + needle.length;
+  const segments = [];
+  for (let p = matchIdx; p < matchEnd; p++) {
+    const entry = charMap[p];
+    if (!entry) continue;
+    const prev = segments[segments.length - 1];
+    if (prev && prev.node === entry.node) {
+      prev.end = entry.offset + 1;
+    } else {
+      segments.push({ node: entry.node, start: entry.offset, end: entry.offset + 1 });
+    }
+  }
+
+  let firstMark = null;
+  // Wrap in reverse order so earlier node offsets remain valid
+  for (let s = segments.length - 1; s >= 0; s--) {
+    const seg = segments[s];
+    try {
+      const range = document.createRange();
+      range.setStart(seg.node, seg.start);
+      range.setEnd(seg.node, seg.end);
+      const mark = document.createElement('mark');
+      mark.className = 'ga-user-highlight';
+      mark.dataset.hlColor = hlColor;
+      mark.dataset.hlQuote = needle;
+      if (noteId) mark.dataset.hlId = noteId;
+      range.surroundContents(mark);
+      firstMark = mark;
+    } catch {
+      // Skip any invalid split
+    }
+  }
+  return firstMark;
 }
 
 export default function LessonHighlighter({ slug }) {
@@ -87,7 +119,7 @@ export default function LessonHighlighter({ slug }) {
     if (!container) return;
     clearDomHighlights(container);
 
-    const notes = loadNotes().filter((n) => n.topicSlug === slug);
+    const notes = loadAllNotesIncludingDeleted().filter((n) => n && !n.deleted && n.topicSlug === slug);
     const createdMarks = [];
     for (const note of notes) {
       const { isHighlight, quote } = parseHighlightNote(note);

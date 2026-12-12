@@ -6,7 +6,7 @@ import {
   resetCloudStore,
   setCloudStoreAuth,
 } from './cloud-store';
-import { loadAllNotesIncludingDeleted, NOTES_EVENT } from './notes-storage';
+import { isPureHighlightNote, loadAllNotesIncludingDeleted, NOTES_EVENT } from './notes-storage';
 import { loadAllPracticeData } from './practice-storage';
 import { getCompletedSlugs, PROGRESS_EVENT } from './progress';
 
@@ -62,7 +62,9 @@ function applyServerSnapshot(snapshot) {
   isApplyingSnapshot = true;
   try {
     hydrateCloudStore(snapshot);
-    const activeNotes = (getCloudStore().notes || []).filter((n) => n && !n.deleted);
+    const activeNotes = (getCloudStore().notes || []).filter(
+      (n) => n && !n.deleted && !isPureHighlightNote(n)
+    );
     const nextNotesJson = JSON.stringify(activeNotes);
     if (nextNotesJson !== lastDispatchedNotesJson) {
       lastDispatchedNotesJson = nextNotesJson;
