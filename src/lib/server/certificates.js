@@ -22,7 +22,8 @@ export function generateCertId() {
   const hex = Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0').toUpperCase())
     .join('');
-  return `GA-2027-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+  const year = new Date().getUTCFullYear();
+  return `GA-${year}-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
 }
 
 export async function getUserCourseCompletionCount(db, userId) {
