@@ -11,6 +11,7 @@ const TYPE_LABELS = {
   'fix-command': 'FIX THE COMMAND',
   'predict-output': 'PREDICT THE OUTPUT',
   'complete-command': 'COMPLETE THE COMMAND',
+  'fill-command': 'COMPLETE THE COMMAND',
 };
 
 export default function PracticeQuestion({
@@ -23,7 +24,8 @@ export default function PracticeQuestion({
   const isCommandType =
     question.type === 'write-command' ||
     question.type === 'fix-command' ||
-    question.type === 'complete-command';
+    question.type === 'complete-command' ||
+    question.type === 'fill-command';
 
   const [typedValue, setTypedValue] = useState(savedAnswer?.value || '');
   const [showHint, setShowHint] = useState(false);

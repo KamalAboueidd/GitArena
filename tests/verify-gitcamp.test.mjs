@@ -58,6 +58,17 @@ test('Practice Lab: 24 lessons x 8 questions = 192 valid, self-consistent questi
       assert.ok(q.hintAr?.trim().length > 3, `Missing hintAr in ${q.id}`);
       assert.ok(q.explanationAr?.trim().length > 10, `Missing explanationAr in ${q.id}`);
 
+      const SUPPORTED_TYPES = new Set([
+        'multiple-choice',
+        'true-false',
+        'predict-output',
+        'write-command',
+        'fix-command',
+        'complete-command',
+        'fill-command',
+      ]);
+      assert.ok(SUPPORTED_TYPES.has(q.type), `Unsupported question type "${q.type}" in ${q.id}`);
+
       if (q.type === 'multiple-choice' || q.type === 'true-false' || q.type === 'predict-output') {
         assert.ok(Array.isArray(q.options) && q.options.length >= 2, `Invalid options in ${q.id}`);
         assert.ok(
