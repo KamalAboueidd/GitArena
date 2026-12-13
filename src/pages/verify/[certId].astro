@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CertificateCard from '../../components/CertificateCard';
-import { getDb } from '../../lib/server/auth';
+import { getAuthenticatedUser, getDb } from '../../lib/server/auth';
 import { getCertificateById } from '../../lib/server/certificates';
 
 export const prerender = false;
@@ -22,6 +22,8 @@ const normalizedId = certId.toUpperCase();
 const cert =
   TEMP_TEST_CERTS[normalizedId] ||
   (db && certId ? await getCertificateById(db, certId) : null);
+const viewer = await getAuthenticatedUser(Astro.request, Astro.locals);
+const isOwner = Boolean(viewer && cert?.userId && viewer.id === cert.userId);
 const verifyUrl = Astro.url.href;
 ---
 
@@ -59,6 +61,7 @@ const verifyUrl = Astro.url.href;
           certId={cert.certId}
           issuedAt={cert.issuedAt}
           verifyUrl={verifyUrl}
+          showActions={isOwner}
         />
       </div>
     </main>

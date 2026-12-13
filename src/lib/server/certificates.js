@@ -76,6 +76,7 @@ export async function getCertificateById(db, certId) {
   if (!row) return null;
   return {
     certId: row.cert_id,
+    userId: row.user_id,
     recipientName: row.recipient_name,
     issuedAt: Number(row.issued_at),
   };
