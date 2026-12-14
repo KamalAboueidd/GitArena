@@ -7,6 +7,7 @@ import TopicIllustration from '../../components/TopicIllustration.astro';
 import VisualDiagram from '../../components/VisualDiagram.astro';
 import GitInstallGuide from '../../components/GitInstallGuide.astro';
 import LessonSimulator from '../../components/LessonSimulator';
+import PullRequestStoryLesson from '../../components/PullRequestStoryLesson';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
 import PracticeLab from '../../components/practice/PracticeLab';
@@ -89,6 +90,7 @@ const conceptParagraphs = ar?.conceptAr
   : [];
 const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
 const tables = topic.sections.filter((s) => s.table);
+const isCustomPrStory = topic.slug === 'github-pull-requests';
 ---
 
 <BaseLayout
@@ -143,220 +145,226 @@ const tables = topic.sections.filter((s) => s.table);
 
         {topic.slug === 'git-installation-and-setup' && <GitInstallGuide />}
 
-        <!-- Why Use It? Callout (ليه نستخدمه؟) -->
-        {ar && (
-          <div class="brutal-card why-box">
-            <div class="why-icon" aria-hidden="true">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18h6" />
-                <path d="M10 22h4" />
-                <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
-              </svg>
-            </div>
-            <div class="why-content rtl-text">
-              <div class="why-title">{ar.whyTitleAr || 'ليه الدرس ده مهم؟'}</div>
-              <p class="why-desc" set:html={highlightCommandsHtml(ar.whyUseAr)} />
-            </div>
-          </div>
-        )}
-
-        <!-- Concept Explanation (المفهوم ببساطة) -->
-        {ar && (
-          <section class="ar-section">
-            <div class="ar-heading-row rtl-text">
-              <span class="ar-square" aria-hidden="true"></span>
-              <h2>المفهوم ببساطة</h2>
-            </div>
-            <div class="ar-body-stack">
-              {conceptParagraphs.map((para) => (
-                <p class="rtl-text ar-body" set:html={highlightCommandsHtml(para)} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <!-- Interactive Step-by-Step Simulation -->
-        <LessonSimulator client:load simulation={lessonSimulation} />
-
-        <!-- Visual Diagram + Terminal Example (Side-by-side like reference) -->
-        {(topic.diagram || firstCodeBlock) && (
-          <div class={`visual-code-row ${topic.diagram && firstCodeBlock ? 'has-both' : ''}`}>
-            {topic.diagram && (
-              <div class="visual-col">
-                <VisualDiagram
-                  type={topic.diagram.type}
-                  title={topic.diagram.title}
-                  caption={topic.diagram.caption}
-                />
-              </div>
-            )}
-
-            {firstCodeBlock && (
-              <div class="code-col">
-                <CodeBlock
-                  client:load
-                  label={firstCodeBlock.label}
-                  code={firstCodeBlock.code}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        <!-- Practical Explanation (التطبيق العملي) -->
-        {ar && (
-          <section class="ar-section">
-            <div class="ar-heading-row rtl-text">
-              <span class="ar-square" aria-hidden="true"></span>
-              <h2>التطبيق العملي</h2>
-            </div>
-            <p class="rtl-text ar-body" set:html={highlightCommandsHtml(ar.practicalAr)} />
-
-            {ar.practicalStepsAr && ar.practicalStepsAr.length > 0 && (
-              <ol class="steps-list">
-                {ar.practicalStepsAr.map((step, index) => (
-                  <li class="step-item brutal-card-sm">
-                    <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
-                    <span class="step-text rtl-text" set:html={highlightCommandsHtml(step)} />
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        )}
-
-        <!-- Comparison / Reference Tables -->
-        {tables.map((sec) =>
-          sec.table ? (
-            <section class="table-section">
-              <h3 class="table-heading">{sec.title}</h3>
-              <div class="brutal-card table-wrap">
-                <table class="brutal-table">
-                  <thead>
-                    <tr>
-                      {sec.table.headers.map((header) => (
-                        <th>{header}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sec.table.rows.map((row) => (
-                      <tr>
-                        {row.map((cell, idx) => (
-                          <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ) : null
-        )}
-
-        <!-- Detailed Command Explanations (شرح الأوامر) -->
-        {topic.commands.length > 0 && (
-          <section id="commands" class="ar-section commands-block">
-            <div class="ar-heading-row rtl-text">
-              <span class="ar-square" aria-hidden="true"></span>
-              <h2>شرح الأوامر بالتفصيل</h2>
-            </div>
-
-            <div class="cmd-explain-list">
-              {topic.commands.map((cmd) => {
-                const descAr = ar?.commandDescriptionsAr?.[cmd.command];
-                return (
-                  <div class="cmd-explain-row">
-                    <div class="cmd-explain-head">
-                      <code class="cmd-explain-code">{cmd.command}</code>
-                      <CopyButton client:load text={cmd.command} label="نسخ" compact />
-                    </div>
-                    <p class={`cmd-explain-desc ${descAr ? 'rtl-text' : ''}`}>
-                      {descAr || cmd.description}
-                    </p>
-                    <div class="cmd-explain-ex">
-                      <span aria-hidden="true">$</span>
-                      <code>{cmd.example}</code>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        <!-- Common Mistakes (أخطاء شائعة) -->
-        {ar && ar.mistakesAr.length > 0 && (
-          <section class="ar-section">
-            <div class="ar-heading-row rtl-text">
-              <span class="ar-square" aria-hidden="true"></span>
-              <h2>أخطاء شائعة خلي بالك منها</h2>
-            </div>
-            <div class="mistakes-list">
-              {ar.mistakesAr.map((m) => (
-                <div class="brutal-card mistake-card rtl-text">
-                  <span class="brutal-badge">COMMON MISTAKE</span>
-                  <h3 class="mistake-title" set:html={highlightCommandsHtml(m.title)} />
-                  <p class="mistake-desc" set:html={highlightCommandsHtml(m.description)} />
+        {isCustomPrStory ? (
+          <PullRequestStoryLesson client:load />
+        ) : (
+          <>
+            <!-- Why Use It? Callout (ليه نستخدمه؟) -->
+            {ar && (
+              <div class="brutal-card why-box">
+                <div class="why-icon" aria-hidden="true">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6" />
+                    <path d="M10 22h4" />
+                    <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                  </svg>
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+                <div class="why-content rtl-text">
+                  <div class="why-title">{ar.whyTitleAr || 'ليه الدرس ده مهم؟'}</div>
+                  <p class="why-desc" set:html={highlightCommandsHtml(ar.whyUseAr)} />
+                </div>
+              </div>
+            )}
 
-        <!-- Bonus Intermediate Lesson (Rebase / Cherry-pick / GitHub Pages) -->
-        {bonus && (
-          <section class="brutal-card bonus-card" aria-label="Bonus Lesson">
-            <div class="bonus-header">
-              <span class="brutal-badge">{bonus.badge}</span>
-              <h2 class="bonus-title rtl-text">{bonus.title}</h2>
-            </div>
-            <div class="bonus-body">
-              {(bonus.conceptAr || '')
-                .split(/\n+/)
-                .map((s) => s.trim())
-                .filter(Boolean)
-                .map((line) => (
-                  <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
-                ))}
-              {(bonus.practicalAr || '')
-                .split(/\n+/)
-                .map((s) => s.trim())
-                .filter(Boolean)
-                .map((line) => (
-                  <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
-                ))}
-              {bonus.comparison && (
-                <div class="brutal-card-sm table-wrap">
-                  <table class="brutal-table">
-                    <thead>
-                      <tr>
-                        {bonus.comparison.headers.map((h) => (
-                          <th>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bonus.comparison.rows.map((r) => (
+            <!-- Concept Explanation (المفهوم ببساطة) -->
+            {ar && (
+              <section class="ar-section">
+                <div class="ar-heading-row rtl-text">
+                  <span class="ar-square" aria-hidden="true"></span>
+                  <h2>المفهوم ببساطة</h2>
+                </div>
+                <div class="ar-body-stack">
+                  {conceptParagraphs.map((para) => (
+                    <p class="rtl-text ar-body" set:html={highlightCommandsHtml(para)} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <!-- Interactive Step-by-Step Simulation -->
+            <LessonSimulator client:load simulation={lessonSimulation} />
+
+            <!-- Visual Diagram + Terminal Example (Side-by-side like reference) -->
+            {(topic.diagram || firstCodeBlock) && (
+              <div class={`visual-code-row ${topic.diagram && firstCodeBlock ? 'has-both' : ''}`}>
+                {topic.diagram && (
+                  <div class="visual-col">
+                    <VisualDiagram
+                      type={topic.diagram.type}
+                      title={topic.diagram.title}
+                      caption={topic.diagram.caption}
+                    />
+                  </div>
+                )}
+
+                {firstCodeBlock && (
+                  <div class="code-col">
+                    <CodeBlock
+                      client:load
+                      label={firstCodeBlock.label}
+                      code={firstCodeBlock.code}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            <!-- Practical Explanation (التطبيق العملي) -->
+            {ar && (
+              <section class="ar-section">
+                <div class="ar-heading-row rtl-text">
+                  <span class="ar-square" aria-hidden="true"></span>
+                  <h2>التطبيق العملي</h2>
+                </div>
+                <p class="rtl-text ar-body" set:html={highlightCommandsHtml(ar.practicalAr)} />
+
+                {ar.practicalStepsAr && ar.practicalStepsAr.length > 0 && (
+                  <ol class="steps-list">
+                    {ar.practicalStepsAr.map((step, index) => (
+                      <li class="step-item brutal-card-sm">
+                        <span class="step-num">{String(index + 1).padStart(2, '0')}</span>
+                        <span class="step-text rtl-text" set:html={highlightCommandsHtml(step)} />
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+            )}
+
+            <!-- Comparison / Reference Tables -->
+            {tables.map((sec) =>
+              sec.table ? (
+                <section class="table-section">
+                  <h3 class="table-heading">{sec.title}</h3>
+                  <div class="brutal-card table-wrap">
+                    <table class="brutal-table">
+                      <thead>
                         <tr>
-                          {r.map((cell, idx) => (
-                            <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
+                          {sec.table.headers.map((header) => (
+                            <th>{header}</th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {sec.table.rows.map((row) => (
+                          <tr>
+                            {row.map((cell, idx) => (
+                              <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              ) : null
+            )}
+
+            <!-- Detailed Command Explanations (شرح الأوامر) -->
+            {topic.commands.length > 0 && (
+              <section id="commands" class="ar-section commands-block">
+                <div class="ar-heading-row rtl-text">
+                  <span class="ar-square" aria-hidden="true"></span>
+                  <h2>شرح الأوامر بالتفصيل</h2>
                 </div>
-              )}
-              {bonus.codeBlock && (
-                <CodeBlock
-                  client:load
-                  label={bonus.codeBlock.label}
-                  code={bonus.codeBlock.code}
-                />
-              )}
-            </div>
-          </section>
+
+                <div class="cmd-explain-list">
+                  {topic.commands.map((cmd) => {
+                    const descAr = ar?.commandDescriptionsAr?.[cmd.command];
+                    return (
+                      <div class="cmd-explain-row">
+                        <div class="cmd-explain-head">
+                          <code class="cmd-explain-code">{cmd.command}</code>
+                          <CopyButton client:load text={cmd.command} label="نسخ" compact />
+                        </div>
+                        <p class={`cmd-explain-desc ${descAr ? 'rtl-text' : ''}`}>
+                          {descAr || cmd.description}
+                        </p>
+                        <div class="cmd-explain-ex">
+                          <span aria-hidden="true">$</span>
+                          <code>{cmd.example}</code>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <!-- Common Mistakes (أخطاء شائعة) -->
+            {ar && ar.mistakesAr.length > 0 && (
+              <section class="ar-section">
+                <div class="ar-heading-row rtl-text">
+                  <span class="ar-square" aria-hidden="true"></span>
+                  <h2>أخطاء شائعة خلي بالك منها</h2>
+                </div>
+                <div class="mistakes-list">
+                  {ar.mistakesAr.map((m) => (
+                    <div class="brutal-card mistake-card rtl-text">
+                      <span class="brutal-badge">COMMON MISTAKE</span>
+                      <h3 class="mistake-title" set:html={highlightCommandsHtml(m.title)} />
+                      <p class="mistake-desc" set:html={highlightCommandsHtml(m.description)} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <!-- Bonus Intermediate Lesson (Rebase / Cherry-pick / GitHub Pages) -->
+            {bonus && (
+              <section class="brutal-card bonus-card" aria-label="Bonus Lesson">
+                <div class="bonus-header">
+                  <span class="brutal-badge">{bonus.badge}</span>
+                  <h2 class="bonus-title rtl-text">{bonus.title}</h2>
+                </div>
+                <div class="bonus-body">
+                  {(bonus.conceptAr || '')
+                    .split(/\n+/)
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                    .map((line) => (
+                      <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
+                    ))}
+                  {(bonus.practicalAr || '')
+                    .split(/\n+/)
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                    .map((line) => (
+                      <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
+                    ))}
+                  {bonus.comparison && (
+                    <div class="brutal-card-sm table-wrap">
+                      <table class="brutal-table">
+                        <thead>
+                          <tr>
+                            {bonus.comparison.headers.map((h) => (
+                              <th>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bonus.comparison.rows.map((r) => (
+                            <tr>
+                              {r.map((cell, idx) => (
+                                <td class={idx === 0 ? 'cell-strong' : ''}>{cell}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {bonus.codeBlock && (
+                    <CodeBlock
+                      client:load
+                      label={bonus.codeBlock.label}
+                      code={bonus.codeBlock.code}
+                    />
+                  )}
+                </div>
+              </section>
+            )}
+          </>
         )}
 
         <!-- Interactive Practice Lab -->
