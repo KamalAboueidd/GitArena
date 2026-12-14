@@ -7,13 +7,14 @@ import TopicIllustration from '../../components/TopicIllustration.astro';
 import VisualDiagram from '../../components/VisualDiagram.astro';
 import GitInstallGuide from '../../components/GitInstallGuide.astro';
 import LessonSimulator from '../../components/LessonSimulator';
-import PullRequestStoryLesson from '../../components/PullRequestStoryLesson';
+import StoryLessonExperience from '../../components/StoryLessonExperience';
 import CodeBlock from '../../components/CodeBlock';
 import CopyButton from '../../components/CopyButton';
 import PracticeLab from '../../components/practice/PracticeLab';
 import LessonHighlighter from '../../components/LessonHighlighter';
 import { getPracticeForSlug } from '../../data/practice-questions.js';
 import { getSimulationForTopic } from '../../data/lesson-simulations.js';
+import { getStoryLesson } from '../../data/story-lessons.js';
 import {
   ALL_TOPICS,
   CATEGORIES,
@@ -90,7 +91,7 @@ const conceptParagraphs = ar?.conceptAr
   : [];
 const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
 const tables = topic.sections.filter((s) => s.table);
-const isCustomPrStory = topic.slug === 'github-pull-requests';
+const storyLesson = getStoryLesson(topic.slug);
 ---
 
 <BaseLayout
@@ -145,8 +146,8 @@ const isCustomPrStory = topic.slug === 'github-pull-requests';
 
         {topic.slug === 'git-installation-and-setup' && <GitInstallGuide />}
 
-        {isCustomPrStory ? (
-          <PullRequestStoryLesson client:load />
+        {storyLesson ? (
+          <StoryLessonExperience client:load lesson={storyLesson} />
         ) : (
           <>
             <!-- Why Use It? Callout (ليه نستخدمه؟) -->

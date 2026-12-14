@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { ALL_TOPICS, CATEGORIES, getAllCommands, getTopicBySlug } from '../src/data/topics.js';
 import { getPracticeForSlug } from '../src/data/practice-questions.js';
+import { getStoryLesson } from '../src/data/story-lessons.js';
 import { ARENA_CHALLENGES, ARENA_LEVELS } from '../src/data/arena-challenges.js';
 import { validateCommandAnswer } from '../src/utils/command-validator.js';
 
@@ -191,4 +192,31 @@ test('Practice Lab: balanced option positions and no length giveaway bias', () =
     strictlyLongestCount / totalMc <= 0.45,
     `Expected <= 45% strictly-longest correct options, got ${strictlyLongestCount}/${totalMc}`
   );
+});
+
+test('Story Lessons: lessons 10..24 have complete story, comparison, simulation, 3-line summary, mistakes & 2 quizzes', () => {
+  const storyTopics = ALL_TOPICS.filter((t) => t.number >= 10);
+  assert.equal(storyTopics.length, 15);
+
+  for (const topic of storyTopics) {
+    const story = getStoryLesson(topic.slug);
+    assert.ok(story, `Missing story lesson for ${topic.slug}`);
+    assert.ok(Array.isArray(story.storyParagraphs) && story.storyParagraphs.length >= 2, `Short story in ${topic.slug}`);
+    assert.ok(story.compare?.left && story.compare?.right, `Missing compare box in ${topic.slug}`);
+    assert.notEqual(story.compare.left.icon, 'terminal', `Forbidden terminal icon in ${topic.slug}`);
+    assert.ok(Array.isArray(story.steps) && story.steps.length >= 6, `Expected >= 6 steps in ${topic.slug}`);
+    for (const s of story.steps) {
+      assert.ok(s.actor?.trim().length > 0, `Missing actor in ${topic.slug}`);
+      assert.ok(s.whatAr?.trim().length > 10, `Missing whatAr in ${topic.slug}`);
+      assert.ok(s.before?.left && s.before?.right, `Missing before state in ${topic.slug}`);
+      assert.ok(s.after?.left && s.after?.right, `Missing after state in ${topic.slug}`);
+    }
+    assert.equal(story.summaryLines?.length, 3, `Expected 3 summary lines in ${topic.slug}`);
+    assert.equal(story.mistakes?.length, 2, `Expected 2 mistakes in ${topic.slug}`);
+    assert.equal(story.quiz?.length, 2, `Expected 2 quick quizzes in ${topic.slug}`);
+    for (const q of story.quiz) {
+      assert.ok(q.options?.length >= 3, `Expected >= 3 options in ${q.id}`);
+      assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length, `Invalid correctIndex in ${q.id}`);
+    }
+  }
 });

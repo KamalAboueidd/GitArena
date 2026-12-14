@@ -1,0 +1,1665 @@
+export const STORY_LESSONS_PART_2 = {
+  'common-git-errors-and-solutions': {
+    storyTitleAr: 'حكاية الشاشة الحمراء اللي خوّفت عمر... وطلعت بسيطة',
+    storyParagraphs: [
+      'أول ما عمر شاف سطور حمراء كتير مكتوب فيها fatal: و error: في الـ Terminal (شاشة الأوامر)، افتكر إن الكود بتاعه ضاع للأبد وكان هيمسح الفولدر ويعيد المشروع من الصفر!',
+      'سارة وقفته وقالتله: "أغلب رسائل Git الحمراء مش كوارث — دي رسائل حماية بتقولك استنى، فيه خطوة ناقصة!". هنا هتمشي مع عمر على أشهر 5 أخطاء بتتكرر وحل كل واحد في 10 ثواني.',
+    ],
+    compare: {
+      titleAr: 'أشهر خطأين في الرفع والدمج: non-fast-forward vs unrelated histories',
+      left: {
+        icon: 'pull',
+        label: '1. failed to push / non-fast-forward',
+        body: 'معناها إن GitHub عليه Commits أحدث من سارة لسه ما سحبتهاش عندك. الحل: اسحب الأول بـ git pull origin main وبعدين ارفع بـ git push.',
+        exampleLabel: 'تحذير:',
+        example: 'اوعى تعمل git push --force على main وإلا هتمسح شغل سارة!',
+      },
+      right: {
+        icon: 'branch',
+        label: '2. refusing to merge unrelated histories',
+        body: 'بتحصل لما تعمل مشروع محلي جديد وتربطه بريبو على GitHub فيه README.md جاهز، فكل واحد فيهم بدأ بتاريخ منفصل.',
+        exampleLabel: 'الحل:',
+        example: 'استخدم git pull origin main --allow-unrelated-histories مرة واحدة.',
+      },
+    },
+    simTitleAr: 'محاكاة: عمر يقابل أشهر 6 رسائل خطأ في Git ويحلها خطوة بخطوة',
+    simSubtitleAr: 'دوس التالي وشوف الرسالة، سببها، والأمر اللي بيحلها.',
+    leftBranchName: 'المشكلة (الرسالة)',
+    rightBranchName: 'حالة المشروع بعد الحل',
+    steps: [
+      {
+        pill: 'غير معرف',
+        actor: 'عمر و Git',
+        titleAr: 'الخطوة 1: خطأ Please tell me who you are',
+        whatAr:
+          'أول ما عمر جه يعمل Commit على جهاز جديد، Git قاله "أنا ما أعرفش اسمك وإيميلك". الحل: عرفه باسمك وإيميلك مرة واحدة بأمر git config --global.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '# الخطأ: *** Please tell me who you are',
+            '$ git config --global user.name "Omar"',
+            '$ git config --global user.email "omar@example.com"',
+          ],
+        },
+        before: {
+          left: 'Git رافض يعمل Commit من غير اسم وإيميل',
+          right: 'الـ Commit متوقف',
+        },
+        after: {
+          left: 'الاسم والإيميل اتسجلوا في الجهاز',
+          right: 'الـ Commit اشتغل تمام!',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'origin موجود',
+        actor: 'عمر و Git',
+        titleAr: 'الخطوة 2: خطأ remote origin already exists',
+        whatAr:
+          'عمر كتب git remote add origin مرتين، فـ Git قاله origin مربوط بالفعل! لو عايز تغير الرابط، ما تضيفوش تاني — عدله بأمر git remote set-url origin.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '# الخطأ: error: remote origin already exists',
+            '$ git remote set-url origin https://github.com/omar/new-repo.git',
+          ],
+        },
+        before: {
+          left: 'origin متسجل من قبل كده',
+          right: 'مش عارف تغير الرابط بـ add',
+        },
+        after: {
+          left: 'origin اتحدّث للرابط الجديد بـ set-url',
+          right: 'المشروع مربوط بالرابط الصح',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تاريخين منفصلين',
+        actor: 'عمر و Git',
+        titleAr: 'الخطوة 3: خطأ refusing to merge unrelated histories',
+        whatAr:
+          'عمر عمل مشروع على جهازه وعمل ريبو على GitHub جواه README جاهز، فـ Git شاف تاريخين ملهمش علاقة ببعض. الفلاج --allow-unrelated-histories (اسمح بدمج تاريخين منفصلين) بيحلها فوراً.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git pull origin main --allow-unrelated-histories', '$ git push -u origin main'],
+        },
+        before: {
+          left: 'جهاز عمر و GitHub كل واحد له بداية مختلفة',
+          right: 'Git رافض يدمجهم',
+        },
+        after: {
+          left: 'التاريخين اتدمجوا مع بعض',
+          right: 'أول Push نجح بسلام',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'رفض Push',
+        actor: 'سارة وعمر',
+        titleAr: 'الخطوة 4: خطأ failed to push some refs / non-fast-forward',
+        whatAr:
+          'سارة رفعت تعديل على GitHub، وعمر حاول يرفع من غير ما يسحبه. Git حما شغل سارة ورفض الرفع! الحل: اسحب الأول بـ git pull origin main وبعدين ارفع.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git pull origin main', '$ git push origin main'],
+        },
+        before: {
+          left: 'GitHub سابق جهاز عمر بـ Commit من سارة',
+          right: 'git push اترفض حمايةً للشغل',
+        },
+        after: {
+          left: 'عمر سحب شغل سارة ودمجه',
+          right: 'الرفع نجح من غير ما يضيع شغل حد',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'Detached HEAD',
+        actor: 'عمر و Git',
+        titleAr: 'الخطوة 5: تنبيه You are in detached HEAD state',
+        whatAr:
+          'عمر اتنقل لرقم Commit قديم فبقى واقف بره أي فرع (Detached HEAD — واقف في الهوا مش على فرع). عشان ترجع بأمان اكتب git switch main (أو لو عملت شغل هنا احفظه في فرع جديد بـ git switch -c saved-work).',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git switch main             # رجوع آمن للفرع الرئيسي',
+            '# أو لحفظ تعديل عملته هناك: git switch -c saved-work',
+          ],
+        },
+        before: {
+          left: 'واقف على رقم Commit قديم من غير فرع',
+          right: 'أي شغل جديد هنا ممكن يتوه',
+        },
+        after: {
+          left: 'رجع يقف على فرع main بأمان',
+          right: 'مسار الشغل بقى سليم ومتأمن',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'Repo not found',
+        actor: 'عمر',
+        titleAr: 'الخطوة 6: خطأ Repository not found',
+        whatAr:
+          'لو طلعلك Repository not found يبقى حاجة من اتنين: يا إما كتبت حرف غلط في الرابط، يا إما الريبو خاص (Private) وحسابك على الجهاز لسه مش واخد صلاحية عليه.',
+        visual: {
+          kind: 'status',
+          items: [
+            '1. راجع حروف الرابط بأمر git remote -v',
+            '2. اتأكد إن معاك صلاحية (Collaborator) على الريبو الخاص وموثّق حسابك',
+          ],
+        },
+        before: {
+          left: 'رابط غلط أو حساب بدون صلاحية',
+          right: 'GitHub رافض الوصول',
+        },
+        after: {
+          left: 'الرابط متصحح والصلاحية موجودة',
+          right: 'الريبو فتح وتم الاتصال!',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'رسائل الخطأ الحمراء في Git غالباً رسائل حماية — اقرأ السطر الأول وسطور hint: قبل ما تعمل أي حاجة.',
+      'لو الـ Push اترفض بـ non-fast-forward اعمل git pull الأول وبعدها git push، وإوعى تستسهل --force.',
+      'لو دخلت Detached HEAD ارجع فوراً بـ git switch main أو احفظ شغلك في فرع جديد بـ git switch -c.',
+    ],
+    mistakes: [
+      {
+        title: 'كتابة git push --force بمجرد ما الـ Push يترفض',
+        description:
+          'أمر --force بيمسح شغل زمايلك اللي على السيرفر! دايماً اسحب الجديد بـ git pull الأول.',
+      },
+      {
+        title: 'مسح فولدر .git لحل أي مشكلة',
+        description:
+          'مسح .git بيمسح تاريخ المشروع والـ Branches كلها! كل خطأ هنا ليه حل في سطر واحد.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'er-q1',
+        questionAr:
+          '١) ظهرلك خطأ "failed to push some refs" أو "non-fast-forward" وأنت بتعمل git push. السبب والحل الصح إيه؟',
+        options: [
+          'GitHub عليه Commits أحدث مش عندك؛ اعمل git pull الأول وبعدها git push.',
+          'استخدم git push --force فوراً عشان تمسح شغل فريقك اللي على السيرفر.',
+          'امسح فولدر .git المخفي وابدأ الريبو من الصفر بأمر git init.',
+        ],
+        correctIndex: 0,
+        explainRightAr: 'ممتاز! git pull بيجيب التعديلات الجديدة ويدمجها وبعدين بتعمل push بأمان.',
+        explainWrongAr: 'الحل الصح والآمن دايماً هو git pull الأول ثم git push.',
+      },
+      {
+        id: 'er-q2',
+        questionAr:
+          '٢) لو شغّلت git checkout على رقم Commit قديم ودخلت في حالة Detached HEAD، إزاي ترجع تقف على فرع main بأمان؟',
+        options: ['git init', 'git switch main', 'git rm --cached'],
+        correctIndex: 1,
+        explainRightAr: 'صح! git switch main بيرجعك فوراً لفرع main.',
+        explainWrongAr: 'استخدم git switch main عشان ترجع تقف على فرعك الأساسي.',
+      },
+    ],
+  },
+
+  'common-git-workflows': {
+    storyTitleAr: 'حكاية أول أسبوع شغل حقيقي لعلي في الشركة',
+    storyParagraphs: [
+      'علي بقى حافظ أوامر كتير، بس أول يوم شغل في الشركة مع مريم اتلخبط: "أبدأ الصبح بإيه؟ أعمل switch إمتى؟ وأعمل pull قبل ولا بعد؟".',
+      'مريم كتبتله روشتة الشغل اليومي على ورقة صغيرة: سواء كنت شغال لوحدك على مشروع شخصي من الصفر، أو شغال جوا فريق بنظام الفروع (Feature Branch Workflow — لكل ميزة فرع مستقل)، الموضوع كله ماشي على خطوات ثابتة كل يوم.',
+    ],
+    compare: {
+      titleAr: 'وصفتين الشغل: مشروع جديد من الصفر vs الشغل اليومي في فريق',
+      left: {
+        icon: 'file',
+        label: '1. رفع مشروع موجود لأول مرة',
+        body: 'لما يكون عندك فولدر على جهازك وعايز تطلعه لأول مرة على ريبو فاضي على GitHub.',
+        exampleLabel: 'الترتيب:',
+        example: 'git init -> git add . -> git commit -> git remote add origin -> git push -u origin main',
+      },
+      right: {
+        icon: 'branch',
+        label: '2. شغل الفريق اليومي (Feature Branch)',
+        body: 'لما تبدأ ميزة جديدة مع تيم: تسحب أحدث نسخة من main الأول، تفتح فرع باسم الميزة، وترفعه لـ PR.',
+        exampleLabel: 'الترتيب:',
+        example: 'pull main -> switch -c feature/my-feature -> commit -> push -u -> Pull Request',
+      },
+    },
+    simTitleAr: 'محاكاة: يوم شغل كامل لعلي من الصبح لبليل مع التيم',
+    simSubtitleAr: 'امشي مع علي خطوة بخطوة في روتين الشغل الاحترافي.',
+    leftBranchName: 'جهاز علي',
+    rightBranchName: 'التيم و GitHub',
+    steps: [
+      {
+        pill: 'تحديث الصبح',
+        actor: 'علي',
+        titleAr: 'الخطوة 1: الصبح على main — نسحب أحدث شغل التيم الأول',
+        whatAr:
+          'أول ما علي يفتح اللابتوب، يتأكد إنه على main ويشغّل git pull origin main عشان ما يبدأش شغله الجديد على نسخة قديمة.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git switch main', '$ git pull origin main'],
+        },
+        before: {
+          left: 'نسخة امبارح على جهاز علي',
+          right: 'مريم رفعت تحديثات بالليل على main',
+        },
+        after: {
+          left: 'جهاز علي بقى متطابق مع أحدث main',
+          right: 'متزامن 100%',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'فتح فرع جديد',
+        actor: 'علي',
+        titleAr: 'الخطوة 2: فتح فرع نضيف باسم الميزة الجديدة',
+        whatAr:
+          'علي كتب git switch -c feature/my-feature عشان يبدأ ميزة جديدة من أحدث نقطة في main وهو معزول تماماً.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git switch -c feature/my-feature', "Switched to a new branch 'feature/my-feature'"],
+        },
+        before: {
+          left: 'واقف على main',
+          right: 'main متحدث',
+        },
+        after: {
+          left: 'واقف على فرع جديد feature/my-feature',
+          right: 'main لسه نضيف محدش قربله',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'فحص وحفظ',
+        actor: 'علي',
+        titleAr: 'الخطوة 3: شغل، مراجعة بـ status و diff، ثم commit',
+        whatAr:
+          'بعد ما علي كتب الكود، راجع نفسه بأمر git status و git diff عشان يتأكد مفيش ملفات سرية أو غلطات، وبعدين عمل git add . و git commit -m "Add contact form".',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git status',
+            '$ git add .',
+            '$ git commit -m "Add contact form"',
+          ],
+        },
+        before: {
+          left: 'تعديلات لسه مش محفوظة',
+          right: 'لسه ما اترفعتش',
+        },
+        after: {
+          left: 'محفوظة في Commit واضح على جهاز علي',
+          right: 'جاهزة للرفع',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'رفع الفرع',
+        actor: 'علي',
+        titleAr: 'الخطوة 4: رفع الفرع بـ git push -u origin feature/my-feature',
+        whatAr:
+          'علي رفع فرعه الجديد لـ GitHub. علامة -u بتخلي Git يفتكر اسم الفرع عشان المرة الجاية يكتب git push بس.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git push -u origin feature/my-feature'],
+        },
+        before: {
+          left: 'الفرع على جهاز علي فقط',
+          right: 'GitHub لسه مش شايف feature/my-feature',
+        },
+        after: {
+          left: 'الفرع مربوط بـ origin',
+          right: 'feature/my-feature اترفع وظهر على GitHub',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'PR ومراجعة',
+        actor: 'علي ومريم',
+        titleAr: 'الخطوة 5: فتح Pull Request ومراجعة مريم والدمج في main',
+        whatAr:
+          'علي فتح Pull Request على GitHub، مريم راجعت الكود ووافقت (Approve)، والفرع اندمج في main واتمسح من على GitHub بـ Delete branch.',
+        visual: {
+          kind: 'status',
+          items: [
+            'PR اتراجع واخد Approve من مريم',
+            'اتدمج في main والفرع الجانبي اتمسح من GitHub',
+          ],
+        },
+        before: {
+          left: 'لسه واقف على فرع الميزة',
+          right: 'PR مفتوح مستني المراجعة',
+        },
+        after: {
+          left: 'مستعد يرجع لـ main',
+          right: 'الميزة دخلت main على GitHub',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تنظيف الجهاز',
+        actor: 'علي',
+        titleAr: 'الخطوة 6: الرجوع لـ main وسحب الجديد ومسح الفرع المحلي',
+        whatAr:
+          'آخر خطوة عشان علي يبدأ الميزة الجاية على نضافة: يرجع لـ main، يعمل git pull عشان ياخد الميزة المدمجة، ويمسح الفرع القديم من جهازه بـ git branch -d feature/my-feature.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git switch main',
+            '$ git pull origin main',
+            '$ git branch -d feature/my-feature',
+          ],
+        },
+        before: {
+          left: 'لسه واقف على فرع قديم خلص',
+          right: 'main متحدث على GitHub',
+        },
+        after: {
+          left: 'واقف على main محدث وجاهز للميزة الجاية',
+          right: 'المشروع نضيف ومنظم بالكامل',
+          leftChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'لرفع مشروع موجود لأول مرة: init -> add . -> commit -> remote add origin -> push -u origin main.',
+      'في الفريق: تبدأ الصبح على main بـ git pull، وبعدين تفتح فرع جديد للميزة بـ git switch -c.',
+      'بعد ما الـ PR يندمج، ترجع لـ main، تسحب التحديث، وتمسح الفرع القديم بـ git branch -d.',
+    ],
+    mistakes: [
+      {
+        title: 'فتح Branch جديد قبل ما تعمل git pull لـ main',
+        description:
+          'الفرع الجديد بياخد صورة من المكان اللي أنت واقف فيه! دايماً اسحب أحدث main الأول قبل ما تكتب switch -c.',
+      },
+      {
+        title: 'التعديل والشغل أيام من غير Commit ولا Push',
+        description:
+          'اعمل Commits صغيرة كل ما تخلص خطوة واضحة، وارفع شغلك آخر اليوم عشان يكون محفوظ على السحابة.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'wf-q1',
+        questionAr: '١) إيه الترتيب الصح لرفع مشروع محلي موجود لأول مرة على ريبو GitHub فاضي؟',
+        options: [
+          'git push -u origin main -> git init -> git add . -> git commit',
+          'git clone <url> -> git init -> git stash -> git merge main',
+          'git init -> git add . -> git commit -> git remote add origin -> git push -u origin main',
+        ],
+        correctIndex: 2,
+        explainRightAr: 'صح! تهيئة ثم تجهيز وحفظ ثم ربط بالريموت ثم الرفع لأول مرة.',
+        explainWrongAr: 'ما ينفعش ترفع قبل ما تعمل init و add و commit وتربط الريموت بـ remote add origin.',
+      },
+      {
+        id: 'wf-q2',
+        questionAr: '٢) إيه أول خطوة تعملها لما تبدأ شغل على مشروع موجود أصلاً على GitHub عند زميلك؟',
+        options: [
+          'git clone <repository-url> وبعدين تدخل للفولدر.',
+          'git init جوا فولدر فاضي وبعدها تكتب الكود من جديد.',
+          'git tag v1.0.0 لعمل نسخة أولية.',
+        ],
+        correctIndex: 0,
+        explainRightAr: 'مظبوط! git clone بينزل المشروع بتاريخه وروابطه على جهازك فوراً.',
+        explainWrongAr: 'لما المشروع موجود على GitHub، بتنزله بأمر git clone <repository-url>.',
+      },
+    ],
+  },
+
+  'git-rebase-and-interactive-rebase': {
+    storyTitleAr: 'حكاية التاريخ النضيف: لما خالد حب يرتّب خطواته قبل المراجعة',
+    storyParagraphs: [
+      'خالد كان شغال على فرع feature/auth وعمل 3 نقط حفظ متلخبطة: "wip" و "fix typo" و "almost done". وفي نفس الوقت نور رفعت تعديل جديد على main.',
+      'خالد عنده حلّين عشان ياخد شغل نور ويرتب تاريخه قبل ما يفتح PR: إما git merge (اللي بيعمل عقدة دمج إضافية)، أو git rebase (اللي بيرفع شغل خالد ويركّبه في خط مستقيم فوق آخر نقطة في main كأنه لسه بادئ شغله دلوقتي!).',
+      'وكمان يقدر يستخدم Interactive Rebase (git rebase -i HEAD~3 — إعادة ترتيب تفاعلية) عشان يدمج الـ 3 commits العشوائيين في Commit واحد شيك ومفهوم.',
+    ],
+    compare: {
+      titleAr: 'الفرق بين git merge و git rebase',
+      left: {
+        icon: 'branch',
+        label: '1. git merge',
+        body: 'بياخد شغل الفرعين ويربطهم بـ Merge Commit جديد، فالتاريخ بيفضل محتفظ بالتفرع والعقد زي ما حصل بالظبط.',
+        exampleLabel: 'أمانه:',
+        example: 'آمن جداً وممتاز على الفروع المشتركة زي main.',
+      },
+      right: {
+        icon: 'pr',
+        label: '2. git rebase',
+        body: 'بياخد الـ Commits بتاعتك ويركبها فوق أحدث نقطة في main في خط مستقيم نضيف من غير Merge Commit.',
+        exampleLabel: 'القاعدة الذهبية:',
+        example: 'اعمله على فرعك الشخصي بس! ممنوع تعمله على main لأنه بيغير أرقام الـ Commits.',
+      },
+    },
+    simTitleAr: 'محاكاة: تنظيف آخر 3 Commits وتركيبهم فوق main بأمان',
+    simSubtitleAr: 'شوف إزاي rebase بيشتغل وبيتعامل لو حصل تعارض أو احتاج رفع.',
+    leftBranchName: 'فرع main',
+    rightBranchName: 'فرع خالد (feature/auth)',
+    steps: [
+      {
+        pill: 'تاريخ متفرع',
+        actor: 'خالد ونور',
+        titleAr: 'الخطوة 1: نور سبقت في main وخالد عنده 3 Commits غير مرتبة',
+        whatAr:
+          'نور رفعت تعديل C3 على main. خالد على فرعه الشخصي عنده 3 commits صغيرة اسمهم wip و fix و test. الأول خالد يسحب أخبار السيرفر بـ git fetch origin.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git switch feature/auth', '$ git fetch origin'],
+        },
+        before: {
+          left: 'main عليه C3 الجديدة من نور',
+          right: 'feature/auth طالع من C1 وعليه 3 commits عشوائية',
+        },
+        after: {
+          left: 'جهاز خالد بقى شايف origin/main (C3)',
+          right: 'جاهز نركّب شغله فوق C3',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'git rebase',
+        actor: 'خالد و Git',
+        titleAr: 'الخطوة 2: تشغيل git rebase main (أو origin/main)',
+        whatAr:
+          'خالد كتب git rebase origin/main. Git شال شغل خالد مؤقتاً، حط C3 بتاعة نور في القاعدة، وبعدين ركّب Commits خالد فوقيها في خط مستقيم!',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git rebase origin/main', '# تم نقل شغلك فوق أحدث نقطة في main في خط مستقيم!'],
+        },
+        before: {
+          left: 'C1 -> C3',
+          right: 'طالع من C1 القديمة',
+        },
+        after: {
+          left: 'C1 -> C3',
+          right: 'بقى راكب فوق C3 مباشرة (خط واحد نضيف)',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تعارض rebase',
+        actor: 'خالد',
+        titleAr: 'الخطوة 3: لو حصل تعارض (Conflict) في النص نعمل إيه؟',
+        whatAr:
+          'لو نور وخالد عدلوا نفس السطر، الـ rebase هيقف ويطلب منك تحل التعارض. تحله في الملف، وبعدين تكتب git add . ثم git rebase --continue (ولو حسيت إنك اتلخبطت تقدر تلغي وترجع كل حاجة زي ما كانت بأمر git rebase --abort).',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '# بعد حل التعارض في الملف:',
+            '$ git add .',
+            '$ git rebase --continue',
+            '# ولو عايز تتراجع وتلغي الـ rebase خالص: git rebase --abort',
+          ],
+        },
+        before: {
+          left: 'C3 سليمة',
+          right: 'rebase متوقف مستني حل التعارض',
+        },
+        after: {
+          left: 'C3 سليمة',
+          right: 'الـ rebase كمل بنجاح (أو اتلغى بأمان بـ --abort)',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'Interactive -i',
+        actor: 'خالد',
+        titleAr: 'الخطوة 4: تنظيف آخر 3 Commits بأمر git rebase -i HEAD~3',
+        whatAr:
+          'دلوقتي خالد عايز يلم الـ 3 commits الصغيرين في واحد نظيف. فكتب git rebase -i HEAD~3 (التفاعلي لآخر 3 commits).',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git rebase -i HEAD~3',
+            'pick  a11 wip',
+            'squash b22 fix typo',
+            'squash c33 test',
+          ],
+        },
+        before: {
+          left: 'C3',
+          right: '3 commits عشوائية (wip / fix typo / test)',
+        },
+        after: {
+          left: 'C3',
+          right: 'ملف الإعداد مفتوح لتحديد مين يتدمج (squash)',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'squash و reword',
+        actor: 'خالد و Git',
+        titleAr: 'الخطوة 5: دمجهم في Commit واحد برسالة شيك',
+        whatAr:
+          'كلمة pick يعني سيب ده الأول، وكلمة squash يعني ادمج اللي بعده جواه. خالد حفظ وكتب رسالة نظيفة: "Add login validation".',
+        visual: {
+          kind: 'status',
+          items: [
+            'pick: يبقي الـ Commit الأساسي',
+            'squash: يدمج الـ Commits الصغيرة جواه في Commit واحد مرتب',
+          ],
+        },
+        before: {
+          left: 'C3',
+          right: '3 commits متفرقة',
+        },
+        after: {
+          left: 'C3',
+          right: 'Commit واحد نضيف: Add login validation',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'رفع آمن',
+        actor: 'خالد',
+        titleAr: 'الخطوة 6: الرفع بـ --force-with-lease لو الفرع كان مرفوع قبل كده',
+        whatAr:
+          'لو الفرع ده كان اترفع لـ GitHub قبل ما تعمل rebase، فالـ push العادي هيترفض لأن أرقام الـ Commits اتجددت. الحل الآمن مش --force، لأ: git push --force-with-lease (بيرفع بس لو محدش غيرك رفع حاجة على نفس الفرع).',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git push --force-with-lease origin feature/auth'],
+        },
+        before: {
+          left: 'C3',
+          right: 'التاريخ الجديد على جهاز خالد فقط',
+        },
+        after: {
+          left: 'C3',
+          right: 'اترفع بأمان لـ GitHub وجاهز للـ PR!',
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'git rebase بينقل الـ Commits بتاعتك فوق أحدث نقطة في main عشان التاريخ يفضل خط مستقيم ونضيف.',
+      'لو وقف تعارض في الـ rebase، حله واعمل git add ثم git rebase --continue، أو الغه بـ git rebase --abort.',
+      'استخدم git rebase -i HEAD~3 عشان تدمج (squash) الرسايل العشوائية قبل ما تفتح PR، وارفع بـ --force-with-lease.',
+    ],
+    mistakes: [
+      {
+        title: 'عمل git rebase على فرع مشترك زي main',
+        description:
+          'الـ rebase بيغير أرقام الـ Commits القديمة ويبوظ الشغل عند باقي الفريق. اعمله على فرعك الشخصي فقط.',
+      },
+      {
+        title: 'استخدام git push --force بدل --force-with-lease',
+        description:
+          '--force-with-lease بيحميك إنك ما تمسحش أي Commit جديد زميلك رفعه على نفس الفرع بالصدفة.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'rb-q1',
+        questionAr: '١) بعد ما تعمل rebase لفرعك الشخصي اللي اترفع قبل كده، إيه أأمن طريقة لرفعه على GitHub؟',
+        options: [
+          'git push --delete origin HEAD',
+          'git push --force-with-lease',
+          'git push --mirror --force-all',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'صح! --force-with-lease بيرفع التاريخ المعدل بأمان من غير ما يمسح شغل غيرك.',
+        explainWrongAr: 'الأمر الآمن للرفع بعد rebase فرع شخصي هو git push --force-with-lease.',
+      },
+      {
+        id: 'rb-q2',
+        questionAr: '٢) لو حصل تعارض (Conflict) أثناء git rebase وعايز تلغي الـ rebase كله وترجع زي ما كنت، تكتب إيه؟',
+        options: ['git rebase --abort', 'git rebase --force', 'git reset --hard main'],
+        correctIndex: 0,
+        explainRightAr: 'مظبوط! git rebase --abort بيلغي العملية ويرجع الفرع لحالته قبل ما تبدأ.',
+        explainWrongAr: 'أمر git rebase --abort هو اللي بيلغي الـ rebase بأمان لو حصل تعارض.',
+      },
+    ],
+  },
+
+  'git-cherry-pick-and-reflog': {
+    storyTitleAr: 'حكاية المقص الذكي وآلة الزمن اللي أنقذت يوسف',
+    storyParagraphs: [
+      'موقفين بيحصلوا في أي شركة: أولاً، يوسف عمل 10 تعديلات على فرع feature/payments، بس سلمى محتاجة تعديل واحد محدد بس منهم (تصليح خطأ في الضرائب) يطلع على main حالاً من غير ما تاخد باقي الفرع النص خلصان.',
+      'ثانياً، بعد الضهر يوسف غلط وكتب git reset --hard وافتكر إنه مسح شغل يوم كامل للأبد!',
+      'الحل للموقف الأول: git cherry-pick (اقطف Commit واحد بس زي الكرزة وانسخه لفرعك). وللموقف التاني: git reflog (الصندوق الأسود وآلة الزمن اللي مسجلة كل حركات جهازك لمدة 90 يوم!).',
+    ],
+    compare: {
+      titleAr: 'الفرق بين git cherry-pick و git reflog',
+      left: {
+        icon: 'pr',
+        label: '1. git cherry-pick <hash>',
+        body: 'بينسخ Commit واحد محدد بس من أي فرع تاني ويطبقه فوق فرعك الحالي برقم Hash جديد من غير ما تدمج الفرع كله.',
+        exampleLabel: 'لو حصل تعارض:',
+        example: 'تحله وتكمل، أو تلغيه بأمر git cherry-pick --abort.',
+      },
+      right: {
+        icon: 'history',
+        label: '2. git reflog',
+        body: 'سجل محلي على جهازك (مش على GitHub) بيفتكر كل حركة لـ HEAD حتى لو عملت reset --hard أو مسحت فرع، فترجع شغلك في ثانية.',
+        exampleLabel: 'ميزة الإنقاذ:',
+        example: 'اعمل فرع جديد من النقطة القديمة بـ git switch -c rescue <hash>.',
+      },
+    },
+    simTitleAr: 'محاكاة: قطف Commit واحد ثم إنقاذ شغل ضائع بـ reflog',
+    simSubtitleAr: 'تابع الموقفين خطوة بخطوة وشوف كل أمر بيعمل إيه.',
+    leftBranchName: 'main',
+    rightBranchName: 'فرع الميزة / الصندوق الأسود',
+    steps: [
+      {
+        pill: 'تحديد الـ Hash',
+        actor: 'سلمى',
+        titleAr: 'الخطوة 1: البحث عن رقم الـ Commit المطلوب في الفرع التاني',
+        whatAr:
+          'سلمى محتاجة تصليح الضرائب بس من فرع feature/payments. فكتبت git log --oneline feature/payments ولقيت رقمه (Hash) هو f4a91b2.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git log --oneline feature/payments', 'f4a91b2 Fix tax rounding bug  <-- عايزين ده بس!', '8a120c1 WIP new checkout UI'],
+        },
+        before: {
+          left: 'main لسه فيه عطل الضرائب',
+          right: 'feature/payments فيه f4a91b2 ولسه مش جاهز كله',
+        },
+        after: {
+          left: 'سلمى عرفت رقم الـ Commit المطلوب (f4a91b2)',
+          right: 'feature/payments زي ما هو',
+        },
+      },
+      {
+        pill: 'cherry-pick',
+        actor: 'سلمى و Git',
+        titleAr: 'الخطوة 2: قطف الـ Commit بـ git cherry-pick f4a91b2 على main',
+        whatAr:
+          'سلمى وقفت على main وشغلت git cherry-pick f4a91b2. التعديل اتنسخ على main وأخد Hash جديد خاص بـ main (وما سحبناش باقي الفرع!). ولو حصل تعارض ممكن نلغي بـ git cherry-pick --abort.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git switch main', '$ git cherry-pick f4a91b2', '[main 9d33e10] Fix tax rounding bug'],
+        },
+        before: {
+          left: 'main من غير تصليح الضرائب',
+          right: 'التصليح محبوس في feature/payments',
+        },
+        after: {
+          left: 'main اتصلح وخد نسخة بـ Hash جديد (9d33e10)',
+          right: 'feature/payments لسه سليم زي ما هو',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'كارثة reset',
+        actor: 'يوسف',
+        titleAr: 'الخطوة 3: يوسف غلط وعمل git reset --hard HEAD~2',
+        whatAr:
+          'في نفس الوقت، يوسف اتلخبط وعمل git reset --hard HEAD~2 على فرعه، ولما كتب git log لقى آخر تعديلاته اختفت! يوسف اتخض افتكر الكود ضاع.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git reset --hard HEAD~2', '$ git log --oneline', '# يا لهوي! آخر 2 Commits اختفوا من git log!'],
+        },
+        before: {
+          left: 'main تمام',
+          right: 'فرع يوسف كان فيه C4 و C5',
+        },
+        after: {
+          left: 'main تمام',
+          right: 'C4 و C5 اختفوا من git log العادي!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'فتح reflog',
+        actor: 'يوسف و Git',
+        titleAr: 'الخطوة 4: فتح آلة الزمن بأمر git reflog',
+        whatAr:
+          'سلمى قالتله افتح الصندوق الأسود بـ git reflog! git log بيوريك تاريخ الفرع الحالي بس، أما reflog فبيسجل كل خطوة عملتها على جهازك — وهناك لقى يوسف الـ Hash بتاع C5 (e77c201) لسه حي!',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git reflog',
+            'b102a00 HEAD@{0}: reset: moving to HEAD~2',
+            'e77c201 HEAD@{1}: commit: Finish login validation <-- لسه موجود!',
+          ],
+        },
+        before: {
+          left: 'main تمام',
+          right: 'git log مش شايف الشغل الضائع',
+        },
+        after: {
+          left: 'main تمام',
+          right: 'لقينا عنوان الشغل الضائع (e77c201) جوا git reflog!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'فرع إنقاذ',
+        actor: 'يوسف',
+        titleAr: 'الخطوة 5: عمل فرع إنقاذ على الـ Hash القديم',
+        whatAr:
+          'يوسف أنشأ فرع إنقاذ جديد مباشرة على النقطة القديمة بـ git switch -c rescue e77c201 — فكل الشغل اللي افتكره ضاع رجع بالمللي!',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git switch -c rescue e77c201', '# مبروك! كل الكود رجع في فرع rescue سليم 100%!'],
+        },
+        before: {
+          left: 'main تمام',
+          right: 'الشغل مستخبي في reflog',
+        },
+        after: {
+          left: 'main تمام',
+          right: 'كل الشغل رجع في فرع rescue بسلام!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'قاعدة مهمة',
+        actor: 'سلمى',
+        titleAr: 'الخطوة 6: متى ينقذك reflog ومتى لأ؟',
+        whatAr:
+          'تذكّر حاجة مهمة: reflog بينقذ أي شغل عملتله commit قبل الغلطة حتى لو مسحته بـ reset --hard (لمدة ~90 يوم محلياً). لكن شغل كتبته وما عملتلوش commit ولا add خالص، Git لسه ما سجلهوش.',
+        visual: {
+          kind: 'status',
+          items: [
+            'شغل معمول له commit ثم اتمسح بـ reset --hard -> git reflog ينقذه فوراً',
+            'حفظك للـ commits الصغيرة أول بأول بيضمن إن مفيش شغل يضيع أبداً',
+          ],
+        },
+        before: {
+          left: 'main',
+          right: 'rescue شغال',
+        },
+        after: {
+          left: 'شغل التيم مستقر',
+          right: 'يوسف بقى مطمئن إن معاه خطة إنقاذ دايماً',
+        },
+      },
+    ],
+    summaryLines: [
+      'git cherry-pick <hash> بينسخ Commit واحد محدد من فرع تاني لفرعك الحالي (مع Hash جديد) من غير ما تدمج الفرع كله.',
+      'git reflog هو الصندوق الأسود المحلي اللي بيسجل كل حركات HEAD على جهازك، فبينقذك حتى بعد git reset --hard أو حذف فرع.',
+      'لما تلاقي نقطتك الضائعة في git reflog، افتح عليها فرع جديد بـ git switch -c rescue <hash> عشان تسترد شغلك بأمان.',
+    ],
+    mistakes: [
+      {
+        title: 'الهلع بعد git reset --hard أو حذف فرع محلي',
+        description:
+          'الـ Commits مش بتتمسح من القرص فوراً! شغل git reflog فوراً وهتلاقي أرقام النقط القديمة وترجعها في ثواني.',
+      },
+      {
+        title: 'نسيان git cherry-pick --abort لو حصل تعارض ومش عايز تكمل',
+        description:
+          'لو وقفت في نص cherry-pick بسبب تعارض وحبيت تتراجع، اكتب git cherry-pick --abort.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'cp-q1',
+        questionAr: '١) إمتى بتستخدم git cherry-pick؟',
+        options: [
+          'لما تحتاج تنسخ Commit واحد محدد لفرعك من غير ما تدمج الفرع كله',
+          'لما تحتاج تمسح الـ Remote Repository وتعيد ربط المشروع من الأول',
+          'لما تحتاج تفتح Pull Request على GitHub من جوه الـ Terminal مباشرة',
+        ],
+        correctIndex: 0,
+        explainRightAr: 'مظبوط! cherry-pick بتقطف تعديل واحد بالظبط وتطبقه في فرعك.',
+        explainWrongAr: 'cherry-pick معناها قطف Commit واحد محدد من أي فرع تاني.',
+      },
+      {
+        id: 'cp-q2',
+        questionAr:
+          '٢) لو نفذت git cherry-pick لـ commit على main، هل هيتحطله Commit Hash جديد على main؟',
+        options: [
+          'لأ، بيفضل محتفظ بنفس الـ Hash القديم من الفرع التاني',
+          'أيوه، هياخد Hash جديد لأنه اتطبق فوق تاريخ main',
+          'هيتحذف الـ commit من الفرع القديم أوتوماتيك',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'صح! لأن مكانه في التاريخ اتغير، فـ Git بيديه Hash جديد على main.',
+        explainWrongAr: 'بما إن الـ Commit اتنسخ لمسار وتاريخ جديد (main)، بياخد رقم Hash جديد.',
+      },
+    ],
+  },
+
+  'github-actions-and-cicd': {
+    storyTitleAr: 'حكاية الروبوت اللي منع كريم يرفع كود بايظ يوم الخميس',
+    storyParagraphs: [
+      'مرة كريم رفع تعديل سريع يوم الخميس ونسي يشغل الاختبارات (npm test) على جهازه. تاني يوم الموقع كان واقع لأن في صفحة بتضرب Error!',
+      'آية قالتله: "البني آدم بينسى، عشان كده هنركّب روبوت جوه GitHub اسمه GitHub Actions! كل ما حد يعمل push أو يفتح Pull Request، الروبوت يصحى لوحده على سيرفر سحابي، يشغّل الاختبارات، وما يسمحش بالدمج لو فيه غلطة!".',
+      'الفكرة دي هي الـ CI/CD: اختبار وتكامل مستمر للكود تلقائياً (CI)، ونشره تلقائياً لما ينجح (CD).',
+    ],
+    compare: {
+      titleAr: 'الفرق بين CI و CD + مكونات ملف الـ Workflow',
+      left: {
+        icon: 'pr',
+        label: '1. CI vs CD',
+        body: 'CI (Continuous Integration — الدمج المستمر): الروبوت بيجرب الـ Build والاختبارات تلقائياً مع كل PR. أما CD (النشر المستمر): لو كل الاختبارات نجحت على main، يرفع الموقع أوتوماتيك.',
+        exampleLabel: 'الحماية:',
+        example: 'لو npm test رجع Error، GitHub بيطلع علامة X حمراء على الـ PR.',
+      },
+      right: {
+        icon: 'file',
+        label: '2. ملف .github/workflows/ci.yml',
+        body: 'ملف بصيغة YAML فيه 3 أجزاء: on: (إمتى يشتغل مثل push أو pull_request)، و jobs: (المهام)، و steps: (الخطوات اللي أولها دايماً actions/checkout@v4).',
+        exampleLabel: 'ليه checkout@v4؟',
+        example: 'لأن سيرفر GitHub بيبدأ فاضي تماماً ومحتاج يسحب كود مشروعك الأول.',
+      },
+    },
+    simTitleAr: 'محاكاة: روبوت GitHub Actions بيختبر PR كريم خطوة بخطوة',
+    simSubtitleAr: 'شوف ملف الـ YAML بيشتغل إزاي من لحظة الرفع لحد علامة النجاح الخضراء.',
+    leftBranchName: 'PR كريم والكود',
+    rightBranchName: 'سيرفر GitHub Actions (الروبوت)',
+    steps: [
+      {
+        pill: 'مسار الملف',
+        actor: 'آية',
+        titleAr: 'الخطوة 1: إنشاء فولدر .github/workflows/ci.yml',
+        whatAr:
+          'آية عملت فولدر في المسار الثابت اللي GitHub بيدور فيه: .github/workflows وحطت جواه ملف ci.yml.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ mkdir -p .github/workflows', '# اتعمل ملف: .github/workflows/ci.yml'],
+        },
+        before: {
+          left: 'المشروع مفيش فيه أتمتة',
+          right: 'الروبوت مطفي',
+        },
+        after: {
+          left: 'ملف ci.yml جاهز جوا .github/workflows',
+          right: 'جاهز يستقبل الأوامر لما يترفع',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'ضبط الـ YAML',
+        actor: 'آية',
+        titleAr: 'الخطوة 2: تحديد الحدث (on:) والجهاز والخطوات',
+        whatAr:
+          'جوا ci.yml كتبنا: اشتغل عند on: [push, pull_request]، على جهاز ubuntu-latest، وأول خطوة actions/checkout@v4 عشان السيرفر الفاضي يسحب الكود، وبعدين npm ci و npm test.',
+        visual: {
+          kind: 'diff',
+          fileName: '.github/workflows/ci.yml',
+          lines: [
+            { type: 'add', text: '+ on: [push, pull_request]' },
+            { type: 'add', text: '+ jobs:' },
+            { type: 'add', text: '+   test:' },
+            { type: 'add', text: '+     runs-on: ubuntu-latest' },
+            { type: 'add', text: '+     steps:' },
+            { type: 'add', text: '+       - uses: actions/checkout@v4' },
+            { type: 'add', text: '+       - run: npm ci && npm test' },
+          ],
+        },
+        before: {
+          left: 'ci.yml فاضي',
+          right: 'لسه',
+        },
+        after: {
+          left: 'ci.yml مكتوب فيه القواعد والخطوات',
+          right: 'مستني التفعيل',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'تشغيل الروبوت',
+        actor: 'كريم و GitHub Actions',
+        titleAr: 'الخطوة 3: كريم فتح PR — الروبوت صحي لوحده!',
+        whatAr:
+          'كريم رفع فرعه وفتح Pull Request. في نفس الثانية، GitHub شاف شرط on: pull_request ففتح سيرفر أوبونتو فاضي في السحابة وشغّل الـ Workflow أوتوماتيك.',
+        visual: {
+          kind: 'status',
+          items: [
+            '1. actions/checkout@v4 -> سحب كود كريم للسيرفر',
+            '2. npm ci -> ثبّت المكتبات على السيرفر',
+          ],
+        },
+        before: {
+          left: 'PR مفتوح من كريم',
+          right: 'السيرفر لسه نايم',
+        },
+        after: {
+          left: 'الـ PR مستني نتيجة الفحص',
+          right: 'السيرفر سحب الكود وثبّت الحزم وبيجرب الاختبارات',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'اكتشاف عطل',
+        actor: 'GitHub Actions',
+        titleAr: 'الخطوة 4: لو npm test فشل — الروبوت يرفع علامة X حمراء!',
+        whatAr:
+          'افترض إن كريم كان عنده غلطة في اختبار، فأمر npm test رجع Error. فوراً GitHub Actions بيوقف ويطلع علامة X حمراء على الـ PR، وآية تشوف التحذير قبل الدمج!',
+        visual: {
+          kind: 'status',
+          items: [
+            'All checks have failed (علامة X حمراء على الـ PR)',
+            'السبب واضح في Logs بتاعة تبويب Actions عشان كريم يصلحه',
+          ],
+        },
+        before: {
+          left: 'كود كريم فيه اختبار بايظ',
+          right: 'الاختبارات شغالة',
+        },
+        after: {
+          left: 'الـ PR متعلّم بتحذير إن الاختبارات فشلت',
+          right: 'الروبوت كشف العطل ومنع الدمج الغلط!',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'نجاح Checks',
+        actor: 'كريم و GitHub Actions',
+        titleAr: 'الخطوة 5: كريم صلح الكود — والروبوت نور أخضر!',
+        whatAr:
+          'كريم صلح الاختبار ورفع التعديل، الروبوت اشتغل تاني لوحده، وكل الاختبارات نجحت فظهرت علامة الصح الخضراء: All checks have passed!',
+        visual: {
+          kind: 'status',
+          items: [
+            'npm test -> Passed ✓',
+            'All checks have passed (جاهز للدمج بأمان في main)',
+          ],
+        },
+        before: {
+          left: 'علامة X حمراء',
+          right: 'مستني التعديل',
+        },
+        after: {
+          left: 'علامة صح خضراء على الـ PR',
+          right: 'تم التحقق إن الكود سليم 100%',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'حماية Secrets',
+        actor: 'آية',
+        titleAr: 'الخطوة 6: حفظ المفاتيح السرية في GitHub Secrets مش في YAML',
+        whatAr:
+          'لو الروبوت محتاج API Key للنشر (CD)، أوعى تكتبه جوا ci.yml! بنحطه في Settings -> Secrets and variables ونناديه جوا الملف بـ ${{ secrets.MY_KEY }}.',
+        visual: {
+          kind: 'terminal',
+          lines: ['# جوه ci.yml بأمان:', 'env:', '  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}'],
+        },
+        before: {
+          left: 'الأسرار بعيدة عن الكود',
+          right: 'محتاجة توصل للسيرفر بأمان',
+        },
+        after: {
+          left: 'الكود نضيف مفيش فيه ولا سر مكتوب',
+          right: 'السيرفر بيقرا ${{ secrets.DEPLOY_TOKEN }} مشفر وقت التشغيل',
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'GitHub Actions روبوت أوتوماتيك في مسار .github/workflows/ci.yml بيشتغل عند أحداث مثل push أو pull_request.',
+      'أول خطوة في أي Job هي uses: actions/checkout@v4 عشان السيرفر الفاضي يسحب كود مشروعك الأول قبل npm test.',
+      'أي مفاتيح سرية تتحط في GitHub Secrets وتتنادى بـ ${{ secrets.NAME }}، مش جوا ملف الـ YAML أبداً.',
+    ],
+    mistakes: [
+      {
+        title: 'نسيان خطوة actions/checkout@v4 في بداية الـ Job',
+        description:
+          'السيرفر السحابي بيبدأ فاضي تماماً! من غير checkout@v4 هيقولك مفيش package.json ولا ملفات أصلاً.',
+      },
+      {
+        title: 'كتابة API Keys أو Tokens صراحة جوا ملف YAML',
+        description:
+          'الملف ده مرفوع في الريبو! احفظ أسرارك جوا Settings -> Secrets واستدعيها بـ ${{ secrets.KEY }}.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'ci-q1',
+        questionAr: '١) ليه بنحط uses: actions/checkout@v4 كأول خطوة في أغلب الـ Workflows؟',
+        options: [
+          'عشان السيرفر يمسح ملفات الـ repository القديمة قبل بناء المشروع',
+          'عشان السيرفر الافتراضي بيبدأ فاضي ولازم يسحب كود المشروع الأول',
+          'عشان يغير اسم الفرع الافتراضي من main لـ master أثناء التشغيل',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'مظبوط! السيرفر السحابي بيبدأ فاضي وcheckout بيسحب له نسخة الكود.',
+        explainWrongAr: 'السيرفر بيبدأ فاضي تماماً، فـ checkout@v4 هي اللي بتنزل ملفات مشروعك عليه.',
+      },
+      {
+        id: 'ci-q2',
+        questionAr: '٢) كلمة on: في ملف GitHub Actions YAML بتحدد إيه؟',
+        options: [
+          'إصدار Node.js اللي هيشتغل عليه السيرفر',
+          'اسم المستخدم المسؤول عن المراجعة',
+          'الحدث اللي هيشغل الـ Workflow (زي push أو pull_request)',
+        ],
+        correctIndex: 2,
+        explainRightAr: 'صح! on: بتحدد الإشارة أو الحدث اللي بيصحي الروبوت.',
+        explainWrongAr: 'كلمة on: معناها "اشتغل لما يحصل الحدث ده" زي push أو pull_request.',
+      },
+    ],
+  },
+
+  'git-debugging-bisect-and-blame': {
+    storyTitleAr: 'حكاية التحقيق الذكي: إزاي تصطاد الـ Bug في ثواني من وسط 100 Commit؟',
+    storyParagraphs: [
+      'المشروع كبر وبقى فيه أكتر من 100 Commit. وفجأة العميل اتصل قال: "حسبة الخصم بقت غلط!". طارق ورامي متأكدين إنها كانت شغالة في نسخة v1.0.0 من أسبوعين، بس مين اللي عدّلها وإمتى؟',
+      'بدل ما تفتح 100 Commit واحد ورا التاني وتضيع اليوم كله، Git عنده 3 أدوات تحقيق جبارة: git blame (مين كتب السطر ده وإمتى)، و git bisect (البحث الثنائي السريع اللي يصطاد الغلطة في 7 خطوات بس)، و git log -S (تدور على كلمة اختفت أو اتضافت في التاريخ).',
+    ],
+    compare: {
+      titleAr: 'الفرق بين git blame و git bisect و git log -S',
+      left: {
+        icon: 'history',
+        label: '1. git blame و git log -S',
+        body: 'git blame <file> (ومع -L 10,35 يحدد سطور معينة) بيعرضلك جنب كل سطر اسم الكاتب والـ Commit. أما git log -S "word" فبيدور إمتى الكلمة دي اتضافت أو اتمسحت في التاريخ.',
+        exampleLabel: 'ملاحظة:',
+        example: 'blame مش للوم حد، ده عشان تفهم السطر اتكتب ليه وتسأل صاحبه.',
+      },
+      right: {
+        icon: 'search',
+        label: '2. git bisect (البحث الثنائي)',
+        body: 'زي ما تفتح قاموس من النص: تديله نقطة سليمة (good) ونقطة بايظة (bad)، وهو يقف في النص بالظبط ويرمي النص السليم كل مرة لحد ما يمسك الـ Commit المذنب في ثواني!',
+        exampleLabel: 'في الآخر:',
+        example: 'ممنوع تنسى git bisect reset عشان تخرج من جلسة البحث.',
+      },
+    },
+    simTitleAr: 'محاكاة: صيد الـ Commit اللي بوظ حسبة الخصم خطوة بخطوة',
+    simSubtitleAr: 'شوف المحقق طارق وهو بيستخدم blame و log -S و bisect.',
+    leftBranchName: 'ملف السطور / الكود',
+    rightBranchName: 'رحلة البحث في التاريخ',
+    steps: [
+      {
+        pill: 'git blame -L',
+        actor: 'طارق و Git',
+        titleAr: 'الخطوة 1: فحص سطور معينة بـ git blame -L 10,35',
+        whatAr:
+          'طارق فتح ملف price.js وعايز يعرف مين عدّل الدالة اللي بين سطر 10 وسطر 35 بالظبط. فشغّل git blame -L 10,35 src/price.js وظهرله رقم الـ Commit واسم الكاتب جنب كل سطر.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git blame -L 10,35 src/price.js',
+            '7e4a12 (Rami 2026-12-01) 14: const discount = total * 0.1;',
+          ],
+        },
+        before: {
+          left: 'مش عارفين السطر اتغير إمتى ولا ليه',
+          right: '100 Commit في التاريخ',
+        },
+        after: {
+          left: 'بان إن سطر 14 اتعدل يوم 12-01 في 7e4a12',
+          right: 'بدأنا نقرب من السبب',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'git log -S',
+        actor: 'طارق و Git',
+        titleAr: 'الخطوة 2: البحث في التاريخ عن دالة بـ git log -S "calcDiscount"',
+        whatAr:
+          'طب لو الدالة كلها اختفت أو اتغير اسمها؟ أمر git log -S "calcDiscount" --oneline (بيسموه Pickaxe search) بيدور في كل الـ Commits عشان يطلعلك مين ضاف أو مسح الكلمة دي.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git log -S "calcDiscount" --oneline', '41f8c22 Refactor pricing helper'],
+        },
+        before: {
+          left: 'كلمة calcDiscount اختفت ومش لاقيينها',
+          right: 'التاريخ طويل',
+        },
+        after: {
+          left: 'لقينا Commit 41f8c22 هو اللي لمس الكلمة دي!',
+          right: 'حصرنا الشك',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'bisect start',
+        actor: 'رامي و Git',
+        titleAr: 'الخطوة 3: بدء البحث الثنائي بـ git bisect start وتحديد good و bad',
+        whatAr:
+          'رامي قررت تصطاد المشكلة بالـ Binary Search (البحث بالنص): بدأت بـ git bisect start، وقالتله الوضع الحالي بايظ (git bisect bad HEAD) وإصدار v1.0.0 كان سليم (git bisect good v1.0.0).',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git bisect start',
+            '$ git bisect bad HEAD',
+            '$ git bisect good v1.0.0',
+            'Bisecting: 50 revisions left to test after this (roughly 6 steps)',
+          ],
+        },
+        before: {
+          left: 'متحيرين وسط 100 Commit',
+          right: 'واقفين على HEAD',
+        },
+        after: {
+          left: 'Git قفز لنص المسافة (Commit #50) بالظبط!',
+          right: 'من أصل 100 Commit، فاضل 6 خطوات بس!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'good أو bad',
+        actor: 'رامي و Git',
+        titleAr: 'الخطوة 4: اختبار نقطة النص والرد بـ good أو bad',
+        whatAr:
+          'رامي جربت الكود عند Commit #50 ولقيته لسه بايظ، فكتبت git bisect bad. فوراً Git رمى النصف الأحدث كله ونط عند Commit #25! (ولو عايز توفر على نفسك تقدر تخليه يختبر تلقائي بـ git bisect run npm test!).',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git bisect bad   # لسه بايظ هنا، فابحث في النص الأقدم',
+            'Bisecting: 25 revisions left to test (roughly 5 steps)',
+          ],
+        },
+        before: {
+          left: 'Commit #50 تحت الاختبار',
+          right: 'نطاق البحث 50..100',
+        },
+        after: {
+          left: 'اتأكدنا إنه بايظ في #50',
+          right: 'نطاق البحث صغر للنص! نطينا عند #25',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'صيد المذنب',
+        actor: 'Git',
+        titleAr: 'الخطوة 5: بعد خطوات قليلة — Git يمسك الـ Commit السبب بالظبط!',
+        whatAr:
+          'بعد 6 خطوات سريعة، Git طبع بالاسم والرقم: "c88b01a is the first bad commit" — ده أول لحظة العطل دخل فيها المشروع!',
+        visual: {
+          kind: 'status',
+          items: [
+            'c88b01a is the first bad commit',
+            'Author: Tarek | Message: Update discount formula',
+          ],
+        },
+        before: {
+          left: 'آخر خطوتين في البحث',
+          right: 'قربنا نوصل',
+        },
+        after: {
+          left: 'عرفنا إن c88b01a هو سبب المشكلة',
+          right: 'انتهى البحث بدقة 100%',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'bisect reset',
+        actor: 'رامي',
+        titleAr: 'الخطوة 6: إنهاء الجلسة بأمر git bisect reset',
+        whatAr:
+          'أوعى تنسى آخر وأهم خطوة! طول فترة الـ bisect أنت واقف في Detached HEAD (بره الفروع). لازم تكتب git bisect reset عشان تقفل التحقيق وترجع لفرعك main بأمان.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git bisect reset', 'Switched back to branch main'],
+        },
+        before: {
+          left: 'واقفين على c88b01a (Detached HEAD)',
+          right: 'جلسة bisect لسه مفتوحة',
+        },
+        after: {
+          left: 'رجعنا لفرع main ونصلح العطل فوراً',
+          right: 'جلسة bisect اتقفلت بنضافة',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'git blame -L 10,35 <file> بيعرض تاريخ ومؤلف سطور محددة عشان تفهم الكود اتغير إمتى وليه.',
+      'git log -S "<word>" بيدور في التاريخ كله على اللحظة اللي الكلمة أو الدالة اتضافت أو اتمسحت فيها.',
+      'git bisect بيصطاد الـ Commit اللي بوظ الكود بالبحث الثنائي (good / bad)، ولازم تختمه بأمر git bisect reset.',
+    ],
+    mistakes: [
+      {
+        title: 'نسيان أمر git bisect reset بعد ما تلاقي المشكلة',
+        description:
+          'أثناء الـ bisect بتبقى واقف في Detached HEAD! لازم ترجع لوضعك الطبيعي بأمر git bisect reset.',
+      },
+      {
+        title: 'التفتيش بالبركة في 50 Commit بدل استخدام bisect أو log -S',
+        description:
+          'مع 1000 Commit، البحث اليدوي بياخد ساعات، بينما bisect بيوصل للسبب في ~10 خطوات بس.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'dbg-q1',
+        questionAr: '١) إيه فايدة فلاج -L 10,35 مع أمر git blame؟',
+        options: [
+          'يمسح السطور من 10 لـ 35 نهائياً من آخر commit اتعمل',
+          'يعرض تاريخ السطور من سطر 10 لسطر 35 بس بدل الملف كله',
+          'يرجع حالة الملف لـ 10 commits ورا',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'مظبوط! -L بتحدد نطاق السطور اللي عايز تركز عليها بدل ما يعرض الملف كله.',
+        explainWrongAr: 'فلاج -L 10,35 مع blame معناه: اعرض تاريخ السطور من 10 لـ 35 فقط.',
+      },
+      {
+        id: 'dbg-q2',
+        questionAr: '٢) بعد ما تخلص بحث بـ git bisect وتلاقي الـ Commit السبب، لازم تكتب إيه عشان ترجع لفرعك الأصلي؟',
+        options: ['git bisect reset', 'git bisect kill', 'git blame HEAD'],
+        correctIndex: 0,
+        explainRightAr: 'صح! git bisect reset بينهي الجلسة ويرجعك لفرعك الأصلي بأمان.',
+        explainWrongAr: 'الأمر المطلوب لإغلاق جلسة البحث والرجوع لفرعك هو git bisect reset.',
+      },
+    ],
+  },
+
+  'git-hooks-and-conventional-commits': {
+    storyTitleAr: 'حكاية الحارس الذكي على باب الـ Commit ورسايل التاريخ المرتبة',
+    storyParagraphs: [
+      'أحياناً علي يستعجل ويكتب رسالة commit مبهمة زي "fixed stuff" أو "done" وينسى إن فيها غلطة في التنسيق بتوقع الاختبارات على GitHub!',
+      'فاتفقت معاه تامر على نظامين حلوين جداً: الأول اسمه Git Hooks (حارس أوتوماتيك على جهازك بيشتغل قبل الحفظ — لو الكود فيه غلطة يرجعك تصلحها قبل ما تتسجل أصلاً).',
+      'والتاني نظام كتابة رسايل واضح اسمه Conventional Commits (اتفاق إن كل رسالة تبدأ بنوعها: feat: لميزة جديدة، fix: لتصليح غلطة، docs: للتوثيق).',
+    ],
+    compare: {
+      titleAr: 'الفرق بين Git Hooks و Conventional Commits',
+      left: {
+        icon: 'shield',
+        label: '1. Git Hooks (مثل pre-commit)',
+        body: 'سكريبت بيشتغل تلقائياً على جهازك قبل أو بعد أوامر Git. أشهرهم pre-commit hook: بيفحص التنسيق والاختبارات قبل الحفظ، ولو رجع exit 1 (فشل)، الـ Commit بيتلغي فوراً!',
+        exampleLabel: 'مشاركة التيم:',
+        example: 'فولدر .git/hooks مش بيترفع؛ بنستخدم أداة Husky (فولدر .husky) عشان يروح للتيم كله.',
+      },
+      right: {
+        icon: 'file',
+        label: '2. Conventional Commits',
+        body: 'شكل قياسي لرسالة الحفظ: feat: ميزة جديدة، fix: تصليح، docs: توثيق، refactor: إعادة تنظيم، ويمكن تحط النطاق مثل feat(auth): add OTP.',
+        exampleLabel: 'مثال واضح:',
+        example: 'feat(auth): add email OTP login — أي حد يقرأها يفهمها في ثانية.',
+      },
+    },
+    simTitleAr: 'محاكاة: الحارس (Hook) بيمنع كود بايظ ورسالة عشوائية قبل الحفظ',
+    simSubtitleAr: 'شوف إيه اللي بيحصل لحظة ما علي يكتب git commit.',
+    leftBranchName: 'محاولة الحفظ (Commit)',
+    rightBranchName: 'الحارس المحلي (Git Hooks)',
+    steps: [
+      {
+        pill: 'رسالة مبهمة',
+        actor: 'علي',
+        titleAr: 'الخطوة 1: مقارنة بين رسالة عشوائية و Conventional Commit',
+        whatAr:
+          'رسائل زي "updated today" أو "final fix 2" محدش بيفهم منها حاجة بعد شهر. أما feat(auth): add email OTP login فبتقول فوراً: دي ميزة جديدة (feat) في جزء تسجيل الدخول (auth).',
+        visual: {
+          kind: 'diff',
+          fileName: 'Commit Message',
+          lines: [
+            { type: 'del', text: '- updated stuff today' },
+            { type: 'add', text: '+ feat(auth): add email OTP login' },
+          ],
+        },
+        before: {
+          left: 'رسالة عشوائية صعبة التتبع',
+          right: 'لسه ما ركبناش حارس',
+        },
+        after: {
+          left: 'عرفنا القاعدة: type(scope): description',
+          right: 'جاهزين نحط الحارس',
+          leftChanged: true,
+        },
+      },
+      {
+        pill: 'فحص pre-commit',
+        actor: 'الحارس (Git Hook)',
+        titleAr: 'الخطوة 2: تشغيل pre-commit hook قبل ما الـ Commit يتسجل',
+        whatAr:
+          'لما علي كتب git commit، الحارس pre-commit صحي قبل الحفظ وشغّل فحص الكود (Lint / Tests) على الملفات المتعدلة.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ git commit -m "feat(ui): update button"', '[pre-commit] Running lint & tests...'],
+        },
+        before: {
+          left: 'علي داس Enter لحفظ الـ Commit',
+          right: 'الحارس مستني',
+        },
+        after: {
+          left: 'الـ Commit واقف ثانية مستني نتيجة الفحص',
+          right: 'pre-commit شغال بيفحص الكود',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'رفض الحفظ exit 1',
+        actor: 'الحارس (Git Hook)',
+        titleAr: 'الخطوة 3: السكريبت رجع exit 1 — الحارس لغى الـ Commit!',
+        whatAr:
+          'الحارس لقى خطأ في الكود فالسكريبت رجّع exit 1 (إشارة فشل). فوراً أمر git commit اتلغى ومش هيتسجل غير لما علي يصلح المشكلة!',
+        visual: {
+          kind: 'status',
+          items: [
+            'Error in login.jsx (exit 1)',
+            'النتيجة: الـ Commit اتلغى تلقائياً عشان الكود البايظ ما يدخلش التاريخ!',
+          ],
+        },
+        before: {
+          left: 'كود فيه غلطة كان هيدخل التاريخ',
+          right: 'pre-commit لقى خطأ ورجع exit 1',
+        },
+        after: {
+          left: 'الـ Commit اتوقف وما تسجلش',
+          right: 'تم حماية التاريخ المحلي',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'رسالة commit-msg',
+        actor: 'الحارس (Git Hook)',
+        titleAr: 'الخطوة 4: حارس commit-msg بيتأكد من صيغة الرسالة',
+        whatAr:
+          'فيه Hook تاني اسمه commit-msg: بيبص على رسالتك، لو ما بدأتش بـ feat: أو fix: أو نوع قياسي يرفضها لحد ما تكتبها بشكل مفهوم.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '# رسالة غلط: "wip" -> مرفوضة من commit-msg!',
+            '# رسالة صح: "fix(cart): prevent negative quantity" -> مقبولة!',
+          ],
+        },
+        before: {
+          left: 'رسالة غير قياسية',
+          right: 'commit-msg بيفحص النص',
+        },
+        after: {
+          left: 'الرسالة اتعدلت لصيغة Conventional Commits',
+          right: 'عدت بنجاح!',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'نجاح الحفظ',
+        actor: 'علي والحارس',
+        titleAr: 'الخطوة 5: تصليح الكود وحفظ الـ Commit النظيف بنجاح',
+        whatAr:
+          'علي صلح الغلطة وكتب رسالة واضحة. الفحصين عدّوا بنجاح (exit 0) والـ Commit اتسجل نضيف 100%.',
+        visual: {
+          kind: 'status',
+          items: [
+            'pre-commit -> نجح | commit-msg -> نجح',
+            'Commit Saved: fix(cart): prevent negative quantity',
+          ],
+        },
+        before: {
+          left: 'الـ Commit كان مرفوض',
+          right: 'مستني التعديل',
+        },
+        after: {
+          left: 'الـ Commit اتسجل نضيف ومختبر',
+          right: 'الحارس وافق!',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'طوارئ و Husky',
+        actor: 'تامر',
+        titleAr: 'الخطوة 6: مشاركة الـ Hooks مع الفريق (Husky) + فلاج --no-verify للطوارئ',
+        whatAr:
+          'افتكر حاجتين: أولاً، فولدر .git/hooks مش بيترفع لـ GitHub، فعشان تشارك نفس الحارس مع تامر بنستخدم أداة اسمها Husky (تحفظه في .husky). ثانياً، لو في حالة طوارئ قصوى عايز تتخطى الحارس، بتضيف --no-verify.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '# في الطوارئ فقط لتخطي الفحص مؤقتاً:',
+            '$ git commit --no-verify -m "hotfix: urgent temp patch"',
+          ],
+        },
+        before: {
+          left: 'الـ Hooks كانت محلية بس جوا .git/hooks',
+          right: 'تامر ما كانتش شايفاها',
+        },
+        after: {
+          left: 'مع .husky (Husky) التيم كله عنده نفس الحارس',
+          right: 'والطوارئ معروفة بـ --no-verify',
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'Git Hooks (زي pre-commit و commit-msg) بتشتغل قبل الحفظ، ولو رجعت exit 1 بتمنع الـ Commit الغلط يتسجل.',
+      'Conventional Commits بتبدأ بنوع التعديل (feat:, fix:, docs:, refactor:) عشان تاريخ المشروع يكون مفهوم وقابل للأتمتة.',
+      'فولدر .git/hooks ما بيترفعش على GitHub؛ شاركه مع فريقك بأداة Husky، وفي الطوارئ بس تقدر تتخطاه بـ --no-verify.',
+    ],
+    mistakes: [
+      {
+        title: 'توقع إن ملفات .git/hooks/ هتترفع مع المشروع على GitHub',
+        description:
+          'أي حاجة جوا .git محلية بس! لمشاركة الـ Hooks مع التيم استخدم مكتبة زي Husky جوا فولدر .husky.',
+      },
+      {
+        title: 'الاستسهال بكتابة --no-verify كل يوم',
+        description:
+          'استخدام --no-verify بيهرب من الحارس ويرفع كود غير مفحوص؛ خليه للطوارئ القصوى بس.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'hk-q1',
+        questionAr: '١) لو سكريبت pre-commit رجع exit 1، إيه اللي هيحصل لأمر git commit؟',
+        options: [
+          'الـ commit هيتسجل عادي بس بتظهر رسالة تحذير صفراء',
+          'الـ commit هيتلغي ومش هيتسجل غير لما تصلح المشكلة',
+          'الفرع الحالي هيتمسح من المستودع المحلي فوراً',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'مظبوط! exit 1 معناها فشل الفحص، فـ Git بيوقف الحفظ فوراً.',
+        explainWrongAr: 'عندما يرجع pre-commit قيمة exit 1، بيلغي الـ Commit قبل ما يتسجل.',
+      },
+      {
+        id: 'hk-q2',
+        questionAr: '٢) أنهي رسالة مطابقة لنظام Conventional Commits؟',
+        options: [
+          'updated login stuff and fixed bugs today',
+          'final changes before deployment version 2',
+          'feat(auth): add email OTP login',
+        ],
+        correctIndex: 2,
+        explainRightAr: 'صح! تبدأ بالنوع (feat) ثم النطاق (auth) ثم الوصف الواضح.',
+        explainWrongAr: 'Conventional Commits بتبدأ بنوع واضح مثل feat: أو fix: أو feat(scope):.',
+      },
+    ],
+  },
+
+  'git-worktrees-and-submodules': {
+    storyTitleAr: 'حكاية فتح فرعين في نفس اللحظة وربط مشروع جوا مشروع',
+    storyParagraphs: [
+      'عمر كان شغال على ميزة ضخمة في فرع feature/ui وعنده سيرفر محلي شغال وملفات مفتوحة، وفجأة خالد طلبت منه يفتح main فوراً يصلح عطل طارئ!',
+      'بس عمر مش عايز يقفل شغله ويعمل stash ولا عايز ينزل المشروع من الأول في مكان تاني! الحل العبقري: git worktree (يفتحلك فرع تاني في فولدر جديد جنبك مربوط بنفس الـ .git، فتشتغل على الفرعين في نفس الثانية!).',
+      'كمان لو عندكم مكتبة أزرار مشتركة في Repo لوحدها وعايزين تدخلوها جوا المشروع ده ومربوطة بـ Commit ثابت، بتستخدموا git submodule (مستودع خارجي مضمن جوا فولدر فرعي في مشروعك).',
+    ],
+    compare: {
+      titleAr: 'الفرق بين git worktree و git submodule',
+      left: {
+        icon: 'branch',
+        label: '1. git worktree',
+        body: 'بيفتحلك فرع تاني من نفس مشروعك جوا فولدر جديد على الهارد جنبك، مربوطين بنفس قاعدة بيانات .git. فتفتح الفرعين في نافذتين في نفس الوقت من غير stash.',
+        exampleLabel: 'الإنشاء والحذف:',
+        example: 'git worktree add ../hotfix main وبعد ما تخلص: git worktree remove ../hotfix.',
+      },
+      right: {
+        icon: 'folder',
+        label: '2. git submodule',
+        body: 'عبارة عن مشروع Git مستقل (Repo خارجي) بتضمه جوا فولدر فرعي في مشروعك ومربوط بـ Commit محدد ثابت.',
+        exampleLabel: 'عند التنزيل:',
+        example: 'لو عملت clone لمشروع فيه submodules استخدم --recurse-submodules أو update --init --recursive.',
+      },
+    },
+    simTitleAr: 'محاكاة: فتح فولدر طوارئ بـ worktree والتعامل مع submodule',
+    simSubtitleAr: 'شوف الفولدرات بتتفتح وتتمسح إزاي من غير ما شغلك يتأثر.',
+    leftBranchName: 'فولدر الشغل الأساسي (/project)',
+    rightBranchName: 'الفولدر الإضافي / الـ Submodule',
+    steps: [
+      {
+        pill: 'شغل مفتوح',
+        actor: 'عمر',
+        titleAr: 'الخطوة 1: شغال في /project على feature/ui وجت مكالمة طوارئ',
+        whatAr:
+          'عمر فاتح نافذة المحرر على /project وشغال في feature/ui وعنده تعديلات مفتوحة وسيرفر شغال، ومش عايز يبوظ تركيزه.',
+        visual: {
+          kind: 'terminal',
+          lines: ['# أنت جوه /project على فرع feature/ui والملفات مفتوحة'],
+        },
+        before: {
+          left: '/project فاتح feature/ui وسيرفر شغال',
+          right: 'مفيش فولدرات تانية',
+        },
+        after: {
+          left: 'لسه مفتوح وسليم زي ما هو',
+          right: 'مستنيين نفتح فولدر لطوارئ main',
+        },
+      },
+      {
+        pill: 'worktree add',
+        actor: 'عمر و Git',
+        titleAr: 'الخطوة 2: فتح فرع main في فولدر جنبه بـ git worktree add',
+        whatAr:
+          'عمر كتب git worktree add ../hotfix main. في ثانية واحدة، Git عمل فولدر جديد جنبه اسمه ../hotfix فاتح فرع main ومربوط بنفس ذاكرة الـ .git!',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git worktree add ../hotfix main',
+            '$ git worktree list',
+            '/project  [feature/ui]',
+            '/hotfix   [main]',
+          ],
+        },
+        before: {
+          left: '/project (feature/ui)',
+          right: '../hotfix مش موجود',
+        },
+        after: {
+          left: '/project لسه فاتح feature/ui من غير لمسة واحدة!',
+          right: 'اتفتح فولدر ../hotfix على فرع main في نفس اللحظة!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تصليح الطوارئ',
+        actor: 'عمر',
+        titleAr: 'الخطوة 3: تصليح main جوا ../hotfix ورفع الحل',
+        whatAr:
+          'عمر فتح ../hotfix، صلح العطل على main وعمل commit و push — وفي نفس اللحظة نافذة feature/ui الأصلية مفتوحة وملفاتها زي ما هي!',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ cd ../hotfix', '$ git commit -am "Fix urgent header" && git push'],
+        },
+        before: {
+          left: 'feature/ui مفتوح وشغال',
+          right: '../hotfix مستني التصليح',
+        },
+        after: {
+          left: 'feature/ui لسه زي ما هو بالمللي',
+          right: 'الـ Hotfix اتصلح واترفع على GitHub!',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'worktree remove',
+        actor: 'عمر',
+        titleAr: 'الخطوة 4: إزالة فولدر الطوارئ بنضافة بـ git worktree remove',
+        whatAr:
+          'بعد ما عمر خلص الطوارئ، شال الفولدر المؤقت بأمر git worktree remove ../hotfix ورجع يكمل شغله في feature/ui كأن حاجة ما حصلت.',
+        visual: {
+          kind: 'terminal',
+          lines: ['$ cd ../project', '$ git worktree remove ../hotfix'],
+        },
+        before: {
+          left: 'feature/ui شغال',
+          right: '../hotfix مفتوح',
+        },
+        after: {
+          left: 'عمر بيكمل شغله على feature/ui عادي',
+          right: '../hotfix اتشال بنضافة من الهارد ومن قائمة Git',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'إضافة Submodule',
+        actor: 'خالد',
+        titleAr: 'الخطوة 5: تضمين مستودع خارجي كـ Git Submodule',
+        whatAr:
+          'عشان التيم يشارك مكتبة تصميم خارجية جوا مشروعنا، خالد شغلت git submodule add <url> packages/ui. ده بيربط المكتبة جوا فولدر فرعي وعلى رقم Commit محدد عشان الكود ما يتغيرش فجأة.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git submodule add https://github.com/team/ui-kit.git packages/ui',
+            '# اتعمل ملف .gitmodules وفولدر packages/ui مربوط بـ Commit ثابت',
+          ],
+        },
+        before: {
+          left: 'المشروع لوحده',
+          right: 'مكتبة ui-kit بره المشروع',
+        },
+        after: {
+          left: 'المشروع بقى متضمن مكتبة ui-kit في packages/ui',
+          right: 'مربوطة على Commit ثابت ومضمون',
+          leftChanged: true,
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تنزيل Submodule',
+        actor: 'عمر',
+        titleAr: 'الخطوة 6: تنزيل مشروع فيه Submodules من غير ما فولدراتها تنزل فاضية',
+        whatAr:
+          'لو عملت git clone عادي لمشروع فيه Submodule، فولدر packages/ui هينزل فاضي! الحل: يا تعمل git clone --recurse-submodules من الأول، يا تشغّل بعده git submodule update --init --recursive.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            '$ git clone --recurse-submodules https://github.com/team/app.git',
+            '# أو لو كنت عملت clone عادي قبل كده:',
+            '$ git submodule update --init --recursive',
+          ],
+        },
+        before: {
+          left: 'فولدر المشروع نزل',
+          right: 'فولدر packages/ui نزل فاضي!',
+        },
+        after: {
+          left: 'المشروع كامل',
+          right: 'فولدر الـ Submodule اتملأ وجاب النسخة الصحيحة!',
+          rightChanged: true,
+        },
+      },
+    ],
+    summaryLines: [
+      'git worktree add ../hotfix main بيفتحلك فرع تاني في فولدر جديد جنبك فتشتغل على فرعين في نفس اللحظة، وتمسحه بـ worktree remove.',
+      'git submodule بيضمن مستودع Git خارجي جوا فولدر فرعي في مشروعك ومربوط بـ Commit ثابت.',
+      'لو عملت clone لمشروع فيه Submodules ونزل الفولدر فاضي، شغّل git submodule update --init --recursive.',
+    ],
+    mistakes: [
+      {
+        title: 'عمل git clone عادي لمشروع فيه Submodules ونسيان تحديثها',
+        description:
+          'الفولدر الفرعي هينزل فاضي! استخدم --recurse-submodules وقت الـ clone أو شغل git submodule update --init --recursive.',
+      },
+      {
+        title: 'حذف فولدر worktree يدوياً من غير git worktree remove',
+        description:
+          'استخدم git worktree remove <path> عشان Git ينضف سجل الفولدر جوا .git كمان وما يسيبش بواقي.',
+      },
+    ],
+    quiz: [
+      {
+        id: 'wt-q1',
+        questionAr: '١) إيه هو الـ Git Submodule؟',
+        options: [
+          'ملف .gitignore إضافي بيشتغل بس جوه الفولدرات الفرعية',
+          'مستودع Git خارجي مضمن جوه فولدر فرعي في مشروعك ومربوط بـ Commit محدد',
+          'أمر مخصص لحذف الفروع المدمجة تلقائياً',
+        ],
+        correctIndex: 1,
+        explainRightAr: 'مظبوط! الـ Submodule هو Repo جوا Repo ومربوط بنقطة Commit ثابتة.',
+        explainWrongAr: 'Git Submodule معناه مستودع Git خارجي جوا فولدر فرعي من مشروعك.',
+      },
+      {
+        id: 'wt-q2',
+        questionAr:
+          '٢) عملت git clone عادي لمشروع فيه Submodules فلقيت فولدراتها فاضية. تحلها بإيه؟',
+        options: [
+          'git submodule update --init --recursive',
+          'git worktree list',
+          'git stash pop',
+        ],
+        correctIndex: 0,
+        explainRightAr: 'صح! الأمر ده بيفعّل ويسحب كل الـ Submodules جوا المشروع.',
+        explainWrongAr: 'استخدم git submodule update --init --recursive لسحب وتفعيل الـ Submodules.',
+      },
+    ],
+  },
+};
