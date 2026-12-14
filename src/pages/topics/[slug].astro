@@ -50,10 +50,16 @@ function escapeHtml(str: string) {
 
 function highlightCommandsHtml(raw?: string) {
   if (!raw) return '';
-  const escaped = escapeHtml(raw);
+  let escaped = escapeHtml(raw);
+  // Render backticked inline code cleanly with dir="ltr" so RTL bidi never scrambles it
+  escaped = escaped.replace(/`([^`\n]+)`/g, (_, inner) => `<code class="inline-cmd-highlight" dir="ltr">${inner}</code>`);
   const cmdRegex =
-    /\b(git\s+[a-z-]+(?:\s+(?:--?[a-zA-Z0-9-]+|&quot;[^&]*?&quot;|'[^']*'|&lt;[a-zA-Z0-9_-]+&gt;|[a-zA-Z0-9_/~^*.-]+|\.(?=\s|$|[،؛)])))*)/g;
-  return escaped.replace(cmdRegex, (match) => {
+    /(?<!<code[^>]*>)\b(git\s+[a-z-]+(?:\s+(?:--?[a-zA-Z0-9-]+|&quot;[^&]*?&quot;|'[^']*'|&lt;[a-zA-Z0-9_-]+&gt;|[a-zA-Z0-9_/~^*.-]+|\.(?=\s|$|[،؛)])))*)/g;
+  return escaped.replace(cmdRegex, (match, _g1, offset, str) => {
+    const before = str.slice(0, offset);
+    const openTags = (before.match(/<code\b/g) || []).length;
+    const closeTags = (before.match(/<\/code>/g) || []).length;
+    if (openTags > closeTags) return match;
     let clean = match;
     let trailing = '';
     if (clean !== 'git add .' && /[.)]+$/.test(clean)) {
@@ -78,7 +84,9 @@ const ar = topic.arabic;
 const bonus = topic.bonus;
 const practiceQuestions = getPracticeForSlug(topic.slug);
 const lessonSimulation = getSimulationForTopic(topic.slug, topic.title);
-const conceptParagraphs = ar?.conceptAr ? ar.conceptAr.split('\n\n').filter(Boolean) : [];
+const conceptParagraphs = ar?.conceptAr
+  ? ar.conceptAr.split(/\n+/).map((s) => s.trim()).filter(Boolean)
+  : [];
 const firstCodeBlock = topic.sections.find((s) => s.codeBlock)?.codeBlock;
 const tables = topic.sections.filter((s) => s.table);
 ---
@@ -304,8 +312,20 @@ const tables = topic.sections.filter((s) => s.table);
               <h2 class="bonus-title rtl-text">{bonus.title}</h2>
             </div>
             <div class="bonus-body">
-              <p class="rtl-text ar-body" set:html={highlightCommandsHtml(bonus.conceptAr)} />
-              <p class="rtl-text ar-body" set:html={highlightCommandsHtml(bonus.practicalAr)} />
+              {(bonus.conceptAr || '')
+                .split(/\n+/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((line) => (
+                  <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
+                ))}
+              {(bonus.practicalAr || '')
+                .split(/\n+/)
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((line) => (
+                  <p class="rtl-text ar-body" set:html={highlightCommandsHtml(line)} />
+                ))}
               {bonus.comparison && (
                 <div class="brutal-card-sm table-wrap">
                   <table class="brutal-table">
