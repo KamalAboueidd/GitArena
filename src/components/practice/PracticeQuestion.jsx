@@ -122,6 +122,7 @@ export default function PracticeQuestion({
           options={question.options || []}
           selectedIndex={typeof savedAnswer?.value === 'number' ? savedAnswer.value : null}
           correctIndex={question.correctIndex}
+          savedIsCorrect={savedAnswer?.isCorrect}
           isSubmitted={Boolean(savedAnswer)}
           onSelect={handleMultipleChoiceSelect}
         />

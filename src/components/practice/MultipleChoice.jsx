@@ -4,14 +4,19 @@ export default function MultipleChoice({
   options,
   selectedIndex,
   correctIndex,
+  savedIsCorrect,
   isSubmitted,
   onSelect,
 }) {
+  // Preserve green highlight for users who solved the question before options were reordered
+  const effectivePicked =
+    isSubmitted && savedIsCorrect === true ? correctIndex : selectedIndex;
+
   return (
     <div className="pl-mc-list">
       {options.map((opt, idx) => {
-        const isPicked = selectedIndex === idx;
-        const isRight = idx === correctIndex;
+        const isPicked = effectivePicked === idx;
+        const isRight = idx === correctIndex || (isSubmitted && isPicked && savedIsCorrect === true);
 
         let stateClass = '';
         if (isSubmitted && isPicked) {

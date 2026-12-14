@@ -156,3 +156,39 @@ test('SVG Components: balanced <svg> tags and full coverage of all 24 topics & 1
     );
   }
 });
+
+test('Practice Lab: balanced option positions and no length giveaway bias', () => {
+  const indexCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  let totalMc = 0;
+  let strictlyLongestCount = 0;
+
+  for (const topic of ALL_TOPICS) {
+    for (const q of getPracticeForSlug(topic.slug)) {
+      if (q.type !== 'multiple-choice' && q.type !== 'predict-output') continue;
+      totalMc++;
+      indexCounts[q.correctIndex] = (indexCounts[q.correctIndex] || 0) + 1;
+
+      const cLen = q.options[q.correctIndex].length;
+      const maxWrong = Math.max(
+        ...q.options.filter((_, idx) => idx !== q.correctIndex).map((opt) => opt.length)
+      );
+      if (cLen > maxWrong) strictlyLongestCount++;
+      assert.ok(
+        cLen - maxWrong <= 15,
+        `Length giveaway detected in ${q.id}: correct=${cLen}, maxWrong=${maxWrong}`
+      );
+    }
+  }
+
+  for (const idx of [0, 1, 2, 3]) {
+    assert.ok(indexCounts[idx] > 0, `Expected correctIndex ${idx} to appear at least once`);
+  }
+  assert.ok(
+    indexCounts[0] / totalMc <= 0.45,
+    `Expected balanced position distribution, got index 0 count ${indexCounts[0]}/${totalMc}`
+  );
+  assert.ok(
+    strictlyLongestCount / totalMc <= 0.45,
+    `Expected <= 45% strictly-longest correct options, got ${strictlyLongestCount}/${totalMc}`
+  );
+});
