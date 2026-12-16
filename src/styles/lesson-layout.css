@@ -2233,7 +2233,7 @@ mark.ga-user-highlight.is-jump-pulse {
   align-items: center;
   gap: 0.45rem;
   padding: 0.5rem 0.75rem;
-  border-right: 3px solid var(--color-accent-primary);
+  border-radius: 4px;
   background-color: var(--color-background);
   font-size: 0.86rem;
   font-weight: 700;
@@ -2374,11 +2374,11 @@ mark.ga-user-highlight.is-jump-pulse {
   flex-shrink: 0;
 }
 
-/* Explanation callout — intentionally borderless except right stripe so it NEVER looks like another option button */
+/* Explanation callout — clean tinted note without any side/box border */
 .st-quiz-feedback {
   padding: 0.7rem 0.9rem;
   border: none;
-  border-right: 4px solid #166534;
+  border-radius: 4px;
   background-color: rgba(22, 101, 52, 0.08);
   display: flex;
   flex-direction: column;
@@ -2386,7 +2386,6 @@ mark.ga-user-highlight.is-jump-pulse {
 }
 
 .st-quiz-feedback.is-wrong {
-  border-right-color: #b91c1c;
   background-color: rgba(185, 28, 28, 0.07);
 }
 
