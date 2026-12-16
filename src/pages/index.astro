@@ -125,7 +125,8 @@ import OpinionsSection from '../components/OpinionsSection';
 
 <style>
   :global(html:has(body.is-home)),
-  :global(body.is-home) {
+  :global(body.is-home),
+  :global(body.is-home .navbar) {
     background-color: #ffffff !important;
     background-image: none !important;
   }
@@ -292,6 +293,11 @@ import OpinionsSection from '../components/OpinionsSection';
     width: 100%;
   }
 
+  .hero-desc .inline-code {
+    background-color: var(--color-badge-beginner);
+    color: var(--color-badge-beginner-fg);
+  }
+
   .hero-cta-main {
     padding: 0.8rem 1.5rem;
     font-size: 0.98rem;
@@ -305,12 +311,12 @@ import OpinionsSection from '../components/OpinionsSection';
 
   @media (max-width: 959px) {
     .hero-only {
-      padding: 1.5rem 0 2.5rem;
+      padding: 2rem 0 3.5rem;
       align-items: flex-start;
     }
 
     .hero-stage {
-      gap: 1.25rem;
+      gap: 1.35rem;
       justify-items: center;
       text-align: center;
     }
@@ -328,7 +334,8 @@ import OpinionsSection from '../components/OpinionsSection';
 
     .hero-visual {
       max-width: 720px;
-      margin: 0.25rem 0;
+      margin-top: 1.75rem;
+      margin-bottom: 0.25rem;
     }
 
     .hero-cta-row {
@@ -338,6 +345,7 @@ import OpinionsSection from '../components/OpinionsSection';
       align-items: center;
       gap: 0.65rem;
       width: 100%;
+      margin-top: 0.35rem;
     }
 
     .hero-cta-main,
@@ -350,12 +358,21 @@ import OpinionsSection from '../components/OpinionsSection';
   }
 
   @media (max-width: 480px) {
+    .hero-only {
+      padding: 2.25rem 0 4rem;
+    }
+
     .hero-headline {
       font-size: clamp(1.55rem, 7vw, 2.05rem);
     }
 
+    .hero-visual {
+      margin-top: 2.25rem;
+    }
+
     .hero-cta-row {
       gap: 0.55rem;
+      margin-top: 0.5rem;
     }
 
     .hero-cta-main,
