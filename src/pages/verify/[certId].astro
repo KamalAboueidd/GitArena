@@ -9,12 +9,17 @@ export const prerender = false;
 const certId = String(Astro.params.certId || '').trim();
 const db = getDb(Astro.locals);
 
-// TEMP TEST CERT — remove when done testing
+// TEMP TEST / MOCK CERTS
 const TEMP_TEST_CERTS: Record<string, { certId: string; recipientName: string; issuedAt: number }> = {
   'GA-2027-TEST-9901': {
     certId: 'GA-2027-TEST-9901',
     recipientName: 'Mohamed Osama',
     issuedAt: Date.UTC(2027, 11, 4),
+  },
+  'GA-2026-7C4E-92A1': {
+    certId: 'GA-2026-7C4E-92A1',
+    recipientName: 'Assem Mohamed',
+    issuedAt: Date.UTC(2026, 11, 16),
   },
 };
 
