@@ -1536,7 +1536,11 @@ export const STORY_LESSONS_PART_2 = {
           'عمر فتح ../hotfix، صلح العطل على main وعمل commit و push — وفي نفس اللحظة نافذة feature/ui الأصلية مفتوحة وملفاتها زي ما هي!',
         visual: {
           kind: 'terminal',
-          lines: ['$ cd ../hotfix', '$ git commit -am "Fix urgent header" && git push'],
+          lines: [
+            '$ cd ../hotfix',
+            '# -am تحفظ تعديلات الملفات المتتبعة في خطوة واحدة ثم ترفع',
+            '$ git commit -am "Fix urgent header" && git push',
+          ],
         },
         before: {
           left: 'feature/ui مفتوح وشغال',

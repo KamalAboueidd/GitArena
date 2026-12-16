@@ -83,26 +83,29 @@ export default function StoryLessonExperience({ lesson }) {
         </div>
       </section>
 
-      {/* 2. صندوق الفرق الأساسي (كارد واحد هادي ومحايد) */}
+      {/* 2. صندوق الفرق الأساسي (كارد واحد منقسم بنضافة من غير كاردات جوة كارد) */}
       {lesson.compare && (
-        <section className="brutal-card st-compare-card" aria-label={lesson.compare.titleAr}>
-          <div className="st-compare-head">
+        <section className="ar-section" aria-label={lesson.compare.titleAr}>
+          <div className="ar-heading-row rtl-text">
+            <span className="ar-square" aria-hidden="true" />
             <h2>{lesson.compare.titleAr}</h2>
           </div>
 
-          <div className="st-compare-grid">
-            {[lesson.compare.left, lesson.compare.right].map((col, idx) => (
-              <div key={idx} className="st-compare-col">
-                <div className="st-compare-col-head" dir="ltr">
-                  {renderCompareIcon(col.icon)}
-                  <span>{col.label}</span>
+          <div className="brutal-card st-compare-card">
+            <div className="st-compare-grid">
+              {[lesson.compare.left, lesson.compare.right].map((col, idx) => (
+                <div key={idx} className="st-compare-col">
+                  <div className="st-compare-col-head" dir="ltr">
+                    {renderCompareIcon(col.icon)}
+                    <span>{col.label}</span>
+                  </div>
+                  <p>{col.body}</p>
+                  <p className="st-compare-example">
+                    <strong>{col.exampleLabel}</strong> {col.example}
+                  </p>
                 </div>
-                <p>{col.body}</p>
-                <div className="st-compare-example">
-                  <strong>{col.exampleLabel}</strong> {col.example}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -329,10 +332,10 @@ export default function StoryLessonExperience({ lesson }) {
         </section>
       )}
 
-      {/* 6. سؤالين Quiz سريعين */}
+      {/* 6. سؤالين Quiz سريعين (بدون كارد خارجي بيجمع كاردات) */}
       {lesson.quiz?.length > 0 && (
-        <section className="brutal-card st-quiz-card" aria-label="اختبار سريع">
-          <div className="ar-heading-row">
+        <section className="ar-section" aria-label="اختبار سريع">
+          <div className="ar-heading-row rtl-text">
             <span className="ar-square" aria-hidden="true" />
             <h2>سؤالين Quiz سريعين</h2>
           </div>
@@ -341,34 +344,57 @@ export default function StoryLessonExperience({ lesson }) {
               const picked = quizAnswers[q.id];
               const answered = picked !== undefined;
               const isRight = picked === q.correctIndex;
+              const letters = ['أ', 'ب', 'ج', 'د'];
               return (
-                <div key={q.id} className="st-quiz-item">
+                <div key={q.id} className="brutal-card st-quiz-item">
                   <p className="st-quiz-q">{q.questionAr}</p>
-                  <div className="st-quiz-options">
+                  <div className="pl-mc-list">
                     {q.options.map((opt, idx) => {
                       const chosen = picked === idx;
                       const rightOpt = answered && idx === q.correctIndex;
                       const wrongChosen = answered && chosen && idx !== q.correctIndex;
+                      let stateClass = '';
+                      if (rightOpt) stateClass = 'is-correct';
+                      else if (wrongChosen) stateClass = 'is-wrong';
                       return (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => handleSelectQuiz(q.id, idx)}
-                          className={`st-quiz-opt ${rightOpt ? 'is-right' : ''} ${wrongChosen ? 'is-wrong' : ''}`}
+                          className={`brutal-btn pl-mc-btn st-quiz-btn rtl-text ${stateClass}`}
+                          aria-pressed={chosen}
                         >
-                          {opt}
+                          <span className="st-quiz-letter">{letters[idx] || idx + 1}</span>
+                          <span style={{ flex: 1, minWidth: 0 }}>{opt}</span>
+                          {answered && (rightOpt || wrongChosen) && (
+                            <span className="pl-mc-icon" aria-hidden="true">
+                              {rightOpt ? (
+                                <CheckCircle2 size={17} strokeWidth={2.5} />
+                              ) : (
+                                <XCircle size={17} strokeWidth={2.5} />
+                              )}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
                   {answered && (
-                    <div className={`st-quiz-feedback ${isRight ? 'is-right' : 'is-wrong'}`}>
-                      {isRight ? (
-                        <CheckCircle2 size={16} strokeWidth={2.5} aria-hidden="true" />
-                      ) : (
-                        <XCircle size={16} strokeWidth={2.5} aria-hidden="true" />
-                      )}
-                      <span>{isRight ? q.explainRightAr : q.explainWrongAr}</span>
+                    <div
+                      className={`st-quiz-feedback ${isRight ? 'is-right' : 'is-wrong'}`}
+                      role="status"
+                    >
+                      <div className="st-quiz-fb-title">
+                        {isRight ? (
+                          <CheckCircle2 size={16} strokeWidth={2.5} aria-hidden="true" />
+                        ) : (
+                          <XCircle size={16} strokeWidth={2.5} aria-hidden="true" />
+                        )}
+                        <span>{isRight ? 'تفسير الإجابة الصحيحة' : 'ليه الاختيار ده مش صح؟'}</span>
+                      </div>
+                      <p className="st-quiz-fb-text">
+                        {isRight ? q.explainRightAr : q.explainWrongAr}
+                      </p>
                     </div>
                   )}
                 </div>

@@ -148,7 +148,7 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'كمال و GitHub',
         titleAr: 'الخطوة 6: كمال يعدّل ويرفع تاني والـ PR يتحدث لوحده',
         whatAr:
-          'كمال عدّل نفس الملف على نفس الفرع وعمل commit و push تاني. GitHub حدّث نفس الـ PR #14 لوحده أوتوماتيك من غير ما كمال يقفله أو يفتح واحد جديد.',
+          'كمال عدّل نفس ملف login.jsx على نفس الفرع وعمل commit و push تاني. هنا استخدم git commit -am (الـ -a معناها جهز الملفات المتعدلة المتتبعة قبل كده تلقائياً بدل ما تكتب git add . — بس لو كان في ملف جديد لازم git add . الأول). وGitHub حدّث نفس الـ PR #14 لوحده من غير ما كمال يقفله.',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1000,7 +1000,7 @@ export const STORY_LESSONS_PART_1 = {
           kind: 'terminal',
           lines: [
             '$ git switch main',
-            '# صلح العطل العاجل ورفعه لسلمى',
+            '# صلح ملف الهيدر الموجود ورفعه (-am تختصر add + commit للملفات المتتبعة قبل كده)',
             '$ git commit -am "Hotfix header" && git push',
           ],
         },

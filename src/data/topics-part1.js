@@ -285,6 +285,11 @@ export const TOPICS_PART_1 = [
         example: 'git commit -m "Add responsive navbar"',
       },
       {
+        command: 'git commit -am "Quick fix"',
+        description: 'Stage all tracked modified files and commit them in one step (ignores untracked new files).',
+        example: 'git commit -am "Fix typo in login form"',
+      },
+      {
         command: 'git log',
         description: 'Display full commit history with author, date, and message.',
         example: 'git log',
