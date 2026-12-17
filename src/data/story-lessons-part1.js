@@ -481,17 +481,22 @@ export const STORY_LESSONS_PART_1 = {
     storyTitleAr: 'حكاية الملفين اللي لازم يتعملوا قبل أول سطر كود',
     storyParagraphs: [
       'علي عمل مشروع جديد ورفعه على GitHub وهو مبسوط، بس نور فتحت الريبو لقيت مصيبتين: أولاً، ملف .env (اللي فيه باسوردات الداتابيز ومفاتيح الـ API السرية) اترفع والناس كلها شايفاه! وكمان رفع 30 ألف ملف من فولدر node_modules خلى الرفع ياخد نص ساعة.',
-      'ثانياً، نور مش عارفة تشغّل المشروع على جهازها لأن مفيش ملف يشرح الخطوات!',
+      'ثانياً، نور مش عارفة المشروع بيعمل إيه ولا إزاي تشغله على جهازها لأن مفيش ملف يشرح الخطوات! وهنا بيجي دور README.md: ده واجهة المشروع اللي بتظهر لأي حد يفتح الريبو — تقدر تحط جواه وصف فكرة المشروع، أهم مميزاته، صور أو أمثلة لشكل الموقع، وكمان خطوات التثبيت والتشغيل بلغة بسيطة اسمها Markdown (تكتب # للعناوين، ``` للأوامر والكود، وقوائم وروابط بشكل مرتب).',
       'فعلمته فوراً قاعدة الصفر: قبل ما تعمل أي commit، تحط الحارس .gitignore (قائمة الملفات المخفية والممنوعة من الرفع)، والكتالوج README.md (واجهة المشروع وطريقة تشغيله).',
     ],
+    storyResourceLink: {
+      descAr: 'عايز تتعلم إزاي تكتب README.md احترافي بالتفصيل (عناوين، قوائم، جداول، صور، وأكواد بلغة Markdown)؟ ده المرجع الرسمي من GitHub:',
+      labelAr: 'دليل GitHub لكتابة README (Markdown)',
+      url: 'https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax',
+    },
     compare: {
       titleAr: 'الفرق بين README.md و .gitignore',
       left: {
         icon: 'file',
         label: '1. ملف README.md',
-        body: 'الكتالوج والواجهة اللي GitHub بيعرضها للناس تحت الملفات. مكتوب بلغة تنسيق بسيطة اسمها Markdown (.md).',
+        body: 'الكتالوج والواجهة اللي GitHub بيعرضها للناس تحت الملفات. مكتوب بلغة تنسيق سهلة اسمها Markdown (.md) بتخلي النص شكله منظم واحترافي.',
         exampleLabel: 'يتحط جواه:',
-        example: 'فكرة المشروع، صور له، وأوامر التشغيل (npm install ثم npm run dev).',
+        example: 'وصف المشروع، المميزات، صور توضيحية، روابط، وأوامر التثبيت والتشغيل (npm install ثم npm run dev).',
       },
       right: {
         icon: 'shield',
@@ -597,12 +602,19 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'كتابة README.md',
         actor: 'علي',
-        titleAr: 'الخطوة 5: كتابة README.md بلغة Markdown لشرح تشغيل المشروع',
+        titleAr: 'الخطوة 5: كتابة README.md بلغة Markdown لشرح المشروع وتشغيله',
         whatAr:
-          'علي كتب ملف README.md بلغة Markdown: تكتب علامة # واحدة قبل الاسم عشان يطلع عنوان رئيسي (H1) زي # Project Title، وعلامتين ## للعناوين الفرعية، وتحتها خطوات التشغيل (زي npm install ثم npm run dev).',
+          'علي كتب ملف README.md بلغة Markdown: علامة # واحدة قبل الاسم للعنوان الرئيسي (H1)، علامتين ## للعناوين الفرعية (زي المميزات أو طريقة التشغيل)، ونقاط أو ``` لبلوك الكود عشان أوامر التشغيل تبقى جاهزة للنسخ.',
         visual: {
           kind: 'terminal',
-          lines: ['# GitArena Store   <- # واحدة = عنوان رئيسي (H1)', '## طريقة التشغيل  <- ## = عنوان فرعي', 'npm install', 'npm run dev'],
+          lines: [
+            '# GitArena Store   <- # واحدة = عنوان رئيسي (H1)',
+            'متجر بسيط لتعلم إدارة الطلبات والمنتجات.',
+            '## طريقة التشغيل  <- ## = عنوان فرعي',
+            '```bash',
+            'npm install && npm run dev',
+            '```',
+          ],
         },
         before: {
           left: 'مفيش ملف شرح للمشروع',
@@ -617,15 +629,20 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'حفظ نظيف',
         actor: 'علي و GitHub',
-        titleAr: 'الخطوة 6: حفظ التغييرات ورفع المشروع وهو نضيف وآمن',
+        titleAr: 'الخطوة 6: حفظ التغييرات ورفع المشروع وهو نضيف وآمن وبواجهة README',
         whatAr:
-          'علي عمل commit و push. النتيجة: GitHub عارض واجهة README.md بشكل شيك، ملف .env.example موجود للفريق، وملف .env السري و node_modules مش مرفوعين خالص!',
+          'علي عمل commit و push. النتيجة: GitHub عارض واجهة README.md بشكل منظم فيها وصف المشروع وطريقة تشغيله وصوره، ملف .env.example موجود للفريق، وملف .env السري و node_modules مش مرفوعين خالص!',
         visual: {
           kind: 'status',
           items: [
             '.env محمي على جهاز علي فقط (مش مرفوع)',
-            'README.md معروض في الصفحة الرئيسية للريبو',
+            'README.md معروض في الصفحة الرئيسية للريبو (وصف + مميزات + تشغيل)',
           ],
+        },
+        resourceLink: {
+          descAr: 'مرجع GitHub لتعلم كل رموز لغة Markdown عشان تكتب README احترافي:',
+          labelAr: 'افتح شرح كتابة README على GitHub',
+          url: 'https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax',
         },
         before: {
           left: 'تعديلات لسه مش مرفوعة',
@@ -633,7 +650,7 @@ export const STORY_LESSONS_PART_1 = {
         },
         after: {
           left: 'ملفات علي منظمة وآمنة',
-          right: 'الريبو على GitHub نضيف، آمن، وليه واجهة احترافية',
+          right: 'الريبو على GitHub نضيف، آمن، وليه واجهة README احترافية',
           rightChanged: true,
         },
       },

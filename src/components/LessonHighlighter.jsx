@@ -14,6 +14,15 @@ import {
 } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState } from '../utils/sync-client';
 
+const DEFAULT_HIGHLIGHT_COLOR = 'yellow';
+
+const HIGHLIGHT_COLORS = [
+  { id: 'yellow', bg: '#fef08a', label: 'Yellow' },
+  { id: 'mint', bg: '#bbf7d0', label: 'Green' },
+  { id: 'blue', bg: '#bfdbfe', label: 'Blue' },
+  { id: 'pink', bg: '#fbcfe8', label: 'Pink' },
+];
+
 function clearDomHighlights(container) {
   const marks = container.querySelectorAll('mark.ga-user-highlight');
   marks.forEach((mark) => {
@@ -248,6 +257,7 @@ export default function LessonHighlighter({ slug }) {
         top: topY,
         left: centerX,
         existingNoteId: matchedNote?.id || null,
+        existingColor: matchedNote?.color || null,
         existingIsPureHighlight: matchedNote ? isPureHighlightNote(matchedNote) : true,
         editOnly: false,
       });
@@ -266,6 +276,7 @@ export default function LessonHighlighter({ slug }) {
             top: topY,
             left: centerX,
             existingNoteId: matchedNote.id,
+            existingColor: matchedNote.color || DEFAULT_HIGHLIGHT_COLOR,
             existingIsPureHighlight: isPureHighlightNote(matchedNote),
             editOnly: true,
           });
@@ -293,9 +304,10 @@ export default function LessonHighlighter({ slug }) {
     };
   }, [slug]);
 
-  const handleHighlightOnly = (hlColor = 'mint') => {
-    if (toolbar?.existingNoteId && toolbar?.editOnly) {
+  const handleHighlightOnly = (hlColor = DEFAULT_HIGHLIGHT_COLOR) => {
+    if (toolbar?.existingNoteId) {
       updateNote(toolbar.existingNoteId, { color: hlColor });
+      window.getSelection()?.removeAllRanges();
       setToolbar(null);
       applySavedHighlights();
       return;
@@ -356,7 +368,7 @@ export default function LessonHighlighter({ slug }) {
       topicSlug: slug,
       title: HIGHLIGHT_NOTE_TITLE,
       content: body,
-      color: 'mint',
+      color: DEFAULT_HIGHLIGHT_COLOR,
     });
     if (saved) {
       window.getSelection()?.removeAllRanges();
@@ -383,37 +395,49 @@ export default function LessonHighlighter({ slug }) {
           aria-label="Highlight or add private note"
           onMouseDown={(e) => e.preventDefault()}
         >
-          {!toolbar.editOnly && (
-            <button type="button" className="ga-hl-btn" onClick={() => handleHighlightOnly('mint')}>
+          {!toolbar.existingNoteId ? (
+            <button
+              type="button"
+              className="ga-hl-btn"
+              onClick={() => handleHighlightOnly(DEFAULT_HIGHLIGHT_COLOR)}
+              title="Highlight with default yellow color"
+            >
               <Highlighter size={14} strokeWidth={2.5} />
               <span>Highlight</span>
             </button>
+          ) : (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '0 6px' }}>
+              {HIGHLIGHT_COLORS.map((c) => {
+                const activeColor =
+                  toolbar.existingColor === 'yellow' ||
+                  toolbar.existingColor === 'blue' ||
+                  toolbar.existingColor === 'pink' ||
+                  toolbar.existingColor === 'mint'
+                    ? toolbar.existingColor
+                    : 'mint';
+                const isActive = activeColor === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={`Highlight ${c.label}`}
+                    title={`Highlight ${c.label}`}
+                    onClick={() => handleHighlightOnly(c.id)}
+                    style={{
+                      width: '16px',
+                      height: '16px',
+                      borderRadius: '999px',
+                      backgroundColor: c.bg,
+                      border: isActive ? '2px solid #ffffff' : '1.5px solid #111',
+                      boxShadow: isActive ? '0 0 0 1.5px #111' : 'none',
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  />
+                );
+              })}
+            </div>
           )}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '0 4px' }}>
-            {[
-              { id: 'mint', bg: '#bbf7d0', label: 'Green' },
-              { id: 'yellow', bg: '#fef08a', label: 'Yellow' },
-              { id: 'blue', bg: '#bfdbfe', label: 'Blue' },
-              { id: 'pink', bg: '#fbcfe8', label: 'Pink' },
-            ].map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-label={`Highlight ${c.label}`}
-                title={`Highlight ${c.label}`}
-                onClick={() => handleHighlightOnly(c.id)}
-                style={{
-                  width: '15px',
-                  height: '15px',
-                  borderRadius: '999px',
-                  backgroundColor: c.bg,
-                  border: '1.5px solid #111',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              />
-            ))}
-          </div>
           {toolbar.existingNoteId && (
             <>
               <span className="ga-hl-sep" aria-hidden="true" />

@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CheckCircle2,
   CircleDot,
+  ExternalLink,
   FileText,
   FolderGit2,
   GitBranch,
@@ -126,6 +127,22 @@ export default function StoryLessonExperience({ lesson }) {
             </p>
           ))}
         </div>
+        {lesson.storyResourceLink && (
+          <div className="st-resource-row rtl-text">
+            {lesson.storyResourceLink.descAr && (
+              <p className="st-resource-desc">{lesson.storyResourceLink.descAr}</p>
+            )}
+            <a
+              href={lesson.storyResourceLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="st-resource-link"
+            >
+              <span>{lesson.storyResourceLink.labelAr}</span>
+              <ExternalLink size={14} strokeWidth={2.4} aria-hidden="true" />
+            </a>
+          </div>
+        )}
       </section>
 
       {/* 2. صندوق الفرق الأساسي (كارد واحد منقسم بنضافة من غير كاردات جوة كارد) */}
@@ -266,6 +283,23 @@ export default function StoryLessonExperience({ lesson }) {
                     <span>{item}</span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {step.resourceLink && (
+              <div className="st-resource-row rtl-text">
+                {step.resourceLink.descAr && (
+                  <p className="st-resource-desc">{step.resourceLink.descAr}</p>
+                )}
+                <a
+                  href={step.resourceLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="st-resource-link"
+                >
+                  <span>{step.resourceLink.labelAr}</span>
+                  <ExternalLink size={14} strokeWidth={2.4} aria-hidden="true" />
+                </a>
               </div>
             )}
 
