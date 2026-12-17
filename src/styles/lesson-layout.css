@@ -1963,6 +1963,27 @@ mark.ga-user-highlight.is-jump-pulse {
   margin: 0;
 }
 
+.ar-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.3rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-badge-beginner);
+  color: var(--color-badge-beginner-fg);
+  box-shadow: 1.5px 1.5px 0px var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: middle;
+  margin-inline-end: 0.38rem;
+  flex-shrink: 0;
+}
+
 .mistakes-list {
   display: flex;
   flex-direction: column;
@@ -2324,14 +2345,27 @@ mark.ga-user-highlight.is-jump-pulse {
 
 .st-summary-list li {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
 
 .st-summary-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.3rem;
+  margin-top: 0.16rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-badge-beginner);
+  color: var(--color-badge-beginner-fg);
+  box-shadow: 1.5px 1.5px 0px var(--color-border);
   font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 800;
-  color: var(--color-accent-primary);
+  line-height: 1;
   flex-shrink: 0;
 }
 

@@ -97,9 +97,9 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'مقارنة Diff',
         actor: 'GitHub',
-        titleAr: 'الخطوة 4: تظهر مقارنة Diff (سطور خضرا وسطور حمرا)',
+        titleAr: 'الخطوة 4: تظهر مقارنة Diff في تبويب Files changed',
         whatAr:
-          'GitHub بيعرض مقارنة Diff (مقارنة التعديلات سطر بسطر): السطور الخضراء (+) معناها كود جديد اتضاف، والسطور الحمراء (-) معناها كود قديم اتشال.',
+          'جوا تبويب Files changed، موقع GitHub بيعرض مقارنة Diff (مقارنة التعديلات سطر بسطر) عشان سارة تشوف كل تغيير عمله كمال: السطور الخضراء (+) كود اتضاف، والسطور الحمراء (-) كود اتشال.',
         visual: {
           kind: 'diff',
           fileName: 'src/pages/login.jsx',
@@ -123,9 +123,9 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'Request Changes',
         actor: 'سارة',
-        titleAr: 'الخطوة 5: سارة تراجع وتسيب Comment وتطلب تعديل',
+        titleAr: 'الخطوة 5: سارة تراجع وتسيب Comment وتطلب تعديل من قائمة Review',
         whatAr:
-          'سارة لقت إن كمال نسي يتأكد إن خانة الإيميل مش فاضية، فكتبت Comment (تعليق) على السطر ده مباشرة، واختارت Request Changes (طلب تعديل قبل الدمج).',
+          'سارة فتحت قائمة المراجعة (Review) وكتبت Comment (تعليق) على السطر ده مباشرة عشان كمال نسي يتأكد إن الإيميل مش فاضي، واختارت Request Changes (طلب تعديل قبل الدمج).',
         visual: {
           kind: 'comment',
           lineCode: '+   if (!password) return showError("اكتب الباسورد");',
@@ -196,7 +196,7 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'كمال و GitHub',
         titleAr: 'الخطوة 8: Merge pull request وبعدها Delete branch',
         whatAr:
-          'كمال داس Merge pull request (دمج الطلب)، فشغله دخل جوا main بأمان. وبعدين داس Delete branch (مسح الفرع الجانبي) عشان المشروع يفضل نضيف.',
+          'عشان تتأكد: أمر git merge لوحده بيدمج محلياً على جهازك من غير مراجعة، أما الـ Pull Request فبيدمج بعد مراجعة الفريق على GitHub. كمال داس Merge pull request فشغله دخل main بأمان، وبعدين Delete branch عشان ينظف الريبو. (ولو غيرت رأيك ومش عايز تدمج أصلاً، بتضغط Close pull request من غير ما تدمجه).',
         visual: {
           kind: 'status',
           items: [
@@ -301,7 +301,7 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'مريم',
         titleAr: 'الخطوة 1: مريم تفتح نقاش في Discussions عن فكرة عامة',
         whatAr:
-          'مريم حابة تسأل الفريق عن تجربة البحث في الموقع قبل ما تقرر تعدل حاجة، فكتبت بوست في Discussions (ساحة النقاش المفتوح) بدل ما تزحم قائمة المهام.',
+          'مريم حابة تسأل الفريق عن تجربة البحث في الموقع قبل ما تقرر تعدل حاجة، فكتبت بوست في Discussions (ساحة النقاش المفتوح) بدل ما تزحم قائمة المهام. وفي Discussions أي حد يقدر يصوّت للأفكار (Upvotes) أو يحدد أفضل رد كـ إجابة معتمدة (Marked as Answer).',
         visual: {
           kind: 'status',
           items: ['Discussions: موضوع جديد "إزاي نحسن سرعة البحث؟"', 'الوضع: نقاش مفتوح للآراء'],
@@ -340,16 +340,16 @@ export const STORY_LESSONS_PART_1 = {
         },
       },
       {
-        pill: 'Label + Assignee',
+        pill: 'Label + Milestone',
         actor: 'مريم و GitHub',
-        titleAr: 'الخطوة 3: تحديد المسؤول (Assignee) والتصنيف (Label)',
+        titleAr: 'الخطوة 3: تنظيم الـ Issue بـ Assignees و Label و Milestone',
         whatAr:
-          'عشان التيم يعرف مين هيعمل إيه، حطوا Label (ملصق تصنيف ملون) اسمه bug (عطل)، واختاروا عمر في Assignee (الشخص المسؤول عن الحل)، وربطوها بهدف الإصدار Milestone (تجميعة مهام لنفس الإصدار مثل v1.0).',
+          'عشان الشغل ما يتوهش، بنرتب الـ Issue بـ 3 حاجات: (1) Label (تصنيف ملون) مثل bug أو enhancement، و(2) حقل Assignees (لتحديد المطور المسؤول عن الحل عشان ما يشتغلش اتنين على نفس المهمة بالغلط — عمر)، و(3) Milestones (أهداف الإصدار): ودي فائدتها إنها بتجمع كل الـ Issues المرتبطة بإصدار أو هدف واحد زي v1.0 Launch في مكان واحد بشريط تقدم يبينلكم إيه اللي خلص وإيه اللي فاضل.',
         visual: {
           kind: 'status',
           items: [
-            'Assignee (المسؤول): عمر',
-            'Label (التصنيف): bug | Milestone (الهدف): v1.0',
+            'Assignee (المسؤول): عمر | Label (التصنيف): bug',
+            'Milestone (الهدف): v1.0 Launch — بيجمع كل الـ Issues المطلوبة للإصدار الأول ونسبة إنجازها',
           ],
         },
         before: {
@@ -367,7 +367,7 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'عمر',
         titleAr: 'الخطوة 4: عمر ينقل المهمة في لوحة GitHub Projects لـ In Progress',
         whatAr:
-          'عمر فتح لوحة GitHub Projects (لوحة المهام المقسمة لـ Todo مطلوب يتعمل / In Progress شغالين عليه / Done خلص)، وحرك Issue #15 لخانة شغالين عليه وفتح فرع جديد.',
+          'عمر فتح لوحة GitHub Projects — ودي لوحة مهام Kanban Board مقسمة لأعمدة (Todo مطلوب يتعمل / In Progress شغالين عليه / Done خلص) — وحرك Issue #15 لخانة شغالين عليه وفتح فرع جديد.',
         visual: {
           kind: 'terminal',
           lines: ['# على لوحة Projects: Issue #15 -> In Progress', '$ git switch -c fix/mobile-login-btn'],
@@ -531,7 +531,7 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'علي',
         titleAr: 'الخطوة 2: علي عمل .gitignore وكتب جواه .env — هل ده كفاية؟',
         whatAr:
-          'علي أنشأ ملف .gitignore (بالنقطة في الأول، مش gitignore.txt!) وكتب جواه .env و node_modules/ و dist/. بس اتفاجئ إن Git لسه شايف تغييرات .env لأن .gitignore مش بيشتغل على ملف متتبع قبل كده!',
+          'علي أنشأ ملف .gitignore (بالنقطة في الأول، مش gitignore.txt!) وكتب جواه كل سطر حاجة يتجاهلها Git: .env (الأسرار مثل API Keys و Passwords)، و node_modules/، وفولدر البناء dist/، وملفات نظام macOS مثل .DS_Store. بس اتفاجئ إن Git لسه شايف تغييرات .env لأن .gitignore مش بيشتغل على ملف متتبع قبل كده!',
         visual: {
           kind: 'terminal',
           lines: ['# محتوى .gitignore:', '.env', 'node_modules/', 'dist/', '.DS_Store'],
@@ -597,12 +597,12 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'كتابة README.md',
         actor: 'علي',
-        titleAr: 'الخطوة 5: كتابة README.md لشرح طريقة تشغيل المشروع',
+        titleAr: 'الخطوة 5: كتابة README.md بلغة Markdown لشرح تشغيل المشروع',
         whatAr:
-          'علي كتب ملف README.md فيه اسم المشروع، نبذة بسيطة، وخطوات التشغيل (زي npm install ثم npm run dev).',
+          'علي كتب ملف README.md بلغة Markdown: تكتب علامة # واحدة قبل الاسم عشان يطلع عنوان رئيسي (H1) زي # Project Title، وعلامتين ## للعناوين الفرعية، وتحتها خطوات التشغيل (زي npm install ثم npm run dev).',
         visual: {
           kind: 'terminal',
-          lines: ['# GitArena Store', '## طريقة التشغيل', 'npm install', 'npm run dev'],
+          lines: ['# GitArena Store   <- # واحدة = عنوان رئيسي (H1)', '## طريقة التشغيل  <- ## = عنوان فرعي', 'npm install', 'npm run dev'],
         },
         before: {
           left: 'مفيش ملف شرح للمشروع',
@@ -742,10 +742,10 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'خالد',
         titleAr: 'الخطوة 2: عملت git add بالغلط وعايز تخرج الملف من غير ما يتمسح',
         whatAr:
-          'خالد شغّل git add debug.log بالغلط وعايز يطلعه من منطقة التجهيز (Staging) من غير ما يضيع الكلام اللي جواه. فاستخدم git restore --staged debug.log.',
+          'خالد شغّل git add debug.log بالغلط وعايز يطلعه من منطقة التجهيز (Staging Area) من غير ما يضيع الكلام اللي جواه. فاستخدم git restore --staged debug.log (أو الأمر الأقدم git reset HEAD debug.log).',
         visual: {
           kind: 'terminal',
-          lines: ['$ git restore --staged debug.log'],
+          lines: ['$ git restore --staged debug.log', '# أو بالصيغة القديمة: $ git reset HEAD debug.log'],
         },
         before: {
           left: 'debug.log محجوز جوا Staging (git add)',
@@ -1333,21 +1333,21 @@ export const STORY_LESSONS_PART_1 = {
     storyTitleAr: 'حكاية اللابتوب الجديد ورسالة "Authentication Failed"',
     storyParagraphs: [
       'رامي اشترى لابتوب جديد وثبّت عليه Git، ولما جه يكتب git push لقى GitHub طلب منه Username و Password. رامي كتب باسورد حسابه العادي بتاع الموقع، بس اتفاجئ إن GitHub رفضه تماماً!',
-      'كريم شرحتله السبب: GitHub قفل تسجيل الدخول بالباسورد العادي جوا الـ Terminal (شاشة الأوامر) عشان الأمان، ولو حد سرق باسوردك ما يتحكمش في أجهزتك. دلوقتي قدامك طريقتين رسميتين: Token أو مفتاح SSH.',
+      'كريم شرحله السبب: GitHub قفل تسجيل الدخول بالباسورد العادي جوا الـ Terminal (شاشة الأوامر) عشان الأمان، ولو حد سرق باسوردك ما يتحكمش في أجهزتك. دلوقتي قدامك طريقتين رسميتين: Token أو مفتاح SSH.',
     ],
     compare: {
       titleAr: 'طريقتين الربط مع GitHub: Personal Access Token vs SSH Key',
       left: {
         icon: 'key',
         label: '1. Personal Access Token (PAT)',
-        body: 'مخصص للروابط اللي بتبدأ بـ https://. عبارة عن رمز أمان مؤقت بتطلعه من إعدادات GitHub وتستخدمه بدل الباسورد مع تحديد صلاحياته (مثل repo فقط).',
+        body: 'مخصص للروابط اللي بتبدأ بـ https://. عبارة عن رمز أمان مؤقت بتطلعه من إعدادات GitHub وتختار له مدة انتهاء صلاحية محددة (Expiration) وأقل صلاحيات محتاجها فقط (مثل repo بس) عشان الأمان.',
         exampleLabel: 'ملحوظة:',
         example: 'على ويندوز الحديث، أداة Git Credential Manager بتفتحلك المتصفح وتوفر عليك نسخ الـ Token.',
       },
       right: {
         icon: 'shield',
         label: '2. مفتاح SSH (الطريقة المفضلة)',
-        body: 'مخصص للروابط اللي بتبدأ بـ git@github.com:. بتعمل زوج مفاتيح على جهازك: مفتاح خاص سري على الجهاز، ومفتاح عام (.pub) بترفعه في حسابك على GitHub.',
+        body: 'مخصص للروابط اللي بتبدأ بـ git@github.com:. بتعمل زوج مفاتيح على جهازك: مفتاح خاص (Private Key) سري على جهازك ممنوع تشاركه مع أي حد، ومفتاح عام (Public Key .pub) بترفعه في حسابك على GitHub.',
         exampleLabel: 'ميزته:',
         example: 'بتظبطه مرة واحدة وبعدين ترفع وتسحب من غير ما يطلب باسورد أبداً.',
       },

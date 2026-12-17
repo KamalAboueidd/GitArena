@@ -143,16 +143,16 @@ export const STORY_LESSONS_PART_2 = {
         },
       },
       {
-        pill: 'Repo not found',
+        pill: 'Repo not found & status',
         actor: 'عمر',
-        titleAr: 'الخطوة 6: خطأ Repository not found',
+        titleAr: 'الخطوة 6: خطأ Repository not found + رسائل طبيعية في git status',
         whatAr:
-          'لو طلعلك Repository not found يبقى حاجة من اتنين: يا إما كتبت حرف غلط في الرابط، يا إما الريبو خاص (Private) وحسابك على الجهاز لسه مش واخد صلاحية عليه.',
+          'لو طلعلك Repository not found يبقى الرابط غلط أو الريبو Private ومش معاك صلاحية. أما في git status فخلي بالك فيه رسالتين طبيعيتين مش أخطاء: (1) Untracked files معناها ملفات جديدة لسه ما اتعملهاش git add، و(2) nothing to commit, working tree clean معناها ممتاز — مفيش أي تغييرات محتاجة حفظ!',
         visual: {
           kind: 'status',
           items: [
-            '1. راجع حروف الرابط بأمر git remote -v',
-            '2. اتأكد إن معاك صلاحية (Collaborator) على الريبو الخاص وموثّق حسابك',
+            'Repository not found -> راجع الرابط أو الصلاحيات',
+            'Untracked files -> ملفات جديدة مستنية git add | nothing to commit, working tree clean -> مشروعك نضيف ومستقر (مش خطأ!)',
           ],
         },
         before: {
@@ -263,7 +263,7 @@ export const STORY_LESSONS_PART_2 = {
         actor: 'علي',
         titleAr: 'الخطوة 2: فتح فرع نضيف باسم الميزة الجديدة',
         whatAr:
-          'علي كتب git switch -c feature/my-feature عشان يبدأ ميزة جديدة من أحدث نقطة في main وهو معزول تماماً.',
+          'علي كتب git switch -c feature/my-feature (أو بالأمر الأقدم git checkout -b feature/my-feature) عشان يبدأ ميزة جديدة من أحدث نقطة في main. ولما كل مطور يشتغل على ملفاته في فرع مستقل (Branch منفصل)، الدمج في main بيتم من غير Merge Conflicts!',
         visual: {
           kind: 'terminal',
           lines: ['$ git switch -c feature/my-feature', "Switched to a new branch 'feature/my-feature'"],
@@ -1111,7 +1111,7 @@ export const STORY_LESSONS_PART_2 = {
         actor: 'رامي و Git',
         titleAr: 'الخطوة 3: بدء البحث الثنائي بـ git bisect start وتحديد good و bad',
         whatAr:
-          'رامي قررت تصطاد المشكلة بالـ Binary Search (البحث بالنص): بدأت بـ git bisect start، وقالتله الوضع الحالي بايظ (git bisect bad HEAD) وإصدار v1.0.0 كان سليم (git bisect good v1.0.0).',
+          'رامي قرر يصطاد المشكلة بالـ Binary Search (البحث بالنص): بدأ بـ git bisect start، وقاله الوضع الحالي بايظ (git bisect bad HEAD) وإصدار v1.0.0 سليم (git bisect good v1.0.0). الميزة إن كل خطوة بترمي نص التاريخ، فحتى لو عندك 128 Commit هتحتاج حوالي 7 خطوات بس عشان توصل للمذنب!',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1136,7 +1136,7 @@ export const STORY_LESSONS_PART_2 = {
         actor: 'رامي و Git',
         titleAr: 'الخطوة 4: اختبار نقطة النص والرد بـ good أو bad',
         whatAr:
-          'رامي جربت الكود عند Commit #50 ولقيته لسه بايظ، فكتبت git bisect bad. فوراً Git رمى النصف الأحدث كله ونط عند Commit #25! (ولو عايز توفر على نفسك تقدر تخليه يختبر تلقائي بـ git bisect run npm test!).',
+          'رامي جرب الكود عند Commit #50 ولقيه لسه بايظ، فكتب git bisect bad. فوراً Git رمى النصف الأحدث كله ونط عند Commit #25! (ولو عايز توفر على نفسك تقدر تخليه يختبر تلقائي بـ git bisect run npm test!).',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1391,7 +1391,7 @@ export const STORY_LESSONS_PART_2 = {
         actor: 'تامر',
         titleAr: 'الخطوة 6: مشاركة الـ Hooks مع الفريق (Husky) + فلاج --no-verify للطوارئ',
         whatAr:
-          'افتكر حاجتين: أولاً، فولدر .git/hooks مش بيترفع لـ GitHub، فعشان تشارك نفس الحارس مع تامر بنستخدم أداة اسمها Husky (تحفظه في .husky). ثانياً، لو في حالة طوارئ قصوى عايز تتخطى الحارس، بتضيف --no-verify.',
+          'افتكر حاجتين: أولاً، ملف السكريبت المحلي جوا .git/hooks/pre-commit مش بيترفع لـ GitHub لأن فولدر .git خاص بجهازك بس، فعشان تشارك الحارس مع تامر بنستخدم أداة Husky (تحفظه في .husky). ثانياً، في حالات الطوارئ القصوى بس تقدر تتخطى الفحص مؤقتاً بـ --no-verify.',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1508,7 +1508,7 @@ export const STORY_LESSONS_PART_2 = {
         actor: 'عمر و Git',
         titleAr: 'الخطوة 2: فتح فرع main في فولدر جنبه بـ git worktree add',
         whatAr:
-          'عمر كتب git worktree add ../hotfix main. في ثانية واحدة، Git عمل فولدر جديد جنبه اسمه ../hotfix فاتح فرع main ومربوط بنفس ذاكرة الـ .git!',
+          'عمر كتب git worktree add ../hotfix main. في ثانية واحدة، Git عمل فولدر جديد جنبه اسمه ../hotfix فاتح فرع main ومربوط بنفس ذاكرة الـ .git، وبكده تقدر تفتح الفرعين في نافذتين VS Code في نفس الوقت من غير ما تعمل stash!',
         visual: {
           kind: 'terminal',
           lines: [

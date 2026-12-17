@@ -189,7 +189,10 @@ export default function LessonHighlighter({ slug }) {
       );
     };
 
-    const handleSelectionCheck = () => {
+    const handleSelectionCheck = (e) => {
+      if (e?.target?.closest?.('.ga-hl-toolbar, .ga-private-note-card')) {
+        return;
+      }
       const container = document.querySelector('.lesson-main');
       if (!container) return;
       const sel = window.getSelection();
@@ -276,7 +279,10 @@ export default function LessonHighlighter({ slug }) {
       }
     };
 
-    const onTouchEnd = () => setTimeout(handleSelectionCheck, 60);
+    const onTouchEnd = (e) => {
+      if (e?.target?.closest?.('.ga-hl-toolbar, .ga-private-note-card')) return;
+      setTimeout(() => handleSelectionCheck(), 60);
+    };
     document.addEventListener('mouseup', handleSelectionCheck);
     document.addEventListener('touchend', onTouchEnd);
     document.addEventListener('click', onDocClick);
@@ -310,7 +316,20 @@ export default function LessonHighlighter({ slug }) {
 
   const handleUndoHighlight = () => {
     if (!toolbar?.existingNoteId) return;
+    const normTargetQuote = (toolbar.quote || '').replace(/\s+/g, ' ').trim();
     deleteNote(toolbar.existingNoteId);
+
+    // Also clear any accidental duplicate pure-highlight notes for the exact same quote on this lesson
+    if (normTargetQuote) {
+      const dupes = loadAllNotesIncludingDeleted().filter((n) => {
+        if (!n || n.deleted || n.id === toolbar.existingNoteId || n.topicSlug !== slug) return false;
+        if (!isPureHighlightNote(n)) return false;
+        const parsed = parseHighlightNote(n);
+        return parsed.isHighlight && parsed.quote.replace(/\s+/g, ' ').trim() === normTargetQuote;
+      });
+      dupes.forEach((d) => deleteNote(d.id));
+    }
+
     window.getSelection()?.removeAllRanges();
     setToolbar(null);
     applySavedHighlights();
@@ -362,6 +381,7 @@ export default function LessonHighlighter({ slug }) {
           style={{ top: `${toolbar.top}px`, left: `${toolbar.left}px` }}
           role="toolbar"
           aria-label="Highlight or add private note"
+          onMouseDown={(e) => e.preventDefault()}
         >
           {!toolbar.editOnly && (
             <button type="button" className="ga-hl-btn" onClick={() => handleHighlightOnly('mint')}>

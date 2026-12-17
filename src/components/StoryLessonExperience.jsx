@@ -20,6 +20,51 @@ import {
   XCircle,
 } from 'lucide-react';
 
+const ARABIC_DIGIT_MAP = {
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
+};
+
+function renderWithGreenNumbers(text) {
+  if (typeof text !== 'string' || !text) return text;
+  const regex = /(^|\s)(?:([١-٩])\)|(?:\(([1-9])\)))\s*/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let match;
+  let keyIdx = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    const [full, lead, arDigit, enDigit] = match;
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    if (lead) {
+      nodes.push(lead);
+    }
+    const digit = arDigit ? ARABIC_DIGIT_MAP[arDigit] || arDigit : enDigit;
+    nodes.push(
+      <span key={`num-${keyIdx++}`} className="ar-num-badge">
+        {digit}
+      </span>
+    );
+    lastIndex = match.index + full.length;
+  }
+
+  if (lastIndex === 0) return text;
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
 function renderCompareIcon(kind) {
   const props = { size: 17, strokeWidth: 2.3, 'aria-hidden': true };
   switch (kind) {
@@ -77,7 +122,7 @@ export default function StoryLessonExperience({ lesson }) {
         <div className="ar-body-stack">
           {lesson.storyParagraphs.map((para, idx) => (
             <p key={idx} className="ar-body">
-              {para}
+              {renderWithGreenNumbers(para)}
             </p>
           ))}
         </div>
@@ -161,7 +206,7 @@ export default function StoryLessonExperience({ lesson }) {
             </div>
 
             {/* Plain Arabic Explanation */}
-            <p className="ls-sim-explain rtl-text">{step.whatAr}</p>
+            <p className="ls-sim-explain rtl-text">{renderWithGreenNumbers(step.whatAr)}</p>
 
             {/* Compact Step Scene */}
             {step.visual?.kind === 'terminal' && (
@@ -305,8 +350,8 @@ export default function StoryLessonExperience({ lesson }) {
           <ol className="st-summary-list">
             {lesson.summaryLines.map((line, i) => (
               <li key={i}>
-                <span className="st-summary-num">{i + 1}.</span>
-                <span>{line}</span>
+                <span className="st-summary-num">{i + 1}</span>
+                <span>{renderWithGreenNumbers(line)}</span>
               </li>
             ))}
           </ol>
@@ -347,7 +392,7 @@ export default function StoryLessonExperience({ lesson }) {
               const letters = ['أ', 'ب', 'ج', 'د'];
               return (
                 <div key={q.id} className="brutal-card st-quiz-item">
-                  <p className="st-quiz-q">{q.questionAr}</p>
+                  <p className="st-quiz-q">{renderWithGreenNumbers(q.questionAr)}</p>
                   <div className="pl-mc-list">
                     {q.options.map((opt, idx) => {
                       const chosen = picked === idx;

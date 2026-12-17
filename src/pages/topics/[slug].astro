@@ -50,14 +50,34 @@ function escapeHtml(str: string) {
     .replace(/"/g, '&quot;');
 }
 
+const ARABIC_TO_LATIN_DIGIT: Record<string, string> = {
+  '٠': '0',
+  '١': '1',
+  '٢': '2',
+  '٣': '3',
+  '٤': '4',
+  '٥': '5',
+  '٦': '6',
+  '٧': '7',
+  '٨': '8',
+  '٩': '9',
+};
+
+function normalizeDigits(numStr: string) {
+  return numStr.replace(/[٠-٩]/g, (d) => ARABIC_TO_LATIN_DIGIT[d] || d);
+}
+
 function highlightCommandsHtml(raw?: string) {
   if (!raw) return '';
   let escaped = escapeHtml(raw);
   // Render backticked inline code cleanly with dir="ltr" so RTL bidi never scrambles it
   escaped = escaped.replace(/`([^`\n]+)`/g, (_, inner) => `<code class="inline-cmd-highlight" dir="ltr">${inner}</code>`);
+  // Render **bold** markdown cleanly without leaving literal ** asterisks
+  escaped = escaped.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+
   const cmdRegex =
     /(?<!<code[^>]*>)\b(git\s+[a-z-]+(?:\s+(?:--?[a-zA-Z0-9-]+|&quot;[^&]*?&quot;|'[^']*'|&lt;[a-zA-Z0-9_-]+&gt;|[a-zA-Z0-9_/~^*.-]+|\.(?=\s|$|[،؛)])))*)/g;
-  return escaped.replace(cmdRegex, (match, _g1, offset, str) => {
+  escaped = escaped.replace(cmdRegex, (match, _g1, offset, str) => {
     const before = str.slice(0, offset);
     const openTags = (before.match(/<code\b/g) || []).length;
     const closeTags = (before.match(/<\/code>/g) || []).length;
@@ -73,6 +93,17 @@ function highlightCommandsHtml(raw?: string) {
     }
     return `<code class="inline-cmd-highlight" dir="ltr">${clean}</code>${trailing}`;
   });
+
+  // Wrap step/list numbers like `١)`, `1)`, or `(1)` (outside <code> tags) in Neobrutalist green circles
+  const parts = escaped.split(/(<code\b[^>]*>[\s\S]*?<\/code>)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('<code')) return part;
+      return part
+        .replace(/(^|\s)([١-٩])\)\s*/g, (_, lead, d) => `${lead}<span class="ar-num-badge">${normalizeDigits(d)}</span>`)
+        .replace(/(^|\s)\(([1-9])\)\s*/g, (_, lead, d) => `${lead}<span class="ar-num-badge">${d}</span>`);
+    })
+    .join('');
 }
 
 const sidebarTopics = ALL_TOPICS.map((t) => ({
