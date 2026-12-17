@@ -88,10 +88,10 @@ export function stripCommandPrefix(rawLine) {
   if (s.startsWith('`') && s.endsWith('`') && s.length > 2) {
     s = s.slice(1, -1).trim();
   }
-  if (s.startsWith('$ ')) {
-    s = s.slice(2).trim();
+  while (/^\$\s*/.test(s)) {
+    s = s.replace(/^\$\s*/, '');
   }
-  return s;
+  return s.trim();
 }
 
 function CommandField({ command }) {
@@ -158,10 +158,18 @@ function renderInlineRich(text) {
 
 export function detectCommandsInText(text) {
   if (!text) return [];
-  return text
-    .split('\n')
-    .filter((line) => isCommandLine(line))
-    .map((line) => stripCommandPrefix(line));
+  const found = [];
+  for (const line of String(text).split('\n')) {
+    if (isCommandLine(line)) {
+      found.push(stripCommandPrefix(line));
+    } else {
+      const inlineMatch = line.match(/^(.+?\S)\s+((?:\$\s+)+[a-zA-Z0-9_./~-].*)$/);
+      if (inlineMatch) {
+        found.push(stripCommandPrefix(inlineMatch[2]));
+      }
+    }
+  }
+  return found;
 }
 
 function parseBlocks(content, hasImage) {
@@ -215,20 +223,38 @@ function parseBlocks(content, hasImage) {
         raw: line,
         key: `cmd-${i}`,
       });
-    } else if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
-      blocks.push({
-        type: 'bullet',
-        value: trimmed.slice(2),
-        raw: line,
-        key: `bul-${i}`,
-      });
-    } else if (trimmed) {
-      blocks.push({
-        type: 'line',
-        value: line,
-        raw: line,
-        key: `line-${i}`,
-      });
+    } else {
+      const inlineCmdMatch = line.match(/^(.+?\S)\s+((?:\$\s+)+[a-zA-Z0-9_./~-].*)$/);
+      if (inlineCmdMatch) {
+        const prefixText = inlineCmdMatch[1].trim();
+        const cmdVal = stripCommandPrefix(inlineCmdMatch[2]);
+        blocks.push({
+          type: 'line',
+          value: prefixText,
+          raw: prefixText,
+          key: `line-pre-${i}`,
+        });
+        blocks.push({
+          type: 'command',
+          value: cmdVal,
+          raw: `$ ${cmdVal}`,
+          key: `cmd-inline-${i}`,
+        });
+      } else if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+        blocks.push({
+          type: 'bullet',
+          value: trimmed.slice(2),
+          raw: line,
+          key: `bul-${i}`,
+        });
+      } else if (trimmed) {
+        blocks.push({
+          type: 'line',
+          value: line,
+          raw: line,
+          key: `line-${i}`,
+        });
+      }
     }
   }
 
