@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Highlighter, Lock, Send, X } from 'lucide-react';
+import { Highlighter, Lock, Send, StickyNote, Undo2, X } from 'lucide-react';
 import {
   createNote,
+  deleteNote,
   HIGHLIGHT_NOTE_TITLE,
+  isPureHighlightNote,
   loadAllNotesIncludingDeleted,
   NOTES_EVENT,
   openKeepNotes,
   parseHighlightNote,
+  updateNote,
 } from '../utils/notes-storage';
 import { AUTH_EVENT, getAuthState } from '../utils/sync-client';
 
@@ -166,6 +169,26 @@ export default function LessonHighlighter({ slug }) {
   }, [slug]);
 
   useEffect(() => {
+    const findExistingHighlight = (noteId, quoteText) => {
+      const notes = loadAllNotesIncludingDeleted().filter(
+        (n) => n && !n.deleted && n.topicSlug === slug
+      );
+      if (noteId) {
+        const byId = notes.find((n) => n.id === noteId);
+        if (byId) return byId;
+      }
+      const norm = (quoteText || '').replace(/\s+/g, ' ').trim();
+      if (!norm) return null;
+      return (
+        notes.find((n) => {
+          const parsed = parseHighlightNote(n);
+          if (!parsed.isHighlight || !parsed.quote) return false;
+          const q = parsed.quote.replace(/\s+/g, ' ').trim();
+          return q === norm || q.includes(norm) || norm.includes(q);
+        }) || null
+      );
+    };
+
     const handleSelectionCheck = () => {
       const container = document.querySelector('.lesson-main');
       if (!container) return;
@@ -200,14 +223,51 @@ export default function LessonHighlighter({ slug }) {
         return;
       }
 
-      const centerX = Math.min(Math.max(rect.left + rect.width / 2, 110), window.innerWidth - 110);
+      const markInside =
+        ancestorEl?.closest?.('mark.ga-user-highlight') ||
+        (() => {
+          const marks = container.querySelectorAll('mark.ga-user-highlight');
+          for (const m of marks) {
+            if (sel.containsNode(m, true)) return m;
+          }
+          return null;
+        })();
+
+      const matchedNote = findExistingHighlight(
+        markInside?.dataset?.hlId || null,
+        markInside?.dataset?.hlQuote || quote
+      );
+
+      const centerX = Math.min(Math.max(rect.left + rect.width / 2, 130), window.innerWidth - 130);
       const topY = Math.max(rect.top - 48, 12);
-      setToolbar({ quote, top: topY, left: centerX });
+      setToolbar({
+        quote,
+        top: topY,
+        left: centerX,
+        existingNoteId: matchedNote?.id || null,
+        existingIsPureHighlight: matchedNote ? isPureHighlightNote(matchedNote) : true,
+        editOnly: false,
+      });
     };
 
     const onDocClick = (e) => {
       const mark = e.target?.closest?.('mark.ga-user-highlight');
       if (mark) {
+        const matchedNote = findExistingHighlight(mark.dataset.hlId, mark.dataset.hlQuote);
+        if (matchedNote) {
+          const rect = mark.getBoundingClientRect();
+          const centerX = Math.min(Math.max(rect.left + rect.width / 2, 130), window.innerWidth - 130);
+          const topY = Math.max(rect.top - 48, 12);
+          setToolbar({
+            quote: mark.dataset.hlQuote || mark.textContent || '',
+            top: topY,
+            left: centerX,
+            existingNoteId: matchedNote.id,
+            existingIsPureHighlight: isPureHighlightNote(matchedNote),
+            editOnly: true,
+          });
+          return;
+        }
         openKeepNotes({ topicSlug: slug, scope: 'lesson' });
         return;
       }
@@ -216,16 +276,24 @@ export default function LessonHighlighter({ slug }) {
       }
     };
 
+    const onTouchEnd = () => setTimeout(handleSelectionCheck, 60);
     document.addEventListener('mouseup', handleSelectionCheck);
-    document.addEventListener('touchend', () => setTimeout(handleSelectionCheck, 60));
+    document.addEventListener('touchend', onTouchEnd);
     document.addEventListener('click', onDocClick);
     return () => {
       document.removeEventListener('mouseup', handleSelectionCheck);
+      document.removeEventListener('touchend', onTouchEnd);
       document.removeEventListener('click', onDocClick);
     };
   }, [slug]);
 
   const handleHighlightOnly = (hlColor = 'mint') => {
+    if (toolbar?.existingNoteId && toolbar?.editOnly) {
+      updateNote(toolbar.existingNoteId, { color: hlColor });
+      setToolbar(null);
+      applySavedHighlights();
+      return;
+    }
     if (!toolbar?.quote) return;
     const saved = createNote({
       topicSlug: slug,
@@ -238,6 +306,14 @@ export default function LessonHighlighter({ slug }) {
       setToolbar(null);
       applySavedHighlights();
     }
+  };
+
+  const handleUndoHighlight = () => {
+    if (!toolbar?.existingNoteId) return;
+    deleteNote(toolbar.existingNoteId);
+    window.getSelection()?.removeAllRanges();
+    setToolbar(null);
+    applySavedHighlights();
   };
 
   const handleOpenPrivateNote = () => {
@@ -287,10 +363,12 @@ export default function LessonHighlighter({ slug }) {
           role="toolbar"
           aria-label="Highlight or add private note"
         >
-          <button type="button" className="ga-hl-btn" onClick={() => handleHighlightOnly('mint')}>
-            <Highlighter size={14} strokeWidth={2.5} />
-            <span>Highlight</span>
-          </button>
+          {!toolbar.editOnly && (
+            <button type="button" className="ga-hl-btn" onClick={() => handleHighlightOnly('mint')}>
+              <Highlighter size={14} strokeWidth={2.5} />
+              <span>Highlight</span>
+            </button>
+          )}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '0 4px' }}>
             {[
               { id: 'mint', bg: '#bbf7d0', label: 'Green' },
@@ -316,11 +394,46 @@ export default function LessonHighlighter({ slug }) {
               />
             ))}
           </div>
-          <span className="ga-hl-sep" aria-hidden="true" />
-          <button type="button" className="ga-hl-btn" onClick={handleOpenPrivateNote}>
-            <Lock size={14} strokeWidth={2.5} />
-            <span>Private note</span>
-          </button>
+          {toolbar.existingNoteId && (
+            <>
+              <span className="ga-hl-sep" aria-hidden="true" />
+              <button
+                type="button"
+                className="ga-hl-btn is-undo"
+                onClick={handleUndoHighlight}
+                title="Remove highlight"
+                aria-label="Undo highlight"
+              >
+                <Undo2 size={14} strokeWidth={2.5} />
+                <span>Undo highlight</span>
+              </button>
+            </>
+          )}
+          {toolbar.existingNoteId && !toolbar.existingIsPureHighlight && (
+            <>
+              <span className="ga-hl-sep" aria-hidden="true" />
+              <button
+                type="button"
+                className="ga-hl-btn"
+                onClick={() => {
+                  setToolbar(null);
+                  openKeepNotes({ topicSlug: slug, scope: 'lesson' });
+                }}
+              >
+                <StickyNote size={14} strokeWidth={2.5} />
+                <span>Open note</span>
+              </button>
+            </>
+          )}
+          {!toolbar.editOnly && (
+            <>
+              <span className="ga-hl-sep" aria-hidden="true" />
+              <button type="button" className="ga-hl-btn" onClick={handleOpenPrivateNote}>
+                <Lock size={14} strokeWidth={2.5} />
+                <span>Private note</span>
+              </button>
+            </>
+          )}
         </div>
       )}
 

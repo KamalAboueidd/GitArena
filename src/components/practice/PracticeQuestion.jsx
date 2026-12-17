@@ -93,6 +93,16 @@ export default function PracticeQuestion({
     });
   };
 
+  const feedbackState = savedAnswer
+    ? {
+        ...savedAnswer,
+        detail:
+          !isCommandType && savedAnswer.isCorrect && question.explanationAr
+            ? question.explanationAr
+            : savedAnswer.detail,
+      }
+    : savedAnswer;
+
   return (
     <div className="pl-question-box">
       <div className="pl-q-meta">
@@ -129,7 +139,7 @@ export default function PracticeQuestion({
       )}
 
       <PracticeFeedback
-        answerState={savedAnswer}
+        answerState={feedbackState}
         hintAr={question.hintAr}
         hasCommandInput={isCommandType}
         externalShowHint={isCommandType ? showHint : undefined}
