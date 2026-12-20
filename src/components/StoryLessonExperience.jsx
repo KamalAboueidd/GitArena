@@ -91,6 +91,139 @@ function renderWithGreenNumbers(text) {
   return nodes;
 }
 
+function MergeVsRebaseDiagram() {
+  return (
+    <div className="brutal-card st-svg-wrap" dir="ltr">
+      <div className="st-svg-caption rtl-text">
+        شكل التاريخ والـ Commits والـ IDs والتواريخ: <strong>قبل الدمج</strong> مقابل{' '}
+        <strong>git merge</strong> مقابل <strong>git rebase</strong>
+      </div>
+      <div className="st-svg-scroll">
+        <svg
+          viewBox="0 0 760 410"
+          role="img"
+          aria-label="Visual comparison of Git history before integration, after git merge, and after git rebase"
+          style={{ width: '100%', minWidth: '580px', height: 'auto', display: 'block' }}
+        >
+          {/* Section 1: Before */}
+          <rect x="12" y="10" width="736" height="112" rx="8" fill="#ffffff" stroke="#111111" strokeWidth="2.5" />
+          <rect x="24" y="20" width="166" height="24" rx="4" fill="#f4f4f5" stroke="#111111" strokeWidth="1.8" />
+          <text x="107" y="36" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="800" fill="#111111">
+            1. BEFORE (Diverged)
+          </text>
+          <text x="734" y="36" textAnchor="end" fontFamily="Cairo, sans-serif" fontSize="12" fontWeight="700" fill="#52525b">
+            نور رفعت C3 على main — وخالد عمل F1 و F2 على feature
+          </text>
+
+          {/* Main line */}
+          <line x1="90" y1="74" x2="430" y2="74" stroke="#111111" strokeWidth="3.2" />
+          {/* Branch curve */}
+          <path d="M 210 74 C 245 74, 245 100, 285 100 L 420 100" fill="none" stroke="#166534" strokeWidth="3" />
+
+          {/* Labels */}
+          <text x="26" y="78" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800" fill="#111111">main</text>
+          <text x="180" y="104" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#166534">feature</text>
+
+          {/* Nodes */}
+          <circle cx="95" cy="74" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="95" y="78" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C1</text>
+          <text x="95" y="55" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#52525b">10:00</text>
+
+          <circle cx="210" cy="74" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="210" y="78" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C2</text>
+          <text x="210" y="55" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#52525b">10:15</text>
+
+          <circle cx="425" cy="74" r="15" fill="#bfdbfe" stroke="#111111" strokeWidth="2.5" />
+          <text x="425" y="78" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C3</text>
+          <text x="425" y="55" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#1d4ed8">11:00 (نور)</text>
+
+          <circle cx="300" cy="100" r="14" fill="#bbf7d0" stroke="#111111" strokeWidth="2.5" />
+          <text x="300" y="104" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="800" fill="#111111">F1</text>
+          <text x="348" y="104" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#166534">10:30</text>
+
+          <circle cx="410" cy="100" r="14" fill="#bbf7d0" stroke="#111111" strokeWidth="2.5" />
+          <text x="410" y="104" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="800" fill="#111111">F2</text>
+          <text x="466" y="104" textAnchor="start" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#166534">10:45 (خالد) — IDs أصلية</text>
+
+          {/* Section 2: git merge */}
+          <rect x="12" y="138" width="736" height="122" rx="8" fill="#ffffff" stroke="#111111" strokeWidth="2.5" />
+          <rect x="24" y="148" width="150" height="24" rx="4" fill="#bfdbfe" stroke="#111111" strokeWidth="1.8" />
+          <text x="99" y="164" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="800" fill="#111111">
+            2. git merge
+          </text>
+          <text x="734" y="164" textAnchor="end" fontFamily="Cairo, sans-serif" fontSize="12" fontWeight="700" fill="#1d4ed8">
+            بيحفظ التاريخ الحقيقي والتفرع + يضيف عقدة دمج M (آمن للتيم)
+          </text>
+
+          <line x1="90" y1="204" x2="555" y2="204" stroke="#111111" strokeWidth="3.2" />
+          <path d="M 210 204 C 245 204, 245 234, 285 234 L 410 234 C 460 234, 495 204, 540 204" fill="none" stroke="#166534" strokeWidth="3" />
+
+          <text x="26" y="208" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800" fill="#111111">main</text>
+          <text x="180" y="238" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#166534">feature</text>
+
+          <circle cx="95" cy="204" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="95" y="208" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C1</text>
+
+          <circle cx="210" cy="204" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="210" y="208" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C2</text>
+
+          <circle cx="425" cy="204" r="15" fill="#bfdbfe" stroke="#111111" strokeWidth="2.5" />
+          <text x="425" y="208" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C3</text>
+          <text x="425" y="185" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#1d4ed8">11:00</text>
+
+          <circle cx="300" cy="234" r="14" fill="#bbf7d0" stroke="#111111" strokeWidth="2.5" />
+          <text x="300" y="238" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="800" fill="#111111">F1</text>
+
+          <circle cx="410" cy="234" r="14" fill="#bbf7d0" stroke="#111111" strokeWidth="2.5" />
+          <text x="410" y="238" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10.5" fontWeight="800" fill="#111111">F2</text>
+
+          <circle cx="550" cy="204" r="18" fill="#fed7aa" stroke="#111111" strokeWidth="2.8" />
+          <text x="550" y="208" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800" fill="#111111">M</text>
+          <text x="550" y="181" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="700" fill="#c2410c">11:15 Merge</text>
+
+          <text x="585" y="201" fontFamily="Cairo, sans-serif" fontSize="11.5" fontWeight="700" fill="#111111">نفس IDs وتواريخ F1 و F2</text>
+          <text x="585" y="218" fontFamily="Cairo, sans-serif" fontSize="11" fill="#52525b">التاريخ ما اتغيرش أبداً</text>
+
+          {/* Section 3: git rebase */}
+          <rect x="12" y="276" width="736" height="122" rx="8" fill="#ffffff" stroke="#111111" strokeWidth="2.5" />
+          <rect x="24" y="286" width="150" height="24" rx="4" fill="#bbf7d0" stroke="#111111" strokeWidth="1.8" />
+          <text x="99" y="302" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11.5" fontWeight="800" fill="#111111">
+            3. git rebase
+          </text>
+          <text x="734" y="302" textAnchor="end" fontFamily="Cairo, sans-serif" fontSize="12" fontWeight="700" fill="#166534">
+            خط مستقيم بدون M — بس F1' و F2' أخدوا IDs وتاريخ جديد!
+          </text>
+
+          <line x1="90" y1="348" x2="645" y2="348" stroke="#111111" strokeWidth="3.2" />
+          <text x="26" y="352" fontFamily="JetBrains Mono, monospace" fontSize="12" fontWeight="800" fill="#111111">main</text>
+
+          <circle cx="95" cy="348" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="95" y="352" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C1</text>
+
+          <circle cx="210" cy="348" r="15" fill="#fef08a" stroke="#111111" strokeWidth="2.5" />
+          <text x="210" y="352" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C2</text>
+
+          <circle cx="340" cy="348" r="15" fill="#bfdbfe" stroke="#111111" strokeWidth="2.5" />
+          <text x="340" y="352" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">C3</text>
+          <text x="340" y="328" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#1d4ed8">11:00</text>
+
+          <circle cx="480" cy="348" r="16" fill="#fbcfe8" stroke="#111111" strokeWidth="2.5" strokeDasharray="4 2" />
+          <text x="480" y="352" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">F1'</text>
+          <text x="480" y="327" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="700" fill="#be185d">11:15 ID جديد</text>
+
+          <circle cx="620" cy="348" r="16" fill="#fbcfe8" stroke="#111111" strokeWidth="2.5" strokeDasharray="4 2" />
+          <text x="620" y="352" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="800" fill="#111111">F2'</text>
+          <text x="620" y="327" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="700" fill="#be185d">11:15 ID جديد</text>
+
+          <text x="480" y="382" textAnchor="middle" fontFamily="Cairo, sans-serif" fontSize="11" fontWeight="700" fill="#991b1b">
+            تحذير: F1' و F2' مش نفس F1 و F2 الأصليين — ممنوع تعمله على فرع مشترك!
+          </text>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function renderCompareIcon(kind) {
   const props = { size: 17, strokeWidth: 2.3, 'aria-hidden': true };
   switch (kind) {
@@ -239,6 +372,9 @@ export default function StoryLessonExperience({ lesson }) {
                       ))}
                     </ol>
                   );
+                }
+                if (block.kind === 'svg' && block.variant === 'merge-vs-rebase') {
+                  return <MergeVsRebaseDiagram key={bIdx} />;
                 }
                 if (block.kind === 'summary') {
                   return (

@@ -2515,3 +2515,24 @@ mark.ga-user-highlight.is-jump-pulse {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+.st-svg-wrap {
+  padding: 0.9rem;
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.st-svg-caption {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  line-height: 1.55;
+}
+
+.st-svg-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
