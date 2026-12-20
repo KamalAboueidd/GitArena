@@ -22,6 +22,38 @@ export const STORY_LESSONS_PART_2 = {
         example: 'استخدم git pull origin main --allow-unrelated-histories مرة واحدة.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'جدول الإنقاذ السريع لأشهر أخطاء Git',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'الرسالة الحمراء في Git مش معناها إن شغلك ضاع — اقرأ أول سطر فيها وطبّق الحل المناسب من الأوامر دي:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              '# 1) Please tell me who you are (لسه معرفتش اسمك وإيميلك)',
+              'git config --global user.name "Your Name"',
+              'git config --global user.email "you@example.com"',
+              '',
+              '# 2) non-fast-forward (في شغل جديد على GitHub اسحبه الأول)',
+              'git pull origin main && git push',
+              '',
+              '# 3) unrelated histories (تاريخين مختلفين أول مرة تربط الريبو)',
+              'git pull origin main --allow-unrelated-histories',
+              '',
+              '# 4) detached HEAD (واقف على Commit قديم مش على فرع)',
+              'git switch main    # أو اعمل فرع جديد من هنا: git switch -c save-work',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'لما تشوف رسالة خطأ، Git نفسه غالباً بيكتبلك جواها الأمر اللي يحل المشكلة في سطر hint: — اقراها بهدوء قبل ما تنفذ أي أمر.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: عمر يقابل أشهر 6 رسائل خطأ في Git ويحلها خطوة بخطوة',
     simSubtitleAr: 'دوس التالي وشوف الرسالة، سببها، والأمر اللي بيحلها.',
     leftBranchName: 'المشكلة (الرسالة)',
@@ -233,6 +265,45 @@ export const STORY_LESSONS_PART_2 = {
         example: 'pull main -> switch -c feature/my-feature -> commit -> push -u -> Pull Request',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'روشتة الشغل اليومي بالترتيب (أنسخها واحفظها)',
+        blocks: [
+          {
+            kind: 'heading',
+            text: 'أولاً: لو عندك مشروع جديد على جهازك وعايز ترفعه لأول مرة',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git init',
+              'git add .',
+              'git commit -m "Initial commit"',
+              'git branch -M main',
+              'git remote add origin https://github.com/user/repo.git',
+              'git push -u origin main',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'ثانياً: الروتين اليومي في أي شركة (Feature Branch Workflow)',
+          },
+          {
+            kind: 'list',
+            items: [
+              'ابدأ الصبح على main واسحب أحدث شغل الفريق بأمر git pull origin main.',
+              'افتح فرع جديد لمهمتك بأمر git switch -c feature/task-name.',
+              'اعمل تعديلاتك واحفظها بـ git add . ثم git commit -m "وصف واضح".',
+              'ارفع فرعك بأمر git push -u origin feature/task-name وافتح Pull Request على GitHub.',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'القاعدة الذهبية في أي فريق: main دايماً يكون نضيف وشغال، وأي شغل جديد أو تصليح بيحصل جوا فرع لوحده ويدخل main عن طريق Pull Request بعد المراجعة.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: يوم شغل كامل لعلي من الصبح لبليل مع التيم',
     simSubtitleAr: 'امشي مع علي خطوة بخطوة في روتين الشغل الاحترافي.',
     leftBranchName: 'جهاز علي',
@@ -439,6 +510,47 @@ export const STORY_LESSONS_PART_2 = {
         example: 'اعمله على فرعك الشخصي بس! ممنوع تعمله على main لأنه بيغير أرقام الـ Commits.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'شرح git rebase و Interactive Rebase للمبتدئين',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'يعني إيه origin؟ ده ببساطة الاسم الافتراضي لريبو GitHub على الإنترنت. فلما تكتب git fetch origin أنت بتجيب آخر أخبار السيرفر من غير ما تلمس ملفاتك، وبعدين git rebase origin/main بياخد الـ Commits بتاعتك ويركبها بعد آخر Commit موجود في main على GitHub.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git switch feature/auth          # اتأكد إنك على فرعك الشخصي (مش main)',
+              'git fetch origin                 # جيب أحدث أخبار السيرفر',
+              'git rebase origin/main           # ركب شغلك في خط مستقيم فوق آخر main',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'يعني إيه git rebase -i HEAD~3؟ (تنظيف آخر 3 Commits)',
+          },
+          {
+            kind: 'p',
+            text: 'الـ flag اللي اسمه -i اختصار interactive (تفاعلي)، و HEAD~3 معناها "آخر 3 نقاط حفظ قبل المكان اللي أنا واقف فيه دلوقتي". Git هيفتحلك قائمة بآخر 3 Commits وتقدر تغيّر الكلمة اللي قبل كل واحد:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'pick: سيب الـ Commit ده زي ما هو.',
+              'reword: عدّل رسالة الـ Commit بس.',
+              'squash: ادمج الـ Commit ده مع اللي فوقه عشان يبقوا واحد نضيف.',
+              'drop: امسح الـ Commit ده تماماً.',
+            ],
+          },
+          {
+            kind: 'summary',
+            label: 'لو حصل تعارض أو خفت:',
+            text: 'لو وقف بسبب conflict وعايز تلغي كل حاجة وترجع زي قبل ما تبدأ: اكتب git rebase --abort. ولو كنت رفعت فرعك الشخصي قبل كده بعد rebase، ارفعه بأمر git push --force-with-lease (أأمن من --force العادي).',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: تنظيف آخر 3 Commits وتركيبهم فوق main بأمان',
     simSubtitleAr: 'شوف إزاي rebase بيشتغل وبيتعامل لو حصل تعارض أو احتاج رفع.',
     leftBranchName: 'فرع main',
@@ -643,6 +755,44 @@ export const STORY_LESSONS_PART_2 = {
         example: 'اعمل فرع جديد من النقطة القديمة بـ git switch -c rescue <hash>.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'إزاي تستخدم cherry-pick و reflog خطوة بخطوة',
+        blocks: [
+          {
+            kind: 'heading',
+            text: 'أولاً: git cherry-pick (نسخ Commit واحد محدد)',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git log --oneline feature/payments   # اعرف رقم (Hash) الـ Commit المطلوب',
+              'git switch main                      # روح للفرع اللي عايز تنسخ إليه',
+              'git cherry-pick f4a91b2              # انسخ الـ Commit ده فقط',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'لو حصل تعارض (Conflict) وأنت بتقطف الـ Commit: حل التعارض واعمل git cherry-pick --continue، أو لو عايز تلغي العملية كلها اكتب git cherry-pick --abort.',
+          },
+          {
+            kind: 'heading',
+            text: 'ثانياً: git reflog (آلة الزمن لإنقاذ أي شغل ضايع)',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git reflog                           # اعرض سجل كل حركات HEAD على جهازك',
+              'git switch -c rescue a7c3e10         # انقذ الـ Commit القديم في فرع جديد آمن',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'طول ما الشغل اتعمله Commit مرة واحدة على الأقل على جهازك، git reflog يقدر يرجعهولك حتى لو عملت reset --hard أو مسحت الفرع بالغلط.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: قطف Commit واحد ثم إنقاذ شغل ضائع بـ reflog',
     simSubtitleAr: 'تابع الموقفين خطوة بخطوة وشوف كل أمر بيعمل إيه.',
     leftBranchName: 'main',
@@ -844,6 +994,35 @@ export const STORY_LESSONS_PART_2 = {
         example: 'لأن سيرفر GitHub بيبدأ فاضي تماماً ومحتاج يسحب كود مشروعك الأول.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'تشريح ملف GitHub Actions البسيط (ci.yml)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'المسار لازم يكون بالظبط .github/workflows/ci.yml (أي اسم ملف ينتهي بـ .yml). ده أبسط شكل كامل لأتمتة الاختبارات:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'name: CI',
+              'on: [push, pull_request]         # إمتى الروبوت يصحى يشتغل',
+              'jobs:',
+              '  test:',
+              '    runs-on: ubuntu-latest       # نوع الجهاز السحابي',
+              '    steps:',
+              '      - uses: actions/checkout@v4  # اسحب كود المشروع الأول',
+              '      - run: npm install           # ثبّت المكتبات',
+              '      - run: npm test              # شغّل الاختبارات',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'لو أي أمر في steps رجع خطأ (exit code مش صفر)، GitHub Actions بيوقف فوراً ويطلع علامة X حمراء عشان يحميك من دمج كود بايظ.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: روبوت GitHub Actions بيختبر PR كريم خطوة بخطوة',
     simSubtitleAr: 'شوف ملف الـ YAML بيشتغل إزاي من لحظة الرفع لحد علامة النجاح الخضراء.',
     leftBranchName: 'PR كريم والكود',
@@ -1058,6 +1237,34 @@ export const STORY_LESSONS_PART_2 = {
         example: 'ممنوع تنسى git bisect reset عشان تخرج من جلسة البحث.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'الـ 3 أدوات الأساسية للبحث عن أي Bug في التاريخ',
+        blocks: [
+          {
+            kind: 'code',
+            lines: [
+              '# 1) مين عدّل السطور من 10 لـ 35 وإمتى؟',
+              'git blame -L 10,35 src/price.js',
+              '',
+              '# 2) إمتى كلمة discount اتضافت أو اتمسحت في التاريخ؟',
+              'git log -S "discount" --oneline',
+              '',
+              '# 3) البحث الثنائي السريع عن أول Commit كسر الكود',
+              'git bisect start',
+              'git bisect bad                # النقطة الحالية بايظة',
+              'git bisect good v1.0.0        # النقطة دي كانت سليمة',
+              '# جرّب الكود واكتب good أو bad لحد ما يمسك المذنب، وفي الآخر:',
+              'git bisect reset              # مهم جداً عشان ترجع لفرعك العادي!',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'دايماً اختم جلسة البحث بأمر git bisect reset عشان ما تفضلش واقف في وضع detached HEAD.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: صيد الـ Commit اللي بوظ حسبة الخصم خطوة بخطوة',
     simSubtitleAr: 'شوف المحقق طارق وهو بيستخدم blame و log -S و bisect.',
     leftBranchName: 'ملف السطور / الكود',
@@ -1265,6 +1472,30 @@ export const STORY_LESSONS_PART_2 = {
         example: 'feat(auth): add email OTP login — أي حد يقرأها يفهمها في ثانية.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'أشهر أنواع Conventional Commits وأدوات التيم',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'feat: ميزة جديدة (مثلاً feat(auth): add OTP login).',
+              'fix: تصليح غلطة أو Bug (مثلاً fix(cart): prevent negative quantity).',
+              'docs: تعديل في الشرح أو README.md فقط.',
+              'refactor: إعادة تنظيم الكود من غير تغيير الوظيفة.',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'فولدر .git/hooks محلي على جهازك ومش بيترفع على GitHub. عشان التيم كله يشترك في نفس الحارس (pre-commit hook)، بنستخدم أداة Husky اللي بتحفظ الـ hooks جوا فولدر .husky في المشروع.',
+          },
+          {
+            kind: 'summary',
+            text: 'أي pre-commit hook لو رجّع خطأ (exit 1)، أمر git commit بيتوقف فوراً والكود البايظ مش بيتسجل.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: الحارس (Hook) بيمنع كود بايظ ورسالة عشوائية قبل الحفظ',
     simSubtitleAr: 'شوف إيه اللي بيحصل لحظة ما علي يكتب git commit.',
     leftBranchName: 'محاولة الحفظ (Commit)',
@@ -1479,6 +1710,40 @@ export const STORY_LESSONS_PART_2 = {
         example: 'لو عملت clone لمشروع فيه submodules استخدم --recurse-submodules أو update --init --recursive.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'أهم أوامر git worktree و git submodule',
+        blocks: [
+          {
+            kind: 'heading',
+            text: 'أولاً: git worktree (تشتغل على فرعين في فولدرين بنفس اللحظة)',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git worktree add ../hotfix main   # افتح فرع main في فولدر ../hotfix',
+              'git worktree list                 # اعرض كل الفولدرات المربوطة بالريبو',
+              'git worktree remove ../hotfix     # احذف الفولدر الإضافي لما تخلص',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'ثانياً: git submodule (مشروع خارجي جوا مشروعك)',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git clone --recurse-submodules <repo-url>       # نزّل المشروع ومعاه الـ submodules',
+              'git submodule update --init --recursive         # لو نزلت المشروع من غير الفلاج',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'استخدم worktree لما تحتاج تفتح فرعين من نفس المشروع في نفس الوقت من غير stash. واستخدم submodule لما تضم Repo خارجي مستقل جوا مشروعك.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: فتح فولدر طوارئ بـ worktree والتعامل مع submodule',
     simSubtitleAr: 'شوف الفولدرات بتتفتح وتتمسح إزاي من غير ما شغلك يتأثر.',
     leftBranchName: 'فولدر الشغل الأساسي (/project)',

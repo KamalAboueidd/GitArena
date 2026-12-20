@@ -1153,6 +1153,45 @@ export const STORY_LESSONS_PART_1 = {
         example: 'لما تحب تطبق نفس التعديلات المؤقتة على أكتر من فرع أو تحتفظ بيها احتياطي.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'أهم أوامر git stash بالتفصيل (الدرج المؤقت)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'تخيل إنك شغال في ملفات كتير ومش عايز تعمل Commit لشغل نص خلصان. أمر git stash بياخد كل تعديلاتك المؤقتة ويحفظها في درج (Stack) وينضّفلك الملفات فوراً.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git stash                     # يخبي تعديلات الملفات المتتبعة بس',
+              'git stash push -u -m "WIP"    # يخبي كمان الملفات الجديدة (-u) ومعاها اسم (-m)',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'ملاحظة مهمة للمبتدئين: كلمة -u اختصار untracked (يعني الملفات الجديدة اللي لسه ما عملتلهاش git add). من غير -u، git stash هيسيب الملفات الجديدة بره الدرج!',
+          },
+          {
+            kind: 'heading',
+            text: 'إزاي تشوف اللي جوا الدرج وترجعه؟',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git stash list                # يعرضلك قائمة بكل اللي في الدرج (stash@{0}, stash@{1}...)',
+              'git stash pop                 # يرجع آخر شغل من الدرج ويمسحه من الدرج',
+              'git stash apply               # يرجع آخر شغل ويسيبه نسخة في الدرج',
+              'git stash drop stash@{0}      # يمسح عنصر معين من الدرج نهائياً',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'المكان اللي بتقف فيه قبل ما تعمل stash مهم — لكن لما ترجع شغلك بـ git stash pop لازم تتأكد إنك رجعت للفرع الصح الأول (مثلاً feature-checkout).',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: تامر يركن شغله في الدرج، يصلح الطوارئ، ويرجع شغله سليم',
     simSubtitleAr: 'تابع الخطوات وشوف الملفات وحالة الدرج (Stash) في كل خطوة.',
     leftBranchName: 'مساحة العمل الحالية',
@@ -1360,6 +1399,40 @@ export const STORY_LESSONS_PART_1 = {
         example: 'صلحت Bug صغيرة في v1.0.0 -> الإصدار الجديد يبقى v1.0.1.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'إزاي تعمل Tag وترفعه على GitHub صح؟',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'الفرق بين الـ Branch والـ Tag بسيط جداً: الـ Branch بيتحرك لقدام مع كل Commit جديد، أما الـ Tag فده مسمار ثابت متدبّس على Commit معين (زي نسخة الإطلاق v1.0.0) وما بيتحركش أبداً.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git tag -a v1.0.0 -m "First stable release"   # Tag مفصل (المعتمد للإصدارات)',
+              'git tag                                        # يعرضلك كل الـ Tags عندك',
+              'git show v1.0.0                                # يعرض تفاصيل الـ Tag والـ Commit بتاعه',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'أكبر غلطة بيقع فيها المبتدئ: يعمل git push ويفتكر إن الـ Tag اترفع! في الحقيقة git push العادي مش بيرفع الـ Tags، لازم تحددها صراحة:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git push origin v1.0.0        # يرفع Tag معين فقط',
+              'git push origin --tags        # يرفع كل الـ Tags اللي عندك مرة واحدة',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'الأرقام دايماً بتمشي بصيغة MAJOR.MINOR.PATCH (زي v1.0.0): غلطة صغيرة؟ زوّد آخر رقم (v1.0.1). ميزة جديدة؟ زوّد الرقم اللي في النص (v1.1.0). تغيير كبير يكسر القديم؟ زوّد أول رقم (v2.0.0).',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: من أول تدبيس v1.0.0 لحد نشر الـ Release على GitHub',
     simSubtitleAr: 'تابع الخطوات وشوف الفرق بين جهاز طارق و GitHub.',
     leftBranchName: 'جهاز طارق (Local)',
@@ -1560,6 +1633,38 @@ export const STORY_LESSONS_PART_1 = {
         example: 'بتظبطه مرة واحدة وبعدين ترفع وتسحب من غير ما يطلب باسورد أبداً.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'خطوات إنشاء مفتاح SSH وربطه بـ GitHub بالتفصيل',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'تخيل SSH زي قفل ومفتاح: المفتاح العام (Public Key اللي بينتهي بـ .pub) ده القفل اللي بتحطه على حسابك في GitHub، والمفتاح الخاص (Private Key اللي من غير امتداد) ده المفتاح السري اللي بيفضل جوا جهازك بس — إوعى تبعته لحد أو ترفعه في ريبو!',
+          },
+          {
+            kind: 'list',
+            items: [
+              'ولّد زوج مفاتيح جديد من الـ Terminal بأمر ssh-keygen.',
+              'انسخ محتوى الملف العام id_ed25519.pub فقط (مش الملف السري).',
+              'روح في GitHub لـ Settings -> SSH and GPG keys -> New SSH key وحط المحتوى.',
+              'اختبر الاتصال بأمر ssh -T git@github.com.',
+            ],
+          },
+          {
+            kind: 'code',
+            lines: [
+              'ssh-keygen -t ed25519 -C "you@example.com"   # إنشاء المفاتيح (دوس Enter على الأسئلة)',
+              'cat ~/.ssh/id_ed25519.pub                    # عرض المفتاح العام عشان تنسخه',
+              'ssh -T git@github.com                        # اختبار الربط مع GitHub',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'لو شغال بـ HTTPS ومش عايز SSH: اعمل Personal Access Token من إعدادات المطورين في GitHub، واختار له صلاحية repo بس ومدة انتهاء صلاحية محددة.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: ربط جهاز رامي بـ GitHub عن طريق SSH Key خطوة بخطوة',
     simSubtitleAr: 'شوف إزاي المفتاح السري والمفتاح العام بيشتغلوا مع GitHub.',
     leftBranchName: 'جهاز رامي (~/.ssh)',
