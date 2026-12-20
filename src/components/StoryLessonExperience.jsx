@@ -34,6 +34,31 @@ const ARABIC_DIGIT_MAP = {
   '٩': '9',
 };
 
+function isolateLtrTokens(text) {
+  if (typeof text !== 'string' || !text) return text;
+  const tokenRegex = /(git\s+[a-z][a-z0-9-]*(?:\s+(?:--[a-z][a-z0-9-]*|-[a-zA-Z]|HEAD(?:~\d+)?|COMMIT_ID|<[^>]+>|[A-Za-z0-9._-]+))*|--[a-z][a-z0-9-]*|HEAD(?:~\d+)?|COMMIT_ID|<commit-id>)/g;
+  const parts = [];
+  let last = 0;
+  let m;
+  let k = 0;
+  while ((m = tokenRegex.exec(text)) !== null) {
+    if (m.index > last) {
+      parts.push(text.slice(last, m.index));
+    }
+    parts.push(
+      <span key={`ltr-${k++}`} dir="ltr" className="st-inline-ltr">
+        {m[0]}
+      </span>
+    );
+    last = m.index + m[0].length;
+  }
+  if (last === 0) return text;
+  if (last < text.length) {
+    parts.push(text.slice(last));
+  }
+  return parts;
+}
+
 function renderWithGreenNumbers(text) {
   if (typeof text !== 'string' || !text) return text;
   const regex = /(^|\s)(?:([١-٩])\)|(?:\(([1-9])\)))\s*/g;
@@ -45,7 +70,7 @@ function renderWithGreenNumbers(text) {
   while ((match = regex.exec(text)) !== null) {
     const [full, lead, arDigit, enDigit] = match;
     if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
+      nodes.push(isolateLtrTokens(text.slice(lastIndex, match.index)));
     }
     if (lead) {
       nodes.push(lead);
@@ -59,9 +84,9 @@ function renderWithGreenNumbers(text) {
     lastIndex = match.index + full.length;
   }
 
-  if (lastIndex === 0) return text;
+  if (lastIndex === 0) return isolateLtrTokens(text);
   if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
+    nodes.push(isolateLtrTokens(text.slice(lastIndex)));
   }
   return nodes;
 }
@@ -157,13 +182,16 @@ export default function StoryLessonExperience({ lesson }) {
             <div className="st-compare-grid">
               {[lesson.compare.left, lesson.compare.right].map((col, idx) => (
                 <div key={idx} className="st-compare-col">
-                  <div className="st-compare-col-head" dir="ltr">
+                  <div
+                    className="st-compare-col-head"
+                    dir={/[\u0600-\u06FF]/.test(col.label) ? 'rtl' : 'ltr'}
+                  >
                     {renderCompareIcon(col.icon)}
                     <span>{col.label}</span>
                   </div>
-                  <p>{col.body}</p>
+                  <p>{renderWithGreenNumbers(col.body)}</p>
                   <p className="st-compare-example">
-                    <strong>{col.exampleLabel}</strong> {col.example}
+                    <strong>{col.exampleLabel}</strong> {renderWithGreenNumbers(col.example)}
                   </p>
                 </div>
               ))}
@@ -171,6 +199,64 @@ export default function StoryLessonExperience({ lesson }) {
           </div>
         </section>
       )}
+
+      {/* 2.5. شرح الأوامر والمفاهيم بالتفصيل (اختياري — بنفس أسلوب الصفحة الهادئ) */}
+      {lesson.guideSections?.length > 0 &&
+        lesson.guideSections.map((sec, sIdx) => (
+          <section key={sIdx} className="ar-section" aria-label={sec.titleAr}>
+            <div className="ar-heading-row rtl-text">
+              <span className="ar-square" aria-hidden="true" />
+              <h2>{sec.titleAr}</h2>
+            </div>
+            <div className="st-guide-stack">
+              {sec.blocks.map((block, bIdx) => {
+                if (block.kind === 'heading') {
+                  return (
+                    <h3 key={bIdx} className="st-guide-subhead rtl-text">
+                      {renderWithGreenNumbers(block.text)}
+                    </h3>
+                  );
+                }
+                if (block.kind === 'code') {
+                  return (
+                    <div key={bIdx} className="st-terminal-box" dir="ltr">
+                      {block.lines.map((line, lIdx) => (
+                        <div key={lIdx} className="st-terminal-line">
+                          {line}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                }
+                if (block.kind === 'list') {
+                  return (
+                    <ol key={bIdx} className="st-summary-list">
+                      {block.items.map((item, iIdx) => (
+                        <li key={iIdx}>
+                          <span className="st-summary-num">{iIdx + 1}</span>
+                          <span>{renderWithGreenNumbers(item)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  );
+                }
+                if (block.kind === 'summary') {
+                  return (
+                    <p key={bIdx} className="st-guide-summary rtl-text">
+                      <strong>{block.label || 'الخلاصة:'}</strong>{' '}
+                      {renderWithGreenNumbers(block.text)}
+                    </p>
+                  );
+                }
+                return (
+                  <p key={bIdx} className="ar-body">
+                    {renderWithGreenNumbers(block.text)}
+                  </p>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
       {/* 3. المحاكاة التفاعلية خطوة بخطوة (تصميم هادي ومتوازن زي LessonSimulator) */}
       {steps.length > 0 && step && (

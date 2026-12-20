@@ -2485,3 +2485,33 @@ mark.ga-user-highlight.is-jump-pulse {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0px var(--color-border);
 }
+
+.st-guide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.st-guide-subhead {
+  margin: 0.5rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+.st-guide-summary {
+  margin: 0.25rem 0 0;
+  padding: 0.72rem 0.95rem;
+  border-radius: 5px;
+  background-color: rgba(22, 101, 52, 0.08);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--color-foreground);
+}
+
+.st-inline-ltr {
+  display: inline;
+  direction: ltr;
+  unicode-bidi: isolate;
+}

@@ -710,25 +710,212 @@ export const STORY_LESSONS_PART_1 = {
     storyTitleAr: 'حكاية اليوم اللي خالد بوظ فيه كل حاجة... وأنقذه في دقيقة',
     storyParagraphs: [
       'ساعات بتحصل مواقف تخض: خالد عدّل ملف بالخطأ وعايز يرجعه، وبعدين ضاف ملف مؤقت بـ git add وعايز يطلعه، وبعدين كتب رسالة commit فيها غلطة إملائية، وفي الآخر رفع commit بايظ على GitHub!',
-      'يوسف طمنته: في Git مفيش غلطة ملهاش رجعة! بس السر كله تسأل نفسك سؤال واحد: "التعديل الغلط بتاعي وصل فين؟ لسه على جهازي ولا اترفع لـ GitHub؟".',
+      'يوسف طمّنه: في Git مفيش غلطة ملهاش رجعة! بس السر كله تسأل نفسك سؤال واحد: "التعديل الغلط بتاعي وصل فين؟ لسه على جهازي ولا اترفع لـ GitHub؟".',
     ],
     compare: {
-      titleAr: 'أمر التراجع الصح حسب مكان الغلطة: restore ولا reset ولا revert؟',
+      titleAr: 'الخلاصة السريعة: restore ولا reset ولا revert؟',
       left: {
         icon: 'pull',
         label: '1. قبل الرفع (على جهازك بس)',
         body: 'بـ git restore بتتراجع عن تعديل ملف أو تخرّجه من Staging (--staged). وبـ git reset بتلغي آخر Commit محلي (مع --soft أو --mixed أو --hard).',
-        exampleLabel: 'تعديل الرسالة:',
-        example: 'لو عايز تعدل رسالة آخر Commit محلي بس: استخدم git commit --amend.',
+        exampleLabel: 'تعديل آخر Commit:',
+        example: 'لو عايز تعدل رسالة آخر Commit محلي أو تضيفله ملف نسيته: استخدم git commit --amend.',
       },
       right: {
         icon: 'shield',
         label: '2. بعد الرفع لـ GitHub (على فرع الفريق)',
-        body: 'ممنوع تستخدم reset على حاجة اترفعت واتشاركت مع الفريق! التراجع الآمن الوحيد هو git revert <commit-id>.',
+        body: 'ممنوع تستخدم reset على حاجة اترفعت واتشاركت مع الفريق! التراجع الآمن الوحيد هو git revert COMMIT_ID.',
         exampleLabel: 'الفرق:',
         example: 'reset بيمسح من التاريخ، أما revert بيعمل Commit جديد يعكس الغلطة بأمان.',
       },
     },
+    guideSections: [
+      {
+        titleAr: 'الأول لازم تفهم: يعني إيه HEAD أصلاً؟',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'كلمة HEAD معناها ببساطة "أنت واقف فين دلوقتي؟". هي عبارة عن مؤشر (Pointer) جوا Git بيشاور على آخر نقطة حفظ (Commit) على الفرع (Branch) اللي أنت شغال عليه حالياً.',
+          },
+          {
+            kind: 'p',
+            text: 'تخيل شغلك عبارة عن سُلّم، كل درجة فيه هي Commit (نقطة حفظ). الدرجة اللي رجليك واقفة عليها دلوقتي هي HEAD.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'Commit A  <- أقدم نقطة حفظ      (HEAD~2)',
+              'Commit B  <- اللي قبل الأخيرة    (HEAD~1)',
+              'Commit C  <- آخر نقطة حفظ أنت عليها دلوقتي (HEAD)',
+            ],
+          },
+          {
+            kind: 'list',
+            items: [
+              'HEAD: آخر نقطة حفظ (Commit) أنت واقف عليها حالياً.',
+              'HEAD~1: خطوة واحدة لورا (نقطة الحفظ اللي قبل الأخيرة مباشرة).',
+              'HEAD~2: خطوتين لورا (نقطة الحفظ اللي قبلها بدرجتين) — وهكذا مع أي رقم.',
+            ],
+          },
+          {
+            kind: 'summary',
+            text: 'كل ما تشوف HEAD في أمر Git (زي git reset --soft HEAD~1 أو git revert HEAD)، افتكر فوراً: HEAD = "المكان اللي أنا واقف فيه دلوقتي"، والرقم بعد ~ = "كام خطوة ارجع لورا".',
+          },
+        ],
+      },
+      {
+        titleAr: 'الفرق بين git restore و git reset ببساطة',
+        blocks: [
+          {
+            kind: 'heading',
+            text: 'الأمر الأول: git restore (لإصلاح ملف)',
+          },
+          {
+            kind: 'code',
+            lines: ['git restore file.js'],
+          },
+          {
+            kind: 'p',
+            text: 'ده بيلغي التعديلات اللي عملتها في الملف ولسه ما عملتلهاش حفظ رسمي (Commit)، وبيرجّع الملف لآخر نسخة محفوظة.',
+          },
+          {
+            kind: 'p',
+            text: 'مثال: عدّلت في App.jsx وبوظت الدنيا، وعايز ترجّعه زي ما كان:',
+          },
+          {
+            kind: 'code',
+            lines: ['git restore App.jsx'],
+          },
+          {
+            kind: 'p',
+            text: 'ولو الملف دخل منطقة التحضير (Staging Area) بـ git add وعايز تخرّجه منها من غير ما تمسح تعديلاتك:',
+          },
+          {
+            kind: 'code',
+            lines: ['git restore --staged App.jsx'],
+          },
+          {
+            kind: 'heading',
+            text: 'الأمر الثاني: git reset (للرجوع لنقطة حفظ سابقة)',
+          },
+          {
+            kind: 'code',
+            lines: ['git reset'],
+          },
+          {
+            kind: 'p',
+            text: 'ده بيحرّك المشروع نفسه لورا لنقطة حفظ (Commit) قديمة، وبيأثر على تاريخ الحفظ، مش ملف واحد بس. أشهر 3 صور ليه:',
+          },
+          {
+            kind: 'code',
+            lines: ['git reset --soft HEAD~1'],
+          },
+          {
+            kind: 'p',
+            text: 'يرجع خطوة لورا (يلغي آخر Commit)، لكن يحتفظ بالتعديلات جوا منطقة التحضير (Staging) جاهزة للحفظ من جديد.',
+          },
+          {
+            kind: 'code',
+            lines: ['git reset --mixed HEAD~1'],
+          },
+          {
+            kind: 'p',
+            text: 'يرجع خطوة لورا ويحتفظ بالتعديلات في ملفاتك عادي، لكن يخرجها من منطقة التحضير (Staging). وده الاختيار الافتراضي لو كتبت git reset HEAD~1 من غير أي flag.',
+          },
+          {
+            kind: 'code',
+            lines: ['git reset --hard HEAD~1'],
+          },
+          {
+            kind: 'p',
+            text: 'يرجع خطوة لورا ويمسح التعديلات نهائياً من ملفاتك! ده أخطر واحد، فما تستخدموش إلا وأنت متأكد تماماً إنك مش محتاج التعديلات دي.',
+          },
+          {
+            kind: 'summary',
+            text: 'عايز تصلّح ملف؟ استخدم restore. عايز ترجع بالمشروع لنقطة حفظ سابقة؟ استخدم reset.',
+          },
+        ],
+      },
+      {
+        titleAr: 'تعديل آخر Commit قبل الرفع (git commit --amend)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو عملت الحفظ (Commit) ولسه ما رفعتهوش لـ GitHub (لسه ما عملتش push)، وعايز تعدّل رسالته بس، اكتب:',
+          },
+          {
+            kind: 'code',
+            lines: ['git commit --amend -m "الرسالة الجديدة"'],
+          },
+          {
+            kind: 'p',
+            text: 'ولو عدّلت كود كمان (أو نسيت ملف) وعايز تضيفه لنفس الحفظ بدل ما تعمل حفظ جديد:',
+          },
+          {
+            kind: 'code',
+            lines: ['git add .', 'git commit --amend --no-edit'],
+          },
+          {
+            kind: 'p',
+            text: 'كلمة --no-edit معناها: سيب رسالة الحفظ زي ما هي ومتفتحش محرر نصوص عشان تغيّرها.',
+          },
+          {
+            kind: 'summary',
+            label: 'ملاحظة مهمة:',
+            text: 'لازم تعمل amend قبل الرفع (push). لو رفعت الحفظ خلاص، التعديل هيغيّر رقمه التعريفي (Commit ID) وهيحتاج رفع بالقوة (force push)، فالأسهل والأأمن تعمل حفظ جديد.',
+          },
+        ],
+      },
+      {
+        titleAr: 'التراجع الآمن بعد الرفع على GitHub (git revert)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو رفعت نقطة الحفظ (Commit) على GitHub وبعدين اكتشفت إنها غلط، الحل الآمن هو:',
+          },
+          {
+            kind: 'code',
+            lines: ['git revert COMMIT_ID'],
+          },
+          {
+            kind: 'p',
+            text: 'هنا COMMIT_ID هو الرقم التعريفي بتاع نقطة الحفظ الغلط، وتقدر تجيبه من الأمر ده:',
+          },
+          {
+            kind: 'code',
+            lines: ['git log --oneline'],
+          },
+          {
+            kind: 'p',
+            text: 'اللي هيحصل لما تنفذ git revert:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Git مش هيمسح نقطة الحفظ الغلط من التاريخ.',
+              'هيعمل نقطة حفظ جديدة عكسها، تلغي تأثيرها.',
+              'بعد كده ترفع نقطة الحفظ الجديدة عادي بأمر git push.',
+            ],
+          },
+          {
+            kind: 'code',
+            lines: ['git push'],
+          },
+          {
+            kind: 'p',
+            text: 'ولو الغلط في آخر نقطة حفظ رفعتها (يعني اللي HEAD واقف عليها)، تقدر تكتب:',
+          },
+          {
+            kind: 'code',
+            lines: ['git revert HEAD'],
+          },
+          {
+            kind: 'summary',
+            text: 'لو نقطة الحفظ لسه على جهازك، ممكن تستخدم reset. لو اترفعت على GitHub، استخدم revert لأنه آمن ومش بيبوظ تاريخ الشغل.',
+          },
+        ],
+      },
+    ],
     simTitleAr: 'محاكاة: 7 مواقف غلط ورا بعض — وإزاي تتراجع في كل موقف صح',
     simSubtitleAr: 'اتنقل خطوة بخطوة وشوف كل أمر بيعمل إيه في ملفاتك وفي التاريخ.',
     leftBranchName: 'ملفاتك ومنطقة التجهيز',
@@ -779,10 +966,13 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'خالد',
         titleAr: 'الخطوة 3: غلطت في رسالة آخر Commit أو نسيت ملف فيه',
         whatAr:
-          'خالد عمل Commit برسالة ناقصة على جهازه (لسه ما عملش push). بأمر git commit --amend -m "Fix login validation" بيعدّل نفس آخر Commit بدل ما يزود واحد جديد.',
+          'خالد عمل Commit برسالة ناقصة على جهازه (لسه ما عملش push). بأمر git commit --amend -m "Fix login validation" بيعدّل نفس آخر Commit بدل ما يزود واحد جديد. ولو عايز يضيف ملف نسيه من غير ما يغيّر الرسالة بيكتب git add . ثم git commit --amend --no-edit.',
         visual: {
           kind: 'terminal',
-          lines: ['$ git commit --amend -m "Fix login validation"'],
+          lines: [
+            '$ git commit --amend -m "Fix login validation"',
+            '$ git add . && git commit --amend --no-edit  # لو ضفت كود بنفس الرسالة',
+          ],
         },
         before: {
           left: 'نضيف',
@@ -867,12 +1057,13 @@ export const STORY_LESSONS_PART_1 = {
         actor: 'يوسف وخالد',
         titleAr: 'الخطوة 7: الكود اترفع على GitHub خلاص — الحل الآمن git revert',
         whatAr:
-          'لو الـ Commit البايظ اترفع لـ GitHub على main، إوعى تعمل reset! شغل git revert <commit-id>، وده هيعمل Commit جديد بيعكس الغلطة بأمان من غير ما يبوظ التاريخ عند يوسف.',
+          'لو الـ Commit البايظ اترفع لـ GitHub على main، إوعى تعمل reset! هات رقم الـ Commit من git log --oneline وشغل git revert a1b2c3d (أو git revert HEAD لو هو آخر واحد)، وبعدين اعمل git push.',
         visual: {
           kind: 'terminal',
           lines: [
-            '$ git revert a1b2c3d',
-            '# اتعمل Commit جديد اسمه: Revert "Bad change" والنسخة رجعت سليمة!',
+            '$ git log --oneline     # تجيب رقم COMMIT_ID',
+            '$ git revert a1b2c3d    # أو git revert HEAD لو هو آخر Commit',
+            '$ git push              # ارفع نقطة الحفظ العكسية الجديدة',
           ],
         },
         before: {
