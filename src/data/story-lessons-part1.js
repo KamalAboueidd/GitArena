@@ -1185,39 +1185,93 @@ export const STORY_LESSONS_PART_1 = {
     },
     guideSections: [
       {
-        titleAr: 'أهم أوامر git stash بالتفصيل (الدرج المؤقت)',
+        titleAr: '1. حفظ الشغل باسم واضح: الفرق بين git stash و git stash push -m / -u',
         blocks: [
           {
             kind: 'p',
-            text: 'تخيل إنك شغال في ملفات كتير ومش عايز تعمل Commit لشغل نص خلصان. أمر git stash بياخد كل تعديلاتك المؤقتة ويحفظها في درج (Stack) وينضّفلك الملفات فوراً.',
+            text: 'تخيل إنك شغال في ملفات كتير ومش عايز تعمل Commit لشغل نص خلصان. هنا عندك أكتر من صيغة للدرج المؤقت (Stash)، وكل واحدة بتتعمل بدال التانية مش بعدها:',
           },
           {
             kind: 'code',
             lines: [
-              'git stash                     # يخبي تعديلات الملفات المتتبعة بس',
-              'git stash push -u -m "WIP"    # يخبي كمان الملفات الجديدة (-u) ومعاها اسم (-m)',
+              'git stash                                    # يخبي الملفات الـ tracked بس وباسم افتراضي',
+              'git stash push -m "WIP: checkout form"       # بدال git stash — نفس الفكرة بس باسم واضح من عندك',
+              'git stash push -u -m "WIP: new helper file"  # يخبي tracked + الملفات الجديدة (untracked) ومعاها اسم واضح',
+            ],
+          },
+          {
+            kind: 'list',
+            items: [
+              'git stash push -m "message" بتتعمل بدال git stash (مش بعدها) عشان تدي للـ stash اسم/وصف واضح بدل الاسم الافتراضي المبهم زي WIP on main.',
+              'git stash لوحده بيشيل تعديلات الملفات المتتبعة (Tracked) بس، ويسيب الملفات الجديدة (Untracked) اللي لسه ما عملتلهاش git add بره الدرج.',
+              'git stash push -u -m "msg": كلمة -u اختصار untracked، فبيشيل المتتبع + الجديد مع بعض جوا الدرج وباسم واضح عشان لما تعمل stashes كتير تعرف كل واحدة بتعمل إيه.',
+            ],
+          },
+        ],
+      },
+      {
+        titleAr: '2. قراءة قائمة الدرج (git stash list) وإزاي تتعامل مع stash معين',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لما تعمل أكتر من stash، اكتب git stash list عشان تشوف كل اللي جوا الدرج. Git بيرتبهم بنظام "الآخر يدخل، الأول يطلع" (Stack):',
+          },
+          {
+            kind: 'code',
+            lines: [
+              '$ git stash list',
+              'stash@{0}: On feature-checkout: WIP: new helper file   # ← أحدث واحد (رقم 0 دايماً)',
+              'stash@{1}: On feature-checkout: WIP: checkout form     # ← اللي قبله',
+              'stash@{2}: On main: header color test                  # ← أقدم واحد في القائمة',
             ],
           },
           {
             kind: 'p',
-            text: 'ملاحظة مهمة للمبتدئين: كلمة -u اختصار untracked (يعني الملفات الجديدة اللي لسه ما عملتلهاش git add). من غير -u، git stash هيسيب الملفات الجديدة بره الدرج!',
+            text: 'الرقم جوا القوسين {n} هو رقم الـ stash في القائمة. كل ما تعمل stash جديد بياخد رقم {0}، والقديم بيتزق لتحت وياخد {1}، واللي قبله {2} وهكذا.',
           },
           {
             kind: 'heading',
-            text: 'إزاي تشوف اللي جوا الدرج وترجعه؟',
+            text: 'التعامل مع stash معين (Specific Stash) من القائمة:',
           },
           {
             kind: 'code',
             lines: [
-              'git stash list                # يعرضلك قائمة بكل اللي في الدرج (stash@{0}, stash@{1}...)',
-              'git stash pop                 # يرجع آخر شغل من الدرج ويمسحه من الدرج',
-              'git stash apply               # يرجع آخر شغل ويسيبه نسخة في الدرج',
-              'git stash drop stash@{0}      # يمسح عنصر معين من الدرج نهائياً',
+              'git stash apply stash@{1}   # يطبق التعديلات من stash رقم 1 على ملفاتك ويسيبه محفوظ في القائمة',
+              'git stash drop stash@{1}    # يمسح stash رقم 1 من القائمة بس من غير ما يطبقه على ملفاتك',
+              'git stash drop              # يمسح أحدث stash (stash@{0}) من غير ما يطبقه على ملفاتك',
+            ],
+          },
+        ],
+      },
+      {
+        titleAr: '3. مسح كل الـ stashes مرة واحدة (git stash clear) والفرق بين الأوامر',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو الدرج اتملى تجارب قديمة ومش محتاج منها أي حاجة خالص، أمر git stash clear بيمسح كل الـ stashes اللي في القائمة مرة واحدة وبشكل نهائي (خد بالك: مفيش تراجع بعدها!):',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git stash clear   # ⚠️ يمسح كل الـ stashes في الدرج دفعة واحدة نهائياً!',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'المقارنة السريعة بين apply و pop و drop و clear:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'git stash apply (أو apply stash@{n}): يطبق الشغل على ملفاتك، ويسيب نسخة منه جوا الدرج.',
+              'git stash pop (أو pop stash@{n}): يطبق الشغل على ملفاتك، ويمسحه من الدرج في نفس الوقت.',
+              'git stash drop (أو drop stash@{n}): يمسح stash واحد بس من الدرج من غير ما يطبقه على ملفاتك.',
+              'git stash clear: يمسح كل الـ stashes اللي في الدرج مرة واحدة من غير ما يطبق أي واحد منهم.',
             ],
           },
           {
             kind: 'summary',
-            text: 'المكان اللي بتقف فيه قبل ما تعمل stash مهم — لكن لما ترجع شغلك بـ git stash pop لازم تتأكد إنك رجعت للفرع الصح الأول (مثلاً feature-checkout).',
+            text: 'قبل ما ترجع شغلك بـ git stash pop أو apply، تأكد إنك رجعت للفرع الصح الأول (مثلاً feature-checkout) عشان التعديلات تنزل في مكانها المظبوط.',
           },
         ],
       },
