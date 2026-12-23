@@ -1695,61 +1695,170 @@ export const STORY_LESSONS_PART_1 = {
   },
 
   'github-authentication': {
-    storyTitleAr: 'حكاية اللابتوب الجديد ورسالة "Authentication Failed"',
+    storyTitleAr: 'حكاية اللابتوب الجديد ورسالة رفض الباسورد',
     storyParagraphs: [
-      'رامي اشترى لابتوب جديد وثبّت عليه Git، ولما جه يكتب git push لقى GitHub طلب منه Username و Password. رامي كتب باسورد حسابه العادي بتاع الموقع، بس اتفاجئ إن GitHub رفضه تماماً!',
-      'كريم شرحله السبب: GitHub قفل تسجيل الدخول بالباسورد العادي جوا الـ Terminal (شاشة الأوامر) عشان الأمان، ولو حد سرق باسوردك ما يتحكمش في أجهزتك. دلوقتي قدامك طريقتين رسميتين: Token أو مفتاح SSH.',
+      'رامي اشترى لابتوب جديد وثبّت عليه Git، ولما جه يرفع مشروعه لقى GitHub طلب منه اسم المستخدم والباسورد. رامي كتب باسورد حسابه العادي بتاع الموقع، بس اتفاجئ إن GitHub رفضه تماماً!',
+      'كريم شرحله السبب: GitHub قفل تسجيل الدخول بالباسورد العادي جوا شاشة الأوامر عشان الأمان، ولو حد سرق باسوردك ما يتحكمش في مشاريعك. عشان كده قدامك طريقتين رسميتين بس تربط بيهم جهازك بـ GitHub، وهنشرح الاتنين بالتفصيل الممل تحت.',
     ],
     compare: {
-      titleAr: 'طريقتين الربط مع GitHub: Personal Access Token vs SSH Key',
+      titleAr: 'اختار طريقتك: التوكن ولا مفتاح SSH؟',
       left: {
         icon: 'key',
-        label: '1. Personal Access Token (PAT)',
-        body: 'مخصص للروابط اللي بتبدأ بـ https://. عبارة عن رمز أمان مؤقت بتطلعه من إعدادات GitHub وتختار له مدة انتهاء صلاحية محددة (Expiration) وأقل صلاحيات محتاجها فقط (مثل repo بس) عشان الأمان.',
-        exampleLabel: 'ملحوظة:',
-        example: 'على ويندوز الحديث، أداة Git Credential Manager بتفتحلك المتصفح وتوفر عليك نسخ الـ Token.',
+        label: '1. الطريقة الأولى: رمز أمان مؤقت (Token)',
+        body: 'مخصصة لو رابط مشروعك على GitHub بيبدأ بحروف HTTPS. عبارة عن رمز أمان طويل بتطلعه من إعدادات حسابك وبتحدد له مدة صلاحية.',
+        exampleLabel: 'مناسبة لـ:',
+        example: 'المبتدئين أو لو بتستخدم جهاز مش جهازك بشكل مؤقت.',
       },
       right: {
         icon: 'shield',
-        label: '2. مفتاح SSH (الطريقة المفضلة)',
-        body: 'مخصص للروابط اللي بتبدأ بـ git@github.com:. بتعمل زوج مفاتيح على جهازك: مفتاح خاص (Private Key) سري على جهازك ممنوع تشاركه مع أي حد، ومفتاح عام (Public Key .pub) بترفعه في حسابك على GitHub.',
-        exampleLabel: 'ميزته:',
-        example: 'بتظبطه مرة واحدة وبعدين ترفع وتسحب من غير ما يطلب باسورد أبداً.',
+        label: '2. الطريقة التانية: مفتاح SSH (الأفضل)',
+        body: 'مخصصة لو رابط مشروعك بيبدأ بكلمة git@ على GitHub. بتعمل مفتاحين على جهازك: واحد سري يفضل عندك وواحد عام ترفعه لحسابك.',
+        exampleLabel: 'مناسبة لـ:',
+        example: 'جهازك الشخصي — بتظبطه مرة واحدة وبعدين ترفع من غير باسورد للأبد.',
       },
     },
     guideSections: [
       {
-        titleAr: 'خطوات إنشاء مفتاح SSH وربطه بـ GitHub بالتفصيل',
+        titleAr: 'الطريقة الأولى: الربط برمز الأمان (Personal Access Token)',
         blocks: [
           {
             kind: 'p',
-            text: 'تخيل SSH زي قفل ومفتاح: المفتاح العام (Public Key اللي بينتهي بـ .pub) ده القفل اللي بتحطه على حسابك في GitHub، والمفتاح الخاص (Private Key اللي من غير امتداد) ده المفتاح السري اللي بيفضل جوا جهازك بس — إوعى تبعته لحد أو ترفعه في ريبو!',
+            text: 'الطريقة دي بتشتغل مع الروابط اللي بتبدأ بالصيغة دي:',
+          },
+          {
+            kind: 'code',
+            lines: ['https://github.com/username/repo.git'],
+          },
+          {
+            kind: 'p',
+            text: 'وعلى ويندوز الحديث، أداة Git Credential Manager بتفتحلك المتصفح وتسجّل دخول أوتوماتيك من غير ما تنسخ حاجة. لو طلب منك باسورد يدوياً في شاشة الأوامر، اتبع الخطوات دي:',
           },
           {
             kind: 'list',
             items: [
-              'ولّد زوج مفاتيح جديد من الـ Terminal بأمر ssh-keygen.',
-              'انسخ محتوى الملف العام id_ed25519.pub فقط (مش الملف السري).',
-              'روح في GitHub لـ Settings -> SSH and GPG keys -> New SSH key وحط المحتوى.',
-              'اختبر الاتصال بأمر ssh -T git@github.com.',
+              'ادخل حسابك على GitHub وافتح المسار اللي تحت ده بالترتيب.',
+              'اختار Token جديد، واكتبله اسم واضح يفكرك ده لأي جهاز، وحدد مدة انتهاء صلاحية.',
+              'في الصلاحيات، علّم على صلاحية المستودعات بس (repo) وما تديش صلاحيات زيادة.',
+              'انسخ الرمز فوراً وخزّنه في مكان آمن لأن GitHub مش هيعرضهولك تاني. ولما يطلب منك Password في شاشة الأوامر، الصق الرمز ده بدال باسورد حسابك.',
             ],
           },
           {
             kind: 'code',
             lines: [
-              'ssh-keygen -t ed25519 -C "you@example.com"   # إنشاء المفاتيح (دوس Enter على الأسئلة)',
-              'cat ~/.ssh/id_ed25519.pub                    # عرض المفتاح العام عشان تنسخه',
-              'ssh -T git@github.com                        # اختبار الربط مع GitHub',
+              'GitHub Settings -> Developer settings -> Personal access tokens -> Tokens (classic)',
+              'Permission: repo',
+            ],
+          },
+        ],
+      },
+      {
+        titleAr: 'الطريقة التانية: الربط بمفتاح SSH خطوة بخطوة',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'تخيل SSH زي قفل ومفتاح: بتعمل زوج ملفات على جهازك مرة واحدة. الملف العام (اللي آخره .pub) ده القفل اللي بترفعه في حسابك على GitHub. الملف الخاص (اللي من غير امتداد) ده المفتاح السري اللي بيفضل جوا جهازك بس — ممنوع تبعته لأي حد أو ترفعه في مشروع.',
+          },
+          {
+            kind: 'heading',
+            text: 'الخطوة 1: توليد زوج المفاتيح',
+          },
+          {
+            kind: 'p',
+            text: 'افتح شاشة الأوامر واكتب الأمر ده زي ما هو مع استبدال الإيميل بإيميلك، وبعدين دوس Enter على الأسئلة:',
+          },
+          {
+            kind: 'code',
+            lines: ['ssh-keygen -t ed25519 -C "you@example.com"'],
+          },
+          {
+            kind: 'heading',
+            text: 'خد بالك من الحروف الكابيتال والسمول هنا (مهم جداً!):',
+          },
+          {
+            kind: 'list',
+            items: [
+              'الحرف t سمول: اختصار type — يعني بنقوله نوع التشفير اللي عايزينه (النوع الحديث والآمن اسمه ed25519).',
+              'الحرف C كابيتال: اختصار Comment — يعني بنكتب تعليق أو إيميل يظهر جنب المفتاح عشان تعرف المفتاح ده بتاع مين.',
+              'لو كتبت c سمول بدل C كابيتال الأمر هيطلعلك خطأ أو يعمل حاجة تانية خالص — لازم تحترم حالة الحرف!',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'الخطوة 2: عرض ونسخ المفتاح العام فقط',
+          },
+          {
+            kind: 'p',
+            text: 'الأمر اللي فات عملك ملفين جوا مجلد المستخدم. اعرض محتوى الملف العام اللي بينتهي بـ .pub بس، وانسخ السطر كله:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'cat ~/.ssh/id_ed25519.pub   # انسخ ده (العام)',
+              '# تحذير: ملف id_ed25519 (من غير .pub) ده السري — إوعى تفتحه أو تنسخه!',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'الخطوة 3: إضافة المفتاح العام في حسابك على GitHub',
+          },
+          {
+            kind: 'p',
+            text: 'افتح المسار ده في موقع GitHub، ودوس زرار إضافة مفتاح جديد، واكتب اسم جهازك والصق السطر اللي نسخته:',
+          },
+          {
+            kind: 'code',
+            lines: ['GitHub Settings -> SSH and GPG keys -> New SSH key'],
+          },
+          {
+            kind: 'heading',
+            text: 'الخطوة 4: اختبار الاتصال (ومعنى حرف T كابيتال)',
+          },
+          {
+            kind: 'p',
+            text: 'بعد ما تحفظ المفتاح في الموقع، اكتب الأمر ده عشان تتأكد إن جهازك اتعرف على GitHub:',
+          },
+          {
+            kind: 'code',
+            lines: ['ssh -T git@github.com'],
+          },
+          {
+            kind: 'list',
+            items: [
+              'الحرف T كابيتال: معناه اختبر الاتصال فقط من غير ما تفتح شاشة تحكم كاملة جوا سيرفر GitHub (و GitHub أصلاً مش بيسمح بكده).',
+              'لو كتبلك جملة فيها Hi ثم اسم حسابك مع successfully authenticated — كده مبروك المفتاح شغال!',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'الخطوة 5: لو لسه بيطلب باسورد — حول رابط المشروع',
+          },
+          {
+            kind: 'p',
+            text: 'مفتاح SSH مش بيشتغل غير لو رابط مشروعك على جهازك بيبدأ بكلمة git@ مش https://. افحص الرابط الأول، ولو لقيته https:// حوله بالأمر التاني:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git remote -v',
+              'git remote set-url origin git@github.com:username/repo.git',
             ],
           },
           {
             kind: 'summary',
-            text: 'لو شغال بـ HTTPS ومش عايز SSH: اعمل Personal Access Token من إعدادات المطورين في GitHub، واختار له صلاحية repo بس ومدة انتهاء صلاحية محددة.',
+            label: 'معلومة إضافية (ssh-agent):',
+            text: 'لو طلعلك خطأ Permission denied رغم إنك ضفت المفتاح في GitHub، ده معناه إن برنامج حفظ المفاتيح في الذاكرة (اسمه ssh-agent) لسه ما حملش مفتاحك. وقتها تشغله بالأمرين اللي تحت.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'eval "$(ssh-agent -s)"',
+              'ssh-add ~/.ssh/id_ed25519',
+            ],
           },
         ],
       },
     ],
-    simTitleAr: 'محاكاة: ربط جهاز رامي بـ GitHub عن طريق SSH Key خطوة بخطوة',
+    simTitleAr: 'محاكاة: ربط جهاز رامي بـ GitHub عن طريق مفتاح SSH خطوة بخطوة',
     simSubtitleAr: 'شوف إزاي المفتاح السري والمفتاح العام بيشتغلوا مع GitHub.',
     leftBranchName: 'جهاز رامي (~/.ssh)',
     rightBranchName: 'حساب رامي على GitHub',
@@ -1757,15 +1866,15 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'رفض الباسورد',
         actor: 'GitHub',
-        titleAr: 'الخطوة 1: GitHub يرفض باسورد الحساب العادي في الـ Terminal',
+        titleAr: 'الخطوة 1: GitHub يرفض باسورد الحساب العادي',
         whatAr:
-          'لما رامي كتب باسورد موقعه في الـ Terminal، GitHub رد برسالة رفض: Support for password authentication was removed — لازم Token أو SSH.',
+          'لما رامي كتب باسورد موقعه في شاشة الأوامر، GitHub رفضه تماماً وطلب منه يستخدم رمز أمان مؤقت أو مفتاح SSH.',
         visual: {
           kind: 'terminal',
           lines: ['$ git push origin main', 'remote: Support for password authentication was removed.', 'fatal: Authentication failed'],
         },
         before: {
-          left: 'الجهاز جديد ومفيش مفاتيح ولا Tokens',
+          left: 'الجهاز جديد ومفيش مفاتيح ولا رموز أمان',
           right: 'GitHub رافض الباسورد العادي',
         },
         after: {
@@ -1776,9 +1885,9 @@ export const STORY_LESSONS_PART_1 = {
       {
         pill: 'ssh-keygen',
         actor: 'رامي',
-        titleAr: 'الخطوة 2: توليد زوج مفاتيح SSH بأمر ssh-keygen',
+        titleAr: 'الخطوة 2: توليد زوج مفاتيح SSH',
         whatAr:
-          'رامي كتب الأمر الحديث ssh-keygen -t ed25519 -C "rami@example.com" وداس Enter. الأمر عمل ملفين جوا مجلد ~/.ssh: واحد خاص (id_ed25519 — ده سرّي على الجهاز بس) وواحد عام (id_ed25519.pub).',
+          'رامي كتب أمر توليد المفتاح (بحرف t سمول للنوع وحرف C كابيتال للإيميل) وداس Enter. الأمر عمل ملفين جوا مجلد SSH: ملف سري على الجهاز بس، وملف عام آخره .pub.',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1787,21 +1896,21 @@ export const STORY_LESSONS_PART_1 = {
           ],
         },
         before: {
-          left: 'مجلد ~/.ssh فاضي',
+          left: 'مجلد المفاتيح فاضي',
           right: 'حساب GitHub مفيش فيه مفاتيح',
         },
         after: {
-          left: 'اتولد id_ed25519 (الخاص) و id_ed25519.pub (العام)',
+          left: 'اتولد id_ed25519 (خاص) و id_ed25519.pub (عام)',
           right: 'لسه ما اتضافش عليه المفتاح العام',
           leftChanged: true,
         },
       },
       {
-        pill: 'نسخ .pub فقط',
+        pill: 'نسخ العام فقط',
         actor: 'رامي',
-        titleAr: 'الخطوة 3: نسخ محتوى المفتاح العام (.pub) بس',
+        titleAr: 'الخطوة 3: نسخ محتوى المفتاح العام فقط',
         whatAr:
-          'رامي فتح ملف id_ed25519.pub ونسخ السطر اللي جواه (اللي آخره .pub بس، وإوعى تنسخ الملف الخاص اللي من غير امتداد!).',
+          'رامي عرض محتوى الملف العام اللي بينتهي بـ .pub ونسخ السطر اللي جواه بس، وساب الملف السري مكانه.',
         visual: {
           kind: 'terminal',
           lines: ['$ cat ~/.ssh/id_ed25519.pub', 'ssh-ed25519 AAAAC3NzaC1lZDI1... rami@example.com'],
@@ -1811,16 +1920,16 @@ export const STORY_LESSONS_PART_1 = {
           right: 'لسه مش مربوط',
         },
         after: {
-          left: 'المفتاح العام منسوخ في الحافظة (Clipboard)',
+          left: 'المفتاح العام منسوخ في الحافظة',
           right: 'جاهز يستقبله',
         },
       },
       {
         pill: 'إضافة لـ GitHub',
         actor: 'رامي و GitHub',
-        titleAr: 'الخطوة 4: لصق المفتاح العام في Settings -> SSH and GPG keys',
+        titleAr: 'الخطوة 4: لصق المفتاح العام في إعدادات الحساب',
         whatAr:
-          'رامي دخل على إعدادات GitHub -> SSH and GPG keys -> New SSH key ولصق المفتاح العام وحفظه باسم "My Laptop".',
+          'رامي دخل على إعدادات المفاتيح في حسابه على GitHub ولصق المفتاح العام وحفظه باسم واضح للجهاز.',
         visual: {
           kind: 'status',
           items: [
@@ -1839,11 +1948,11 @@ export const STORY_LESSONS_PART_1 = {
         },
       },
       {
-        pill: 'اختبار ssh -T',
+        pill: 'اختبار الاتصال',
         actor: 'رامي و GitHub',
-        titleAr: 'الخطوة 5: اختبار التوصيل بأمر ssh -T git@github.com',
+        titleAr: 'الخطوة 5: اختبار التوصيل بحرف T كابيتال',
         whatAr:
-          'رامي جرب الاتصال بأمر ssh -T git@github.com، فرد عليه GitHub: "Hi rami! You\'ve successfully authenticated" — كده المفتاح شغال تمام!',
+          'رامي اختبر الاتصال بأمر الفحص، فرد عليه GitHub برسالة ترحيب وتأكيد إن التوثيق نجح.',
         visual: {
           kind: 'terminal',
           lines: ['$ ssh -T git@github.com', "Hi rami! You've successfully authenticated, but GitHub does not provide shell access."],
@@ -1860,11 +1969,11 @@ export const STORY_LESSONS_PART_1 = {
         },
       },
       {
-        pill: 'تغيير رابط HTTPS',
+        pill: 'تحويل الرابط',
         actor: 'رامي',
-        titleAr: 'الخطوة 6: التأكد إن رابط origin بيبدأ بـ git@ مش https://',
+        titleAr: 'الخطوة 6: تحويل رابط المشروع عشان يستخدم SSH',
         whatAr:
-          'لو رابط الريموت في مشروعك لسه https://، Git مش هيستخدم SSH وهيفضل يطلب Token! فلو لقيته https:// حوله بـ git remote set-url origin git@github.com:user/repo.git.',
+          'لو رابط الريموت في مشروعك لسه بيبدأ بـ https://، لازم تحوله لصيغة git@ عشان Git يستخدم المفتاح وما يطلبش باسورد تاني.',
         visual: {
           kind: 'terminal',
           lines: [
@@ -1873,53 +1982,53 @@ export const STORY_LESSONS_PART_1 = {
           ],
         },
         before: {
-          left: 'الرابط القديم كان https://github.com/...',
+          left: 'الرابط القديم كان HTTPS',
           right: 'كان بيطلب باسورد / Token',
         },
         after: {
-          left: 'الرابط اتحول إلى git@github.com:...',
-          right: 'أي push أو pull بيشتغل مباشرة بمفتاح SSH!',
+          left: 'الرابط اتحول لصيغة SSH',
+          right: 'أي رفع أو سحب بيشتغل مباشرة بالمفتاح!',
           leftChanged: true,
           rightChanged: true,
         },
       },
     ],
     summaryLines: [
-      'GitHub لغى الباسورد العادي في الـ Terminal؛ لازم تستخدم Personal Access Token (مع https://) أو مفتاح SSH (مع git@github.com:).',
-      'في SSH عندك مفتاحين: الخاص (id_ed25519) يفضل سرّي على جهازك، والعام (id_ed25519.pub) هو اللي بترفعه على GitHub.',
-      'لو ظبّطت SSH ولسه بيطلب باسورد، اتأكد إن رابط المشروع بيبدأ بـ git@github.com: مش https://.',
+      'GitHub لغى الباسورد العادي في شاشة الأوامر؛ لازم تستخدم رمز أمان مؤقت (Token) أو مفتاح SSH.',
+      'في SSH عندك مفتاحين: الخاص يفضل سري على جهازك، والعام (.pub) هو اللي بترفعه في حسابك.',
+      'انتبه لحالة الحروف في الأوامر: t سمول للنوع، C كابيتال للإيميل، و T كابيتال لاختبار الاتصال.',
     ],
     mistakes: [
       {
-        title: 'نسخ ملف المفتاح الخاص (id_ed25519) بدل العام (.pub)',
+        title: 'كتابة الحرف c سمول بدل C كابيتال أو نسخ الملف السري',
         description:
-          'إوعى تدي أو ترفع id_ed25519 لأي حد أو موقع! اللي بيترفع في GitHub هو اللي آخره .pub بس.',
+          'في أمر إنشاء المفتاح لازم تكتب C كابيتال قبل الإيميل، والملف اللي بتنسخه وترفعه على GitHub هو اللي آخره .pub بس.',
       },
       {
-        title: 'ترك رابط الـ Remote على https:// بعد تظبيط SSH',
+        title: 'ترك رابط المشروع بصيغة HTTPS بعد تظبيط SSH',
         description:
-          'طول ما الرابط في git remote -v بادئ بـ https://، Git مش هيستعمل مفتاح SSH. بدّله بأمر git remote set-url origin git@github.com:user/repo.git.',
+          'طول ما الرابط في المشروع بيبدأ بحروف HTTPS، Git مش هيستعمل مفتاح SSH. بدّله لصيغة git@ بأمر set-url الموضح فوق.',
       },
     ],
     quiz: [
       {
         id: 'au-q1',
         questionAr:
-          '١) لو رابط الريموت عندك بيبدأ بـ https://github.com/...، هل هيستخدم مفتاح الـ SSH بتاعك؟',
+          '١) لو رابط الريموت عندك بيبدأ بحروف HTTPS، هل هيستخدم مفتاح الـ SSH بتاعك؟',
         options: [
-          'لأ، لازم تغير الرابط لـ git@github.com:... بأمر git remote set-url.',
+          'لأ، لازم تغير الرابط لصيغة git@ بأمر set-url.',
           'آه هيستخدم مفتاح الـ SSH أوتوماتيك طالما المفتاح متخزن جوه جهازك.',
           'لازم تمسح المشروع كله من الهارد وتعيد تنزيله من الأول.',
         ],
         correctIndex: 0,
         explainRightAr:
-          'مظبوط! روابط https:// بتطلب Token/Credential Manager، أما روابط git@ هي اللي بتستعمل SSH.',
-        explainWrongAr: 'عشان مفتاح SSH يشتغل، لازم رابط الريموت يبدأ بـ git@github.com:.',
+          'مظبوط! روابط HTTPS بتطلب Token أو تسجيل دخول بالمتصفح، أما روابط git@ هي اللي بتستعمل SSH.',
+        explainWrongAr: 'عشان مفتاح SSH يشتغل، لازم رابط الريموت يبدأ بصيغة git@github.com:.',
       },
       {
         id: 'au-q2',
         questionAr:
-          '٢) لما يطلعلك "Permission denied (publickey)" وأنت بتعمل git push عبر SSH، إيه السبب الغالب؟',
+          '٢) لما يطلعلك خطأ publickey وأنت بتعمل رفع عبر SSH، إيه السبب الغالب؟',
         options: [
           'مساحة الهارد ديسك في جهازك ممتلئة.',
           'مفتاح SSH مش متضاف في حسابك على GitHub أو مش شغال في ssh-agent.',
