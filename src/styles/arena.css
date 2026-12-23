@@ -439,12 +439,15 @@ header.navbar {
   min-width: 0;
 }
 
-/* Live Simulation Box */
+/* Live Frameless Neo-Brutalist Simulation Stage */
 .ga-sim-wrap {
-  border: 2px solid var(--color-border);
-  border-radius: 3px;
-  overflow: hidden;
-  background-color: var(--color-surface);
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .ga-sim-topbar {
@@ -453,43 +456,69 @@ header.navbar {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.45rem 0.85rem;
-  background-color: var(--color-surface-alt);
-  border-bottom: 2px solid var(--color-border);
+  padding: 0;
+  background: transparent;
+  border-bottom: none;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 800;
 }
 
+.ga-sim-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.68rem;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background-color: #E9D5FF;
+  color: #111111;
+  box-shadow: 2px 2px 0px #111111;
+  letter-spacing: 0.02em;
+}
+
 .ga-sim-status {
-  padding: 0.12rem 0.45rem;
-  border: 1.5px solid var(--color-border);
-  background-color: var(--color-accent-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.72rem;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background-color: #FDE047;
+  color: #111111;
+  box-shadow: 2px 2px 0px #111111;
+  font-weight: 800;
 }
 
 .ga-sim-status.is-solved {
-  background-color: var(--color-badge-beginner);
+  background-color: #86EFAC;
 }
 
 .ga-sim-stage {
-  padding: 0.85rem;
-  background-color: var(--color-background);
+  padding: 0.35rem 0 0.2rem;
+  background: transparent;
+  background-image: none;
 }
 
 .ga-sim-svg {
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
   height: auto;
   display: block;
   margin: 0 auto;
+  overflow: visible;
 }
 
 .ga-anim-flow {
-  animation: gaFlow 1.6s linear infinite;
+  animation: gaFlow 1.5s linear infinite;
 }
 
 .ga-anim-pulse {
-  animation: gaPulse 2.2s ease-in-out infinite;
+  animation: gaPulse 2.4s ease-in-out infinite;
+}
+
+.ga-anim-float {
+  animation: gaFloat 3.2s ease-in-out infinite;
 }
 
 @keyframes gaFlow {
@@ -497,8 +526,13 @@ header.navbar {
 }
 
 @keyframes gaPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.65; }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.03); opacity: 0.9; }
+}
+
+@keyframes gaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
 }
 
 /* Story & Repo State */
