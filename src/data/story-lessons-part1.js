@@ -1516,6 +1516,60 @@ export const STORY_LESSONS_PART_1 = {
           },
         ],
       },
+      {
+        titleAr: 'إزاي تحط Tag على Commit قديم مش على آخر Commit (HEAD)؟',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'أول خطوة: اعرض قائمة الـ Commits في سطر واحد عشان تختار الـ ID بتاع الـ Commit اللي عايزه:',
+          },
+          {
+            kind: 'code',
+            lines: ['git log --oneline'],
+          },
+          {
+            kind: 'p',
+            text: 'هيطلعلك شكل زي ده:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'a1b2c3d Add login page',
+              'e4f5g6h Fix navbar',
+              'i7j8k9l First commit',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'تاني خطوة: حط الـ Tag على الـ Commit ده بكتابة الـ ID بتاعه بعد اسم الـ Tag:',
+          },
+          {
+            kind: 'code',
+            lines: ['git tag v1.0 e4f5g6h'],
+          },
+          {
+            kind: 'p',
+            text: 'كده الـ Tag اللي اسمه v1.0 اتحط على الـ Commit اللي الـ ID بتاعه e4f5g6h، مش على HEAD. ولو عايزه Annotated Tag برسالة:',
+          },
+          {
+            kind: 'code',
+            lines: ['git tag -a v1.0 e4f5g6h -m "First release"'],
+          },
+          {
+            kind: 'p',
+            text: 'وآخر حاجة، لو عايز تبعته على GitHub:',
+          },
+          {
+            kind: 'code',
+            lines: ['git push origin v1.0'],
+          },
+          {
+            kind: 'summary',
+            label: 'الخلاصة في سطر:',
+            text: 'اسم الـ Tag الأول، وبعده ID الـ Commit.',
+          },
+        ],
+      },
     ],
     simTitleAr: 'محاكاة: من أول تدبيس v1.0.0 لحد نشر الـ Release على GitHub',
     simSubtitleAr: 'تابع الخطوات وشوف الفرق بين جهاز طارق و GitHub.',
@@ -1768,6 +1822,27 @@ export const STORY_LESSONS_PART_1 = {
               'GitHub -> Profile Picture -> Settings',
               'Developer settings -> Personal access tokens -> Tokens (classic)',
               'Generate new token (classic) -> Note + Expiration + repo',
+            ],
+          },
+          {
+            kind: 'heading',
+            text: 'طيب بعد ما نسخت الـ Token، بتحطه فين في التيرمينال؟',
+          },
+          {
+            kind: 'list',
+            items: [
+              'اعمل رفع لمشروعك عادي على حسابك والريبو بتاعك بالأمر اللي تحت.',
+              'التيرمينال هيطلب منك Username: اكتب اسم حسابك على GitHub ودوس Enter.',
+              'بعدها هيطلب منك Password: هنا اعمل Paste للـ Token اللي نسخته من GitHub (مش باسورد حسابك!).',
+              'مهم جداً ومتخافش: لما تعمل Paste للـ Token في التيرمينال مش هيظهر أي حاجة على الشاشة — لا حروف ولا نجوم ولا نقط! ده طبيعي جداً عشان الأمان. اعمل Paste مرة واحدة بس ودوس Enter على طول، وهيرفع معاك تمام.',
+            ],
+          },
+          {
+            kind: 'code',
+            lines: [
+              '$ git push origin main',
+              "Username for 'https://github.com': your-username",
+              "Password for 'https://your-username@github.com':   (اعمل Paste للـ Token هنا ودوس Enter حتى لو مش ظاهر!)",
             ],
           },
         ],
