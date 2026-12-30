@@ -1253,7 +1253,7 @@ export const STORY_LESSONS_PART_1 = {
           {
             kind: 'code',
             lines: [
-              'git stash clear   # ⚠️ يمسح كل الـ stashes في الدرج دفعة واحدة نهائياً!',
+              'git stash clear   # تحذير: يمسح كل الـ stashes في الدرج دفعة واحدة نهائياً!',
             ],
           },
           {
