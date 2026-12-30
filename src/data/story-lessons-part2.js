@@ -512,46 +512,121 @@ export const STORY_LESSONS_PART_2 = {
     },
     guideSections: [
       {
-        titleAr: 'شرح git rebase و Interactive Rebase للمبتدئين',
+        titleAr: 'أولاً: شرح git rebase خطوة بخطوة (ومعنى كلمة origin)',
         blocks: [
           {
             kind: 'p',
-            text: 'يعني إيه origin؟ ده ببساطة الاسم الافتراضي لريبو GitHub على الإنترنت. فلما تكتب git fetch origin أنت بتجيب آخر أخبار السيرفر من غير ما تلمس ملفاتك، وبعدين git rebase origin/main بياخد الـ Commits بتاعتك ويركبها بعد آخر Commit موجود في main على GitHub.',
+            text: 'كلمة origin هي ببساطة الاسم الافتراضي لريبو GitHub على الإنترنت. لما بتعمل fetch أنت بتجيب آخر أخبار السيرفر من غير ما تلمس ملفاتك، وبعدين rebase بياخد الـ Commits بتاعتك ويركّبها في خط مستقيم بعد آخر نقطة موجودة في main على GitHub.',
           },
           {
             kind: 'code',
             lines: [
               'git switch feature/auth          # اتأكد إنك على فرعك الشخصي (مش main)',
-              'git fetch origin                 # جيب أحدث أخبار السيرفر',
+              'git fetch origin                 # جيب أحدث أخبار السيرفر من غير ما تدمج',
               'git rebase origin/main           # ركب شغلك في خط مستقيم فوق آخر main',
+            ],
+          },
+        ],
+      },
+      {
+        titleAr: 'ثانياً: لو حصل تعارض أثناء rebase — معنى --continue و --abort و --skip',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو أنت وزميلك عدّلتوا نفس السطر في نفس الملف، أمر rebase هيقف في النص ويطلب منك تحل التعارض الأول. هنا عندك 3 أوامر لازم تعرفهم بالترتيب:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'صلّح التعارض جوا الملف (امسح علامات التعارض وخلي الكود الصح).',
+              'سجّل الملف بعد ما صلّحته بأمر git add.',
+              'شغّل git rebase --continue عشان Git يكمّل تركيب باقي الـ Commits اللي عليه الدور.',
+            ],
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git add .                        # 1) بعد ما تحل التعارض في الملف',
+              'git rebase --continue            # 2) كمّل الـ rebase لباقي الـ Commits',
             ],
           },
           {
             kind: 'heading',
-            text: 'يعني إيه git rebase -i HEAD~3؟ (تنظيف آخر 3 Commits)',
+            text: 'وإيه الفرق بين --continue و --abort و --skip؟',
+          },
+          {
+            kind: 'list',
+            items: [
+              '--continue: استخدمه بعد ما تحل التعارض وتعمل git add عشان الـ rebase يكمّل من مكان ما وقف.',
+              '--abort: استخدمه لو اتلخبطت أو خفت — بيلغي الـ rebase كله ويرجع فرعك بالظبط زي ما كان قبل ما تبدأ.',
+              '--skip: بيتجاهل الـ Commit الحالي المتعارض خالص ويرميه (نادراً ما بتحتاجه إلا لو متأكد إن التعديل مش لازم).',
+            ],
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git rebase --abort               # إلغاء العملية كلها والرجوع بأمان',
+              'git rebase --skip                # تخطي الـ Commit المتعارض الحالي',
+            ],
+          },
+        ],
+      },
+      {
+        titleAr: 'ثالثاً: تنظيف آخر 3 Commits بـ Interactive Rebase',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو عملت كذا Commit عشوائيين (زي wip و fix typo و test)، تقدر ترتبهم وتدمجهم في Commit واحد شيك قبل ما تفتح Pull Request. الحرف -i اختصار interactive (تفاعلي)، و HEAD~3 معناها آخر 3 Commits قبل مكانك الحالي.',
+          },
+          {
+            kind: 'code',
+            lines: ['git rebase -i HEAD~3'],
           },
           {
             kind: 'p',
-            text: 'الـ flag اللي اسمه -i اختصار interactive (تفاعلي)، و HEAD~3 معناها "آخر 3 نقاط حفظ قبل المكان اللي أنا واقف فيه دلوقتي". Git هيفتحلك قائمة بآخر 3 Commits وتقدر تغيّر الكلمة اللي قبل كل واحد:',
+            text: 'هيفتحلك ملف فيه آخر 3 Commits، غيّر الكلمة اللي قبل كل سطر حسب اللي عايزه:',
           },
           {
             kind: 'list',
             items: [
               'pick: سيب الـ Commit ده زي ما هو.',
-              'reword: عدّل رسالة الـ Commit بس.',
-              'squash: ادمج الـ Commit ده مع اللي فوقه عشان يبقوا واحد نضيف.',
+              'reword: عدّل رسالة الـ Commit بس من غير ما تغيّر الكود.',
+              'squash: ادمج الـ Commit ده مع اللي فوقه عشان يبقوا Commit واحد نضيف.',
               'drop: امسح الـ Commit ده تماماً.',
             ],
-          },
-          {
-            kind: 'summary',
-            label: 'لو حصل تعارض أو خفت:',
-            text: 'لو وقف بسبب conflict وعايز تلغي كل حاجة وترجع زي قبل ما تبدأ: اكتب git rebase --abort. ولو كنت رفعت فرعك الشخصي قبل كده بعد rebase، ارفعه بأمر git push --force-with-lease (أأمن من --force العادي).',
           },
         ],
       },
       {
-        titleAr: 'بالرسمة والأمثلة: إيه الفرق الحقيقي بين git merge و git rebase في التاريخ والتواريخ؟',
+        titleAr: 'رابعاً: الرفع بعد rebase — الفرق بين --force (الخطر) و --force-with-lease (الآمن)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'لو فرعك الشخصي كان مرفوع على GitHub قبل ما تعمل rebase، فالـ push العادي هيترفض لأن أرقام الـ Commits اتجددت. هنا لازم ترفع بقوة، بس إياك تتلخبط بين الأمرين دول:',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'git push --force origin feature/auth               # ❌ خطر: بيمسح شغل زميلك لو رفع قبلك',
+              'git push --force-with-lease origin feature/auth    # ✅ آمن: بيتأكد الأول إن محدش رفع حاجة جديدة',
+            ],
+          },
+          {
+            kind: 'list',
+            items: [
+              'git push --force (الخطر ❌): بيكتب تاريخك الجديد فوق الفرع اللي على GitHub فوراً من غير ما يسأل! لو زميلك كان رفع Commit جديد على نفس الفرع وأنت مش واخد بالك، شغله هيتمسح تماماً.',
+              'git push --force-with-lease (الآمن ✅): قبل ما يرفع، بيبص على GitHub الأول. لو لقى الفرع زي ما سبته يرفع تاريخك الجديد بأمان. ولو لقى زميلك رفع حاجة جديدة، بيرفض يرفع ويحذرك عشان ما تمسحش شغله.',
+            ],
+          },
+          {
+            kind: 'summary',
+            label: 'القاعدة البسيطة:',
+            text: 'دايماً استخدم git push --force-with-lease وانسى --force العادي خالص. وطبعاً ده على فرعك الشخصي بس — ممنوع على main!',
+          },
+        ],
+      },
+      {
+        titleAr: 'خامساً: بالرسمة والأمثلة — الفرق بين git merge و git rebase في التاريخ والتواريخ',
         blocks: [
           {
             kind: 'p',
@@ -752,12 +827,12 @@ export const STORY_LESSONS_PART_2 = {
       {
         title: 'عمل git rebase على فرع مشترك زي main',
         description:
-          'الـ rebase بيغير أرقام الـ Commits القديمة ويبوظ الشغل عند باقي الفريق. اعمله على فرعك الشخصي فقط.',
+          'الـ rebase بيغيّر أرقام الـ Commits القديمة ويبوظ الشغل عند باقي الفريق. اعمله على فرعك الشخصي فقط.',
       },
       {
-        title: 'استخدام git push --force بدل --force-with-lease',
+        title: 'الغلط: git push --force — الصح: git push --force-with-lease',
         description:
-          '--force-with-lease بيحميك إنك ما تمسحش أي Commit جديد زميلك رفعه على نفس الفرع بالصدفة.',
+          'الأمر العادي --force بيكتب فوق GitHub من غير ما يبص وممكن يمسح شغل زميلك. الصح دايماً هو --force-with-lease لأنه بيتأكد الأول إن محدش رفع تعديل جديد قبلك.',
       },
     ],
     quiz: [
