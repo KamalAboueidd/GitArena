@@ -820,6 +820,52 @@ body.ga-modal-open .kn-floating-side-tab {
   background-color: var(--color-background);
 }
 
+.kn-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-bottom: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  flex-wrap: wrap;
+}
+
+.kn-hub-sort-bar {
+  padding: 0;
+  border-bottom: none;
+  background: transparent;
+}
+
+.kn-sort-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-muted);
+  margin-right: 0.15rem;
+}
+
+.kn-sort-pill {
+  padding: 0.22rem 0.6rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.kn-sort-pill:hover {
+  background-color: var(--color-accent-secondary);
+}
+
+.kn-sort-pill.is-active {
+  background-color: var(--color-foreground);
+  color: var(--color-surface);
+}
+
 .kn-drawer-body {
   flex: 1;
   overflow-y: auto;

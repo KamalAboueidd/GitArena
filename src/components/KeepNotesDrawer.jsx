@@ -42,6 +42,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
   const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [currentSlug, setCurrentSlug] = useState('general');
   const [scope, setScope] = useState('all'); // 'all' | 'lesson'
+  const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'title'
   const [query, setQuery] = useState('');
 
   const [isComposing, setIsComposing] = useState(false);
@@ -136,7 +137,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
   const filteredNotes = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return notes.filter((n) => {
+    const list = notes.filter((n) => {
       if (scope === 'lesson' && currentSlug !== 'general' && n.topicSlug !== currentSlug) {
         return false;
       }
@@ -146,7 +147,17 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
         (n.content || '').toLowerCase().includes(q)
       );
     });
-  }, [notes, scope, currentSlug, query]);
+    return [...list].sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      if (sortBy === 'oldest') return (a.updatedAt || 0) - (b.updatedAt || 0);
+      if (sortBy === 'title') {
+        return String(a.title || '').localeCompare(String(b.title || ''), undefined, {
+          sensitivity: 'base',
+        });
+      }
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }, [notes, scope, currentSlug, query, sortBy]);
 
   const visibleNotes = useMemo(
     () => filteredNotes.slice(0, visibleCount),
@@ -155,7 +166,7 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
 
   useEffect(() => {
     setVisibleCount(4);
-  }, [scope, query]);
+  }, [scope, query, sortBy]);
 
   function startCreate() {
     setEditingId(null);
@@ -301,6 +312,25 @@ export default function KeepNotesDrawer({ topics = [], challenges = [] }) {
             </button>
           </div>
         )}
+
+        <div className="kn-sort-bar" role="group" aria-label="Sort notes">
+          <span className="kn-sort-label">Sort:</span>
+          {[
+            { id: 'newest', label: 'Newest' },
+            { id: 'oldest', label: 'Oldest' },
+            { id: 'title', label: 'A–Z' },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`kn-sort-pill ${sortBy === opt.id ? 'is-active' : ''}`}
+              onClick={() => setSortBy(opt.id)}
+              aria-pressed={sortBy === opt.id}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
         <div className="kn-drawer-body">
           {isComposing && (

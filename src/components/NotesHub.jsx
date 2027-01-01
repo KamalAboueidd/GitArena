@@ -41,6 +41,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
   const [notes, setNotes] = useState([]);
   const [auth, setAuth] = useState({ authenticated: false, user: null, syncing: false });
   const [topicFilter, setTopicFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest'); // 'newest' | 'oldest' | 'title'
   const [query, setQuery] = useState('');
 
   const [isComposing, setIsComposing] = useState(false);
@@ -140,7 +141,7 @@ export default function NotesHub({ topics = [], challenges = [] }) {
 
   const filteredNotes = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return notes.filter((n) => {
+    const list = notes.filter((n) => {
       if (topicFilter !== 'all' && n.topicSlug !== topicFilter) return false;
       if (!q) return true;
       return (
@@ -148,7 +149,17 @@ export default function NotesHub({ topics = [], challenges = [] }) {
         (n.content || '').toLowerCase().includes(q)
       );
     });
-  }, [notes, topicFilter, query]);
+    return [...list].sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      if (sortBy === 'oldest') return (a.updatedAt || 0) - (b.updatedAt || 0);
+      if (sortBy === 'title') {
+        return String(a.title || '').localeCompare(String(b.title || ''), undefined, {
+          sensitivity: 'base',
+        });
+      }
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }, [notes, topicFilter, query, sortBy]);
 
   function startCreate() {
     setEditingId(null);
@@ -336,6 +347,25 @@ export default function NotesHub({ topics = [], challenges = [] }) {
             options={filterOptions}
             ariaLabel="Filter by topic"
           />
+        </div>
+
+        <div className="kn-sort-bar kn-hub-sort-bar" role="group" aria-label="Sort notes">
+          <span className="kn-sort-label">Sort:</span>
+          {[
+            { id: 'newest', label: 'Newest' },
+            { id: 'oldest', label: 'Oldest' },
+            { id: 'title', label: 'A–Z' },
+          ].map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`kn-sort-pill ${sortBy === opt.id ? 'is-active' : ''}`}
+              onClick={() => setSortBy(opt.id)}
+              aria-pressed={sortBy === opt.id}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
