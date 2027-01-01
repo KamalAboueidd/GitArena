@@ -102,7 +102,7 @@ export const ARABIC_CONTENT_PART_4 = {
       },
     ],
     proTipAr:
-      'اربط GitHub Actions مع Branch Protection Rules على main عشان GitHub يمنع أي Merge لو الاختبارات فاشلة (علامة X حمراء).',
+      'اربط GitHub Actions مع Branch Protection Rules (قاعدة بتحمي الفرع الأساسي وتمنع الدمج إلا لما الشروط تتحقق) على main عشان GitHub يمنع أي Merge فعلاً لو الاختبارات فاشلة.',
   },
 
   'git-debugging-bisect-and-blame': {

@@ -1099,179 +1099,376 @@ export const STORY_LESSONS_PART_2 = {
   },
 
   'github-actions-and-cicd': {
-    storyTitleAr: 'حكاية الروبوت اللي منع كريم يرفع كود بايظ يوم الخميس',
+    storyTitleAr: 'رفعت كود، نسيت تجرّبه، والموقع وقع قدام الناس؟',
     storyParagraphs: [
-      'مرة كريم رفع تعديل سريع يوم الخميس ونسي يشغل الاختبارات (npm test) على جهازه. تاني يوم الموقع كان واقع لأن في صفحة بتضرب Error!',
-      'آية قالتله: "البني آدم بينسى، عشان كده هنركّب روبوت جوه GitHub اسمه GitHub Actions! كل ما حد يعمل push أو يفتح Pull Request، الروبوت يصحى لوحده على سيرفر سحابي، يشغّل الاختبارات، وما يسمحش بالدمج لو فيه غلطة!".',
-      'الفكرة دي هي الـ CI/CD: اختبار وتكامل مستمر للكود تلقائياً (CI)، ونشره تلقائياً لما ينجح (CD).',
+      'حصلت معاك قبل كده؟ الدرس ده عن الروبوت اللي بيجرّب الكود مكانك كل مرة ترفع فيها تعديل، عشان الغلطة ما توصلش للناس أصلاً.',
+      'يوم الخميس كريم صلّح غلطة صغيرة في الكود ورفع التعديل بسرعة. بس هو نسي يشغّل الاختبارات (npm test) على جهازه الأول. والاختبارات دي عبارة عن كود صغير مكتوب عشان يتأكد إن الكود الأساسي شغال صح.',
+      'التعديل البايظ وصل للموقع الحقيقي، وفيه صفحة بدأت تطلّع Error قدام المستخدمين. كريم ما عرفش من نفسه — عرف من شكوى مستخدم بعت يقول إن الموقع واقع!',
+      'آية قعدت معاه وقالتله: "المشكلة مش إنك وحش، المشكلة إن البني آدم بينسى. الحل إننا ما نعتمدش على ذاكرة البني آدم. هنركّب حارس آلي جوه GitHub: كل ما حد يرفع كود جديد، الحارس يصحى لوحده، يجرّب الكود، ولو فيه غلطة يوقف ويقولنا. ولو الكود سليم وكاتبله خطوة نشر، ينشر الموقع لوحده كمان."',
+      'الحارس الآلي ده اسمه GitHub Actions، والفكرة كلها اسمها CI/CD. تعالى نفكّك الكلمتين دول حرف حرف.',
     ],
     compare: {
-      titleAr: 'الفرق بين CI و CD + مكونات ملف الـ Workflow',
+      titleAr: 'قبل وبعد: الفرق بين الشغل من غير GitHub Actions ومعاه',
       left: {
-        icon: 'pr',
-        label: '1. CI vs CD',
-        body: 'CI (Continuous Integration — الدمج المستمر): الروبوت بيجرب الـ Build والاختبارات تلقائياً مع كل PR. أما CD (النشر المستمر): لو كل الاختبارات نجحت على main، يرفع الموقع أوتوماتيك.',
-        exampleLabel: 'الحماية:',
-        example: 'لو npm test رجع Error، GitHub بيطلع علامة X حمراء على الـ PR.',
+        icon: 'history',
+        label: '1. من غير GitHub Actions',
+        body: 'كريم لازم يفتكر يشغّل الاختبارات بنفسه كل مرة قبل ما يرفع. نسي مرة واحدة، فكود بايظ وصل للناس والموقع وقع.',
+        exampleLabel: 'النتيجة:',
+        example: 'عرف بالمشكلة متأخر من شكوى مستخدم.',
       },
       right: {
-        icon: 'file',
-        label: '2. ملف .github/workflows/ci.yml',
-        body: 'ملف بصيغة YAML فيه 3 أجزاء: on: (إمتى يشتغل مثل push أو pull_request)، و jobs: (المهام)، و steps: (الخطوات اللي أولها دايماً actions/checkout@v4).',
-        exampleLabel: 'ليه checkout@v4؟',
-        example: 'لأن سيرفر GitHub بيبدأ فاضي تماماً ومحتاج يسحب كود مشروعك الأول.',
+        icon: 'shield',
+        label: '2. مع GitHub Actions',
+        body: 'كريم يعمل push، والروبوت يصحى لوحده ويشغّل الاختبارات. لو فيه غلطة يطلّع علامة X حمراء، ولو سليم يطلّع علامة ✓ خضراء.',
+        exampleLabel: 'النتيجة:',
+        example: 'الغلطة بتتكشف قبل ما توصل للناس، ولو مفعّل نشر تلقائي الموقع بيتنشر بعد النجاح.',
       },
     },
     guideSections: [
       {
-        titleAr: 'تشريح ملف GitHub Actions البسيط (ci.yml)',
+        titleAr: 'يعني إيه CI و CD حرف حرف؟',
+        blocks: [
+          {
+            kind: 'heading',
+            text: 'أولاً: CI = Continuous Integration',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Integration (دمج): دمج الكود الجديد بتاعك مع باقي كود المشروع.',
+              'Continuous (مستمر): بيحصل كل مرة تلقائياً، مش مرة واحدة.',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'يعني ببساطة: كل ما ترفع كود جديد، بيندمج ويتجرّب تلقائياً على طول، عشان لو كودك كسر حاجة نعرف في نفس اللحظة مش بعد ما يوصل للناس.',
+          },
+          {
+            kind: 'p',
+            text: 'تشبيه سريع: زي ما تكون بتسلّم شغلك لمراجع صاحي ما بينامش، بيراجعه في نفس الثانية اللي تسلّمه فيها.',
+          },
+          {
+            kind: 'heading',
+            text: 'ثانياً: CD = Continuous Deployment (أو أحياناً Delivery)',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Deployment (نشر): رفع الموقع للناس على الإنترنت.',
+              'Continuous (مستمر): بيحصل تلقائياً لوحده من غير ما حد يدوس أي زرار — بس بشرط تكون كاتب خطوة نشر في الملف.',
+            ],
+          },
+          {
+            kind: 'summary',
+            label: 'الفرق في سطر تحفظه:',
+            text: 'CI بيجرّب ويتأكد إن الكود سليم، وCD بينشر الكود السليم للناس. CI الأول، وCD بعده بس لو CI نجح (لو CI فشل مفيش نشر).',
+          },
+        ],
+      },
+      {
+        titleAr: 'يعني إيه Workflow؟ (سير الشغل)',
         blocks: [
           {
             kind: 'p',
-            text: 'المسار لازم يكون بالظبط .github/workflows/ci.yml (أي اسم ملف ينتهي بـ .yml). ده أبسط شكل كامل لأتمتة الاختبارات:',
+            text: 'كلمة workflow معناها بالعربي سير الشغل أو خطوات الشغل بالترتيب.',
+          },
+          {
+            kind: 'p',
+            text: 'تخيلها زي وصفة طبخ مكتوبة: أول ما يحصل حدث معين، اعمل الخطوة دي، بعدين دي، بعدين دي، بالترتيب، كل مرة بنفس الطريقة.',
+          },
+          {
+            kind: 'p',
+            text: 'الـ Workflow هو ملف صغير بتكتبه مرة واحدة، بتقول فيه لـ GitHub: إمتى تشتغل، وعلى جهاز شكله إيه، وإيه الخطوات اللي تنفّذها بالترتيب. بعد كده GitHub بينفّذه لوحده كل مرة من غير ما تتدخل.',
+          },
+        ],
+      },
+      {
+        titleAr: 'يعني إيه YAML؟ (وليه الملف شكله كده)',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'YAML مش لغة برمجة. دي طريقة بسيطة لكتابة الإعدادات والتعليمات بشكل مقروء للبني آدم، وملفها بينتهي بـ .yml (أو .yaml، الاتنين نفس الحاجة).',
+          },
+          {
+            kind: 'p',
+            text: 'تخيلها زي قائمة منظمة: عنوان، وتحته حاجات تابعة له مزاحة لجوه بمسافات.',
+          },
+          {
+            kind: 'p',
+            text: 'القاعدة الوحيدة المهمة في YAML: المسافات في أول السطر (indentation) هي اللي بتقول مين تابع لمين. لو المسافات غلط، الملف بيبوظ وGitHub مش هيفهمه.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'name: Karim',
+              'job: Developer',
+              'skills:',
+              '  - Git',
+              '  - JavaScript',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'بص على المثال ده: name و job على نفس المستوى، و Git و JavaScript مزاحين لجوه بمسافتين، فهما تابعين لـ skills.',
+          },
+        ],
+      },
+      {
+        titleAr: 'الملف ده مكانه فين بالظبط؟',
+        blocks: [
+          {
+            kind: 'code',
+            lines: ['.github/workflows/ci.yml'],
+          },
+          {
+            kind: 'list',
+            items: [
+              '.github: فولدر مخفي في أول المشروع نفسه.',
+              'workflows: فولدر جوه .github.',
+              'ci.yml: ملف الـ YAML. اسم الملف نفسه حر (ci.yml أو test.yml)، المهم ينتهي بـ .yml.',
+            ],
+          },
+          {
+            kind: 'summary',
+            label: 'فخ مشهور للمبتدئين:',
+            text: 'لو حطيت الملف في أي مكان تاني غير .github/workflows/، GitHub مش هيشوفه أصلاً ومفيش حاجة هتشتغل.',
+          },
+        ],
+      },
+      {
+        titleAr: 'ملف ci.yml سطر بسطر',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'ده أبسط ملف Workflow كامل لاختبار مشروعك، وتعالى نفهم كل سطر فيه بالترتيب:',
           },
           {
             kind: 'code',
             lines: [
               'name: CI',
-              'on: [push, pull_request]         # إمتى الروبوت يصحى يشتغل',
+              'on: [push, pull_request]',
               'jobs:',
               '  test:',
-              '    runs-on: ubuntu-latest       # نوع الجهاز السحابي',
+              '    runs-on: ubuntu-latest',
               '    steps:',
-              '      - uses: actions/checkout@v4  # اسحب كود المشروع الأول',
-              '      - run: npm install           # ثبّت المكتبات',
-              '      - run: npm test              # شغّل الاختبارات',
+              '      - uses: actions/checkout@v4',
+              '      - run: npm install',
+              '      - run: npm test',
             ],
           },
           {
+            kind: 'list',
+            items: [
+              'name: CI — اسم الـ Workflow اللي هيظهر في تبويب Actions على GitHub. اسم اختياري للعرض بس.',
+              'on: [push, pull_request] — أهم كلمة! معناها "إمتى الروبوت يصحى؟" هنا بيصحى في حالتين: لما حد يعمل push (يرفع كود)، ولما حد يفتح Pull Request (يطلب دمج كود). من غير on مش هيشتغل.',
+              'jobs: — المهام اللي الروبوت هينفّذها. ممكن مهمة واحدة أو أكتر (واحدة للاختبار وواحدة للنشر).',
+              'test: — اسم المهمة دي، إحنا اللي اخترناه. سمّيها أي اسم يوصفها.',
+              'runs-on: ubuntu-latest — يعني "اشتغل على جهاز شكله إيه؟" GitHub بيديك جهاز سحابي جاهز على الإنترنت عليه نظام Ubuntu (نوع من Linux)، و latest يعني أحدث إصدار.',
+              'steps: — الخطوات اللي هتتنفّذ بالترتيب واحدة ورا التانية. كل خطوة بتبدأ بشرطة -.',
+              'uses: actions/checkout@v4 — uses معناها "استخدم أداة جاهزة حد عملها قبلك". checkout بتنزل كود مشروعك على الجهاز السحابي لأن الجهاز بيبدأ فاضي تماماً. و @v4 يعني الإصدار الرابع.',
+              'run: npm install — run معناها "نفّذ الأمر ده بنفسك زي الـ Terminal". هنا بيثبّت المكتبات اللي المشروع محتاجها.',
+              'run: npm test — بيشغّل الاختبارات. لو نجحت كلها الخطوة تنجح، ولو اختبار واحد وقع الخطوة تفشل.',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'الفرق المهم بين uses و run: uses بتستعير أداة جاهزة، أما run فبتكتب أمر Terminal تنفّذه بنفسك.',
+          },
+          {
+            kind: 'p',
+            text: 'النتيجة بتشوفها في تبويب Actions في صفحة المشروع على GitHub وجنب كل Pull Request: لو خطوة فشلت الروبوت يوقف ويظهر علامة X حمراء (تحذير إن الكود فيه مشكلة، ولو مفعّل Branch Protection الدمج بيتمنع فعلاً). ولو كله نجح تظهر علامة ✓ خضراء.',
+          },
+        ],
+      },
+      {
+        titleAr: 'يعني إيه Runner (الجهاز السحابي) فعلياً؟',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'كلمة Runner اللي بتشوفها على GitHub هي الجهاز السحابي نفسه اللي بينفّذ الخطوات.',
+          },
+          {
+            kind: 'p',
+            text: 'GitHub بيجهّزلك جهاز جديد نضيف من الصفر وقت تشغيل الـ Workflow بس، وبعد ما يخلص بيتمسح.',
+          },
+          {
+            kind: 'p',
+            text: 'سطر runs-on هو اللي بيختار نوع الـ Runner، وعشان كل مرة بيبدأ فاضي تماماً، لازم أول خطوة تكون checkout عشان تنزّل كود المشروع عليه.',
+          },
+        ],
+      },
+      {
+        titleAr: 'Secrets — ليه موجودة وإزاي بنحمي المفاتيح السرية؟',
+        blocks: [
+          {
+            kind: 'p',
+            text: 'ساعات الـ Workflow بيحتاج كلمة سر أو مفتاح (API Key أو Token) عشان ينشر الموقع أو يكلم خدمة خارجية.',
+          },
+          {
+            kind: 'p',
+            text: 'لو كتبت المفتاح صراحة جوه ملف ci.yml، فالملف مرفوع في المشروع وأي حد يشوف المشروع هيشوف مفتاحك ويستخدمه.',
+          },
+          {
+            kind: 'p',
+            text: 'الحل: GitHub Secrets. دي خزنة مقفولة جوه إعدادات المشروع بتحط فيها المفاتيح، وGitHub بيخفيها ومحدش يقدر يقراها بعد ما تتحط، حتى انت.',
+          },
+          {
+            kind: 'code',
+            lines: [
+              'Settings -> Secrets and variables -> Actions',
+              'DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}',
+            ],
+          },
+          {
+            kind: 'p',
+            text: 'كلمة NAME في ${{ secrets.NAME }} هي الاسم اللي إنت سمّيت بيه المفتاح في الإعدادات. GitHub بيبدّله بالقيمة الحقيقية وقت التشغيل من غير ما يظهر في الملف أو في السجلات (logs).',
+          },
+          {
             kind: 'summary',
-            text: 'لو أي أمر في steps رجع خطأ (exit code مش صفر)، GitHub Actions بيوقف فوراً ويطلع علامة X حمراء عشان يحميك من دمج كود بايظ.',
+            label: 'القاعدة اللي تحفظها:',
+            text: 'المفتاح ما يتكتبش في الملف أبداً — يتحط في الخزنة ويتنادى باسمه.',
           },
         ],
       },
     ],
-    simTitleAr: 'محاكاة: روبوت GitHub Actions بيختبر PR كريم خطوة بخطوة',
-    simSubtitleAr: 'شوف ملف الـ YAML بيشتغل إزاي من لحظة الرفع لحد علامة النجاح الخضراء.',
-    leftBranchName: 'PR كريم والكود',
-    rightBranchName: 'سيرفر GitHub Actions (الروبوت)',
+    simTitleAr: 'محاكاة: Pull Request كريم من لحظة الرفع لحد العلامة الخضراء',
+    simSubtitleAr: 'تابع خطوة بخطوة وشوف الروبوت وهو بيمسك الغلطة قبل ما توصل للناس.',
+    leftBranchName: 'الـ Pull Request والكود',
+    rightBranchName: 'الروبوت (Runner)',
     steps: [
       {
-        pill: 'مسار الملف',
+        pill: 'إنشاء الملف',
         actor: 'آية',
-        titleAr: 'الخطوة 1: إنشاء فولدر .github/workflows/ci.yml',
+        titleAr: 'الخطوة 1: آية تنشئ ملف .github/workflows/ci.yml',
         whatAr:
-          'آية عملت فولدر في المسار الثابت اللي GitHub بيدور فيه: .github/workflows وحطت جواه ملف ci.yml.',
+          'آية عملت الفولدر المطلوب وحطت جواه ملف ci.yml ورفعته على GitHub. كلمة -p في mkdir معناها: أنشئ الفولدرات اللي في الطريق كمان لو مش موجودة.',
         visual: {
           kind: 'terminal',
-          lines: ['$ mkdir -p .github/workflows', '# اتعمل ملف: .github/workflows/ci.yml'],
+          lines: [
+            '$ mkdir -p .github/workflows',
+            '# أنشأنا ملف: .github/workflows/ci.yml',
+          ],
         },
         before: {
-          left: 'المشروع مفيش فيه أتمتة',
+          left: 'المشروع مفيش فيه ملف Workflow',
           right: 'الروبوت مطفي',
         },
         after: {
-          left: 'ملف ci.yml جاهز جوا .github/workflows',
-          right: 'جاهز يستقبل الأوامر لما يترفع',
+          left: 'ملف ci.yml موجود في مكانه الصح',
+          right: 'مستني حدث من اللي كتبناهم في on:',
           leftChanged: true,
         },
       },
       {
-        pill: 'ضبط الـ YAML',
-        actor: 'آية',
-        titleAr: 'الخطوة 2: تحديد الحدث (on:) والجهاز والخطوات',
+        pill: 'فتح PR',
+        actor: 'كريم',
+        titleAr: 'الخطوة 2: كريم يفتح Pull Request — الروبوت يصحى',
         whatAr:
-          'جوا ci.yml كتبنا: اشتغل عند on: [push, pull_request]، على جهاز ubuntu-latest، وأول خطوة actions/checkout@v4 عشان السيرفر الفاضي يسحب الكود، وبعدين npm ci و npm test.',
-        visual: {
-          kind: 'diff',
-          fileName: '.github/workflows/ci.yml',
-          lines: [
-            { type: 'add', text: '+ on: [push, pull_request]' },
-            { type: 'add', text: '+ jobs:' },
-            { type: 'add', text: '+   test:' },
-            { type: 'add', text: '+     runs-on: ubuntu-latest' },
-            { type: 'add', text: '+     steps:' },
-            { type: 'add', text: '+       - uses: actions/checkout@v4' },
-            { type: 'add', text: '+       - run: npm ci && npm test' },
-          ],
-        },
-        before: {
-          left: 'ci.yml فاضي',
-          right: 'لسه',
-        },
-        after: {
-          left: 'ci.yml مكتوب فيه القواعد والخطوات',
-          right: 'مستني التفعيل',
-          leftChanged: true,
-        },
-      },
-      {
-        pill: 'تشغيل الروبوت',
-        actor: 'كريم و GitHub Actions',
-        titleAr: 'الخطوة 3: كريم فتح PR — الروبوت صحي لوحده!',
-        whatAr:
-          'كريم رفع فرعه وفتح Pull Request. في نفس الثانية، GitHub شاف شرط on: pull_request ففتح سيرفر أوبونتو فاضي في السحابة وشغّل الـ Workflow أوتوماتيك.',
+          'كريم رفع تعديله وفتح Pull Request. الروبوت صحي لوحده لأن الحدث اللي كتبناه في on: (وهو pull_request) حصل فعلاً.',
         visual: {
           kind: 'status',
           items: [
-            '1. actions/checkout@v4 -> سحب كود كريم للسيرفر',
-            '2. npm ci -> ثبّت المكتبات على السيرفر',
+            'تم فتح Pull Request من كريم',
+            'GitHub شاف pull_request في on: فبدأ الـ Workflow',
           ],
         },
         before: {
-          left: 'PR مفتوح من كريم',
-          right: 'السيرفر لسه نايم',
+          left: 'التعديل على فرع كريم فقط',
+          right: 'الروبوت نايم',
         },
         after: {
-          left: 'الـ PR مستني نتيجة الفحص',
-          right: 'السيرفر سحب الكود وثبّت الحزم وبيجرب الاختبارات',
+          left: 'الـ PR مفتوح ومستني نتيجة الفحص',
+          right: 'الروبوت صحي وبدأ يجهز الجهاز السحابي',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'checkout',
+        actor: 'الروبوت',
+        titleAr: 'الخطوة 3: تجهيز Runner فاضي وتنزيل الكود بـ checkout',
+        whatAr:
+          'GitHub فتح Runner (جهاز سحابي) جديد فاضي تماماً. أول خطوة actions/checkout@v4 اشتغلت ونزّلت كود المشروع عليه عشان باقي الخطوات تلاقي الملفات.',
+        visual: {
+          kind: 'terminal',
+          lines: ['uses: actions/checkout@v4'],
+        },
+        before: {
+          left: 'الكود على GitHub',
+          right: 'جهاز سحابي فاضي تماماً',
+        },
+        after: {
+          left: 'الكود على GitHub',
+          right: 'الكود وصل للجهاز السحابي',
+          rightChanged: true,
+        },
+      },
+      {
+        pill: 'تشغيل الاختبار',
+        actor: 'الروبوت',
+        titleAr: 'الخطوة 4: تثبيت المكتبات وتشغيل الاختبارات بالترتيب',
+        whatAr:
+          'الروبوت نفّذ npm install لتثبيت المكتبات، وبعدها بدأ يشغّل npm test عشان يتأكد إن كل حاجة شغالة صح.',
+        visual: {
+          kind: 'terminal',
+          lines: [
+            'run: npm install',
+            'run: npm test',
+          ],
+        },
+        before: {
+          left: 'مستني النتيجة',
+          right: 'الكود موجود بس المكتبات لسه',
+        },
+        after: {
+          left: 'مستني النتيجة',
+          right: 'المكتبات اتثبتت وnpm test شغال',
           rightChanged: true,
         },
       },
       {
         pill: 'اكتشاف عطل',
-        actor: 'GitHub Actions',
-        titleAr: 'الخطوة 4: لو npm test فشل — الروبوت يرفع علامة X حمراء!',
+        actor: 'الروبوت',
+        titleAr: 'الخطوة 5: اختبار وقع — علامة X حمراء على الـ PR',
         whatAr:
-          'افترض إن كريم كان عنده غلطة في اختبار، فأمر npm test رجع Error. فوراً GitHub Actions بيوقف ويطلع علامة X حمراء على الـ PR، وآية تشوف التحذير قبل الدمج!',
+          'فيه اختبار واحد فشل! الروبوت وقف فوراً وGitHub حط علامة X حمراء جنب الـ PR تحذّر الفريق (ولو مفعّل Branch Protection الدمج بيتمنع فعلاً). كريم فتح تبويب Actions وشاف أنهي اختبار بالظبط اللي وقع.',
         visual: {
           kind: 'status',
           items: [
-            'All checks have failed (علامة X حمراء على الـ PR)',
-            'السبب واضح في Logs بتاعة تبويب Actions عشان كريم يصلحه',
+            'npm test فشل — علامة X حمراء على الـ PR',
+            'تفاصيل الغلطة ظاهرة في تبويب Actions',
           ],
         },
         before: {
-          left: 'كود كريم فيه اختبار بايظ',
+          left: 'كود كريم فيه غلطة',
           right: 'الاختبارات شغالة',
         },
         after: {
-          left: 'الـ PR متعلّم بتحذير إن الاختبارات فشلت',
-          right: 'الروبوت كشف العطل ومنع الدمج الغلط!',
+          left: 'الـ PR عليه تحذير X حمراء',
+          right: 'الروبوت مسك الغلطة قبل ما توصل للناس',
           leftChanged: true,
           rightChanged: true,
         },
       },
       {
-        pill: 'نجاح Checks',
-        actor: 'كريم و GitHub Actions',
-        titleAr: 'الخطوة 5: كريم صلح الكود — والروبوت نور أخضر!',
+        pill: 'نجاح ونشر',
+        actor: 'كريم والروبوت',
+        titleAr: 'الخطوة 6: كريم يصلّح ويرفع تاني — علامة ✓ خضراء',
         whatAr:
-          'كريم صلح الاختبار ورفع التعديل، الروبوت اشتغل تاني لوحده، وكل الاختبارات نجحت فظهرت علامة الصح الخضراء: All checks have passed!',
+          'كريم صلّح الغلطة ورفع التعديل، فالروبوت اشتغل من الأول لوحده. المرة دي كل الاختبارات نجحت وظهرت علامة ✓ خضراء، والدمج بقى مسموح. ولو ده فرع main وكاتب خطوة نشر، CD ينشر الموقع لوحده.',
         visual: {
           kind: 'status',
           items: [
-            'npm test -> Passed ✓',
-            'All checks have passed (جاهز للدمج بأمان في main)',
+            'npm test نجح — علامة ✓ خضراء على الـ PR',
+            'الدمج مسموح، وCD ينشر لو كاتب خطوة نشر',
           ],
         },
         before: {
           left: 'علامة X حمراء',
-          right: 'مستني التعديل',
+          right: 'مستني التعديل الجديد',
         },
         after: {
-          left: 'علامة صح خضراء على الـ PR',
-          right: 'تم التحقق إن الكود سليم 100%',
+          left: 'علامة ✓ خضراء وجاهز للدمج',
+          right: 'الكود سليم وتم الفحص تلقائياً',
           leftChanged: true,
           rightChanged: true,
         },
@@ -1279,65 +1476,69 @@ export const STORY_LESSONS_PART_2 = {
       {
         pill: 'حماية Secrets',
         actor: 'آية',
-        titleAr: 'الخطوة 6: حفظ المفاتيح السرية في GitHub Secrets مش في YAML',
+        titleAr: 'الخطوة 7: حفظ المفاتيح السرية في GitHub Secrets',
         whatAr:
-          'لو الروبوت محتاج API Key للنشر (CD)، أوعى تكتبه جوا ci.yml! بنحطه في Settings -> Secrets and variables ونناديه جوا الملف بـ ${{ secrets.MY_KEY }}.',
+          'لو فيه خطوة نشر محتاجة Token سري، آية بتحطه جوه إعدادات GitHub مش جوه ci.yml، وتناديه باسمه بس وقت التشغيل.',
         visual: {
           kind: 'terminal',
-          lines: ['# جوه ci.yml بأمان:', 'env:', '  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}'],
+          lines: [
+            'Settings -> Secrets and variables -> Actions',
+            'env:',
+            '  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}',
+          ],
         },
         before: {
-          left: 'الأسرار بعيدة عن الكود',
-          right: 'محتاجة توصل للسيرفر بأمان',
+          left: 'مفيش أي سر مكتوب في ci.yml',
+          right: 'خطوة النشر محتاجة مفتاح',
         },
         after: {
-          left: 'الكود نضيف مفيش فيه ولا سر مكتوب',
-          right: 'السيرفر بيقرا ${{ secrets.DEPLOY_TOKEN }} مشفر وقت التشغيل',
+          left: 'الملف نضيف وآمن',
+          right: 'GitHub بدّل ${{ secrets.DEPLOY_TOKEN }} وقت التشغيل بدون كشفه',
           rightChanged: true,
         },
       },
     ],
     summaryLines: [
-      'GitHub Actions روبوت أوتوماتيك في مسار .github/workflows/ci.yml بيشتغل عند أحداث مثل push أو pull_request.',
-      'أول خطوة في أي Job هي uses: actions/checkout@v4 عشان السيرفر الفاضي يسحب كود مشروعك الأول قبل npm test.',
-      'أي مفاتيح سرية تتحط في GitHub Secrets وتتنادى بـ ${{ secrets.NAME }}، مش جوا ملف الـ YAML أبداً.',
+      'CI بيجرّب كودك تلقائياً كل ما ترفع، وCD بينشره لو نجح (وكاتب خطوة نشر) — عشان الغلطة ما توصلش للناس.',
+      'التعليمات بتتكتب مرة واحدة في ملف YAML في .github/workflows/، وأول خطوة دايماً checkout عشان الجهاز السحابي بيبدأ فاضي.',
+      'المفاتيح السرية تتحط في GitHub Secrets وتتنادى بـ ${{ secrets.NAME }}، وما تتكتبش في الملف أبداً.',
     ],
     mistakes: [
       {
-        title: 'نسيان خطوة actions/checkout@v4 في بداية الـ Job',
+        title: 'نسيان actions/checkout@v4 أو غلطة في المسافات ومكان الملف',
         description:
-          'السيرفر السحابي بيبدأ فاضي تماماً! من غير checkout@v4 هيقولك مفيش package.json ولا ملفات أصلاً.',
+          'لو نسيت checkout@v4، الـ Runner الفاضي مش هيلاقي الكود. ولو المسافات (indentation) غلط أو الملف بره .github/workflows/، GitHub مش هيشغّل حاجة أصلاً. الحل: راجع المسافات والمسار وحط checkout أول خطوة.',
       },
       {
-        title: 'كتابة API Keys أو Tokens صراحة جوا ملف YAML',
+        title: 'كتابة API Key أو Token صراحة جوه ملف YAML',
         description:
-          'الملف ده مرفوع في الريبو! احفظ أسرارك جوا Settings -> Secrets واستدعيها بـ ${{ secrets.KEY }}.',
+          'اللي بيحصل: أي حد يشوف المشروع يسرق المفتاح. السبب: الملف مرفوع في الريبو. الحل: حطه في GitHub Secrets وناديه بـ ${{ secrets.NAME }}.',
       },
     ],
     quiz: [
       {
         id: 'ci-q1',
-        questionAr: '١) ليه بنحط uses: actions/checkout@v4 كأول خطوة في أغلب الـ Workflows؟',
+        questionAr: '١) ليه بنحط uses: actions/checkout@v4 كأول خطوة؟',
         options: [
-          'عشان السيرفر يمسح ملفات الـ repository القديمة قبل بناء المشروع',
-          'عشان السيرفر الافتراضي بيبدأ فاضي ولازم يسحب كود المشروع الأول',
-          'عشان يغير اسم الفرع الافتراضي من main لـ master أثناء التشغيل',
+          'عشان يمسح ملفات المشروع القديمة على GitHub',
+          'عشان الجهاز السحابي بيبدأ فاضي ولازم ينزّل كود المشروع الأول',
+          'عشان يغيّر اسم الفرع من main لـ master',
         ],
         correctIndex: 1,
-        explainRightAr: 'مظبوط! السيرفر السحابي بيبدأ فاضي وcheckout بيسحب له نسخة الكود.',
-        explainWrongAr: 'السيرفر بيبدأ فاضي تماماً، فـ checkout@v4 هي اللي بتنزل ملفات مشروعك عليه.',
+        explainRightAr: 'مظبوط! الـ Runner بيبدأ فاضي تماماً، وcheckout بتنزل كود المشروع عليه.',
+        explainWrongAr: 'السبب إن الجهاز السحابي بيبدأ فاضي تماماً، فلازم checkout تنزّل كود المشروع الأول.',
       },
       {
         id: 'ci-q2',
-        questionAr: '٢) كلمة on: في ملف GitHub Actions YAML بتحدد إيه؟',
+        questionAr: '٢) كلمة on: في ملف الـ Workflow بتحدد إيه؟',
         options: [
-          'إصدار Node.js اللي هيشتغل عليه السيرفر',
-          'اسم المستخدم المسؤول عن المراجعة',
-          'الحدث اللي هيشغل الـ Workflow (زي push أو pull_request)',
+          'إصدار نظام التشغيل اللي هيشتغل عليه الجهاز السحابي',
+          'الاسم اللي هيظهر في تبويب Actions',
+          'الحدث اللي هيشغّل الـ Workflow (زي push أو pull_request)',
         ],
         correctIndex: 2,
-        explainRightAr: 'صح! on: بتحدد الإشارة أو الحدث اللي بيصحي الروبوت.',
-        explainWrongAr: 'كلمة on: معناها "اشتغل لما يحصل الحدث ده" زي push أو pull_request.',
+        explainRightAr: 'صح! on: بتقول للروبوت إمتى يصحى ويشتغل.',
+        explainWrongAr: 'كلمة on: بتحدد الحدث اللي هيشغّل الـ Workflow زي push أو pull_request.',
       },
     ],
   },
