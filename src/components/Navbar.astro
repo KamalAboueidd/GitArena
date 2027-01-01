@@ -16,37 +16,33 @@ const isHomePage = pathname === '/' || pathname === '/index.html';
 const isLessonPage = pathname.startsWith('/topics/');
 const isArenaPage = pathname.startsWith('/arena');
 
-const searchableTopics = ALL_TOPICS.map((t) => {
-  const sectionText = (t.sections || [])
-    .map((s) => [s.title, s.body, s.codeBlock?.label, s.codeBlock?.code].filter(Boolean).join(' '))
-    .join(' ');
-  const arabicText = [
-    t.arabic?.introAr,
-    t.arabic?.whyUseAr,
-    t.arabic?.conceptAr,
-    t.arabic?.practicalAr,
-    ...(t.arabic?.practicalStepsAr || []),
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return {
-    number: t.number,
-    slug: t.slug,
-    title: t.title,
-    summary: t.summary,
-    difficulty: t.difficulty,
-    keywords: `${sectionText} ${arabicText}`,
-  };
-});
-
-const searchableCommands = getAllCommands().map((c) => ({
-  command: c.command,
-  description: c.description,
-  descriptionAr: c.descriptionAr || '',
-  topicSlug: c.topicSlug,
-  topicTitle: c.topicTitle,
-  topicNumber: c.topicNumber,
+const noteTopics = ALL_TOPICS.map((t) => ({
+  number: t.number,
+  slug: t.slug,
+  title: t.title,
 }));
+
+const searchableTopics = isLessonPage
+  ? ALL_TOPICS.map((t) => ({
+      number: t.number,
+      slug: t.slug,
+      title: t.title,
+      summary: t.summary,
+      difficulty: t.difficulty,
+      keywords: (t.sections || []).map((s) => s.title).filter(Boolean).join(' '),
+    }))
+  : [];
+
+const searchableCommands = isLessonPage
+  ? getAllCommands().map((c) => ({
+      command: c.command,
+      description: c.description,
+      descriptionAr: c.descriptionAr || '',
+      topicSlug: c.topicSlug,
+      topicTitle: c.topicTitle,
+      topicNumber: c.topicNumber,
+    }))
+  : [];
 
 const noteChallenges = ARENA_CHALLENGES.map((c) => ({
   id: c.id,
@@ -111,7 +107,8 @@ const noteChallenges = ARENA_CHALLENGES.map((c) => ({
       )}
       <NavbarAppShell
         client:load
-        topics={searchableTopics}
+        transition:persist="navbar-app-shell"
+        topics={noteTopics}
         challenges={noteChallenges}
         hideNotesButton={hideNotesButton}
         initialPathname={pathname}

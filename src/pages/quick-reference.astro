@@ -98,7 +98,7 @@ const commandCombos = [
           </p>
           <div class="combos-grid">
             {commandCombos.map((combo) => (
-              <CodeBlock client:load label={combo.label} code={combo.code} />
+              <CodeBlock client:idle label={combo.label} code={combo.code} />
             ))}
           </div>
         </div>

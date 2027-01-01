@@ -20,7 +20,7 @@ export default defineConfig({
   integrations: [react(), mdx()],
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'hover',
+    defaultStrategy: 'viewport',
   },
   vite: isVercel
     ? {
